@@ -64,7 +64,8 @@
 
     } else if (line.kind === 'campaign') {
       const c = byId(cat.campaigns, line.id, 'This campaign');
-      const picked = line.bundles && c.bundles ? [...new Set(line.bundles)].map(i => must(c.bundles[i], 'That bundle')) : null;
+      const picked = line.bundles && c.bundles ? [...new Set(line.bundles)].map(i => must(Number.isInteger(i) && c.bundles[i], 'That bundle')) : null;
+      if (picked && !picked.length) throw new Error('Choose at least one bundle of ' + c.name + '.');
       let sum = picked ? picked.reduce((a, b) => a + b.price, 0) : c.total;
       let names = picked ? picked.map(b => b.name) : (c.bundles || []).map(b => b.name);
       if (line.services && !picked) {
@@ -92,6 +93,7 @@
     } else if (line.kind === 'build') {
       const items = (line.items || []).slice(0, 40).map(l => {
         if (l.kind === 'build' || l.kind === 'quote') throw new Error('A build cannot contain another build.');
+        if (l.kind === 'data') throw new Error('Order data pulls on their own, not inside a build.');
         return { ...price(l, cat, o), qty: qty(l) };
       });
       if (!items.length) throw new Error('Add at least one solution first.');
