@@ -66,7 +66,7 @@
   async function enter(action, body, btn) {
     loginError(''); B.busy(btn, true);
     try { var r = await Platform.api(action, body); Platform.signedIn(r); $('loginPassword').value = $('signupPassword').value = ''; signed(); }
-    catch (e) { loginError(e.message); if (e.status === 409) { $('loginEmail').value = body.email; switchLoginTab('login'); loginError(e.message); } }
+    catch (e) { loginError(e.message); if (e.status === 409) { $('loginEmail').value = body.email || ''; switchLoginTab('login'); loginError(e.message); } }
     finally { B.busy(btn, false); }
   }
   window.doLogin = window.handleLogin = function (e) {
@@ -91,6 +91,18 @@
   // Someone who asked for another page of the site goes there after the login.
   function enterApp() { var to = sessionStorage.getItem('cs_next') || ''; sessionStorage.removeItem('cs_next'); if (/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(to)) location.assign(to); else showToast('Welcome, ' + Platform.user.name.split(' ')[0]); }
   window.signInWithGoogle = function () { loginError('Google sign-in is not set up yet. Use your email and a password.'); };
+  // With a Google client ID in the settings, Google's own button takes the place of V6's.
+  function googleLogin() {
+    var id = Platform.settings && Platform.settings.googleClientId; if (!id || $('csGoogle')) return;
+    var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = function () {
+      var old = one('.google-signin-btn'); old.insertAdjacentHTML('afterend', '<div id="csGoogle" style="display:grid;justify-content:center;margin-bottom:1rem"></div>'); old.hidden = true; old.style.display = 'none';
+      google.accounts.id.initialize({ client_id: id, callback: function (r) { enter('google', { credential: r.credential, data: local() }); } });
+      google.accounts.id.renderButton($('csGoogle'), { theme: Theme.now() === 'light' ? 'outline' : 'filled_black', size: 'large', width: 300, text: 'continue_with' });
+    };
+    document.head.appendChild(s);
+  }
+  
   B.forgot = function () { var m = $('loginEmail').value; closeLogin(); B.ask({ title: 'Reset your password', intro: 'Our team checks your request and sends you a link to set a new password.', kind: 'live', ok: 'Ask for a link', data: { topic: 'Password reset' } }); $('pop_email').value = m; };
   B.logout = async function () {
     await push(); await Platform.signOut(); clearInterval(poll);
@@ -491,13 +503,14 @@
   window.connectIntegration = function (n) { if (n === 'calendar') return syncCalendarToGoogle(); var name = n[0].toUpperCase() + n.slice(1); B.ask({ title: 'Connect ' + name, intro: 'Our team connects ' + name + ' to your project with you. Tell us what it should do.', kind: 'message', ok: 'Ask for it', data: { category: 'projects', text: 'Please connect ' + name + ' to my project.' }, done: refresh }); };
 
   // ---- links to the two new modules, inside the menus V6 already has ----
-  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', '<div class="cs-modules"><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a></div>');
-  all('.cfn-dropdown').forEach(function (d) { var t = d.querySelector('.cfn-btn').textContent, l = /SUPREME AI/.test(t) ? ['agents.html', '🤖', 'Build an agent team'] : /DATA/.test(t) ? ['data.html', '📊', 'Order prospect data'] : null; if (l) d.querySelector('.cfn-menu').insertAdjacentHTML('afterbegin', '<a class="cfn-menu-item" href="' + l[0] + '"><span class="mi">' + l[1] + '</span>' + l[2] + '</a>'); });
+  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', '<div class="cs-modules"><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="os.html" style="grid-column:1/-1">🧠 Business OS</a></div>');
+  all('.cfn-dropdown').forEach(function (d) { var t = d.querySelector('.cfn-btn').textContent, l = /SUPREME AI/.test(t) ? ['agents.html', '🤖', 'Build an agent team'] : /AUTOMATION/.test(t) ? ['os.html', '🧠', 'Open your Business OS'] : /DATA/.test(t) ? ['data.html', '📊', 'Order prospect data'] : null; if (l) d.querySelector('.cfn-menu').insertAdjacentHTML('afterbegin', '<a class="cfn-menu-item" href="' + l[0] + '"><span class="mi">' + l[1] + '</span>' + l[2] + '</a>'); });
 
   // ---- contact links from the admin settings ----
   var acts = all('#floatingActions .floating-action'); acts[0].setAttribute('onclick', 'showAccount()'); acts[1].setAttribute('onclick', 'showMessages()'); acts[2].setAttribute('onclick', 'Bridge.call()');
   B.call = function () { var p = (Platform.settings || {}).phone; if (p) location.href = 'tel:' + p.replace(/[^\d+]/g, ''); else showBooking(); };
   B.onSettings = function () {
+    googleLogin();
     var s = Platform.settings, so = s.social || {}, le = s.legal || {}, ok = function (u) { return /^https:\/\//.test(u || ''); };
     all('a[href*="/cdn-cgi/l/email-protection"]').forEach(function (a) { a.href = 'mailto:' + s.email; if (a.classList.contains('__cf_email__')) a.textContent = s.email; });
     all('a.banner-icon[href*="linkedin.com"]').forEach(function (a) { if (ok(so.linkedin)) a.href = so.linkedin; else a.style.display = 'none'; });

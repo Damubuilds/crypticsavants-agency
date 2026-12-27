@@ -7,13 +7,19 @@
 <meta name="description" content="Set the role, skills, tasks, knowledge and limits of each AI agent in your team.">
 <link rel="stylesheet" href="modules.css"><link rel="stylesheet" href="modules-light.css"><script src="theme.js" data-wall="module"></script>
 </head>
-<body data-page="agents-build">
-<nav class="top" id="top" aria-label="Main"></nav>
+<body data-page="agents-build" class="shell">
+<aside class="side" aria-label="Sidebar"><div id="side"></div><section class="team" id="team" aria-label="Your team"></section></aside>
+<div class="stage">
+<nav class="bar" id="top" aria-label="Main"></nav>
+<div class="ticker" aria-hidden="true"><div><span>➕ Add a ready-made agent or start from nothing</span><span class="hot">📈 Start scaling</span><span class="hot">🚀 Build your own brand</span><span class="hot">🌙 Let’s go to the moon!</span><span>➕ Add a ready-made agent or start from nothing</span><span class="hot">📈 Start scaling</span><span class="hot">🚀 Build your own brand</span><span class="hot">🌙 Let’s go to the moon!</span></div></div>
 <main>
-<h1>Agent team builder</h1>
-<p class="lead">Set up each agent step by step. Your work is kept on this device as you go.</p>
-<div class="build"><aside class="rail team" id="team" aria-label="Your team"></aside><section id="form" aria-label="Agent details"></section><aside class="rail" id="summary" aria-label="Summary"></aside></div>
+<div class="go" id="go"></div>
+<div class="banner" id="banner"></div>
+<header class="hero"><div><h1>Agent Team Builder</h1><p>Build your perfect agent team</p></div><div class="pill" id="pill" aria-live="polite"></div></header>
+<div class="steps"><section id="form" aria-label="Agent details"></section><div class="cta" id="cta"></div></div>
+<aside class="solution" id="summary" aria-label="Summary"></aside>
 </main>
+</div>
 <script src="config.js"></script><script src="catalog.js"></script><script src="pricing.js"></script><script src="details.js"></script><script src="core.js"></script><script src="modules.js"></script>
 </body>
 </html>

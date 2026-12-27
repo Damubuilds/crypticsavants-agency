@@ -407,7 +407,7 @@
     try {
       lines.map(function (l) { return lineItem(l, qty); }).forEach(function (n) {
         var same = state.cart.find(function (i) { return JSON.stringify(i.line) === JSON.stringify(n.line); });
-        if (same && n.line.kind !== 'data') same.qty = Math.min(99, same.qty + n.qty); else state.cart.push(n);
+        if (same && !/^(data|os)$/.test(n.line.kind)) same.qty = Math.min(99, same.qty + n.qty); else state.cart.push(n);
       });
     } catch (e) { showToast(e.message); return false; }
     B.added = JSON.stringify(lines[0]);
@@ -422,7 +422,7 @@
     if (window.CS) CS.sync();
   });
   // Data pulls set their own size, so they are always one per line.
-  function qtyGuard(orig) { return function (i, d) { if (d > 0 && state.cart[i].line.kind === 'data') return showToast('Change the size on the data page instead'); if (state.cart[i].qty + d > 99) return; orig(i, d); }; }
+  function qtyGuard(orig) { return function (i, d) { if (d > 0 && /^(data|os)$/.test(state.cart[i].line.kind)) return showToast('Change the amount on its own page instead'); if (state.cart[i].qty + d > 99) return; orig(i, d); }; }
   patch('changeCartQty', qtyGuard); patch('updateCartQty', qtyGuard);
   function reprice() {
     var gone = [];

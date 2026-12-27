@@ -39,6 +39,8 @@
   const weeks = t => { const n = String(t || '').match(/\d+/g); return n ? Math.max(...n.map(Number)) : 0; };
   const longest = list => list.reduce((a, b) => (weeks(b) > weeks(a) ? b : a), list[0] || '');
 
+  const MONTHS = [1, 3, 12]; // how long an OS plan can be bought for
+
   // ---- one line ----
   function price(line, cat, o) {
     o = o || {};
@@ -94,6 +96,7 @@
       const items = (line.items || []).slice(0, 40).map(l => {
         if (l.kind === 'build' || l.kind === 'quote') throw new Error('A build cannot contain another build.');
         if (l.kind === 'data') throw new Error('Order data pulls on their own, not inside a build.');
+        if (l.kind === 'os') throw new Error('Order the OS on its own, not inside a build.');
         return { ...price(l, cat, o), qty: qty(l) };
       });
       if (!items.length) throw new Error('Add at least one solution first.');
@@ -116,6 +119,11 @@
       if (p.pricePer == null) throw new Error(p.name + ' needs a quote first.');
       r = { name: p.name, price: cents(p.pricePer * n), desc: 'Up to ' + n + ' × ' + p.unit, count: n, timeline: '', items: [{ name: p.name, deliverables: ['CSV and JSON file'] }] };
 
+    } else if (line.kind === 'os') {
+      const p = byId((cat.os || {}).plans, line.id, 'This plan'), n = MONTHS.includes(line.months) ? line.months : 1;
+      if (!p.price) throw new Error(p.name + ' is free. You already have it.');
+      r = { name: 'Business OS: ' + p.name, price: cents(p.price * n), months: n, desc: n + (n > 1 ? ' months' : ' month') + ' • ' + p.calls.toLocaleString('en-US') + ' AI calls a month • no automatic renewal', timeline: '', items: [{ name: 'Business OS: ' + p.name, deliverables: p.items || [] }] };
+
     } else if (line.kind === 'quote') {
       const q = must((o.quotes || {})[line.token], 'This quote');
       r = { name: q.name, price: q.price, desc: q.desc, timeline: q.timeline, items: q.items };
@@ -126,7 +134,7 @@
     r.price = cents(r.price);
     return r;
   }
-  const qty = line => line.kind === 'data' ? 1 : Math.min(99, Math.max(1, Math.round(Number(line.qty)) || 1));
+  const qty = line => line.kind === 'data' || line.kind === 'os' ? 1 : Math.min(99, Math.max(1, Math.round(Number(line.qty)) || 1));
 
   function dataCount(p, line) {
     const entries = [].concat((line.input || {})[p.countKey] || []).filter(Boolean).length;
@@ -147,5 +155,5 @@
   }
 
   const PHASES = ['Discovery & Strategy', 'Creative Development', 'Build & Implement', 'Launch & Optimize'];
-  g.Pricing = { price, total, qty, varsFor, fillVars, varsPrice, varsNote, weeks, longest, dataCount, resale, opt, cents, PHASES };
+  g.Pricing = { price, total, qty, varsFor, fillVars, varsPrice, varsNote, weeks, longest, dataCount, resale, opt, cents, PHASES, MONTHS };
 })(globalThis);

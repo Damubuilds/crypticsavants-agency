@@ -3,9 +3,19 @@
   'use strict';
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
   const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
-  const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
-  $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('') + Theme.button('btn small'); Theme.paint();
-  const bag = () => { const n = cart.get().reduce((a, i) => a + (i.qty || 1), 0); $('bag').textContent = n ? `(${n})` : ''; };
+  const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['os.html', 'OS', 'os'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
+  if (document.body.classList.contains('shell')) shell();
+  else $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('') + Theme.button('btn small'); Theme.paint();
+  // The frame of the V6 builders: sidebar on the left, bar on top.
+  function shell() {
+    const building = page === 'agents-build';
+    $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}<div class="links"><a class="big" href="./#360"><span aria-hidden="true">🎯</span> 360° Campaign Builder <i class="n360"></i></a><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a class="wide" href="os.html"${page === 'os' ? ' aria-current="page"' : ''}>🧠 Business OS</a></div>`;
+    $('top').innerHTML = `<a class="back" href="${building ? 'agents.html' : './'}">← Back</a><a class="brand" href="./">CRYPTICSAVANTS</a><div class="tabs"><a href="./">Solutions</a><a href="agents.html">Agents</a>${building ? '<a href="agent-builder.html" class="on" aria-current="page">Builder</a>' : ''}<a href="os.html"${page === 'os' ? ' class="on" aria-current="page"' : ''}>OS</a></div><div class="tools">${building ? '<button type="button" data-act="save"><span aria-hidden="true">💾</span> Save</button>' : ''}<a href="./#360"><span aria-hidden="true">🎯</span> 360 Builder <i class="n360"></i></a><a href="./#checkout" aria-label="Bag"><span aria-hidden="true">👜</span> <i id="bag"></i></a></div>${Theme.button('theme')}<a class="me" href="./#account" aria-label="Account"><span aria-hidden="true">👤</span></a>`;
+  }
+  const bag = () => {
+    const n = cart.get().reduce((a, i) => a + (i.qty || 1), 0), c = read('cs_360', null) || {}, m = (c.services || []).length + (c.groups || []).length; $('bag').textContent = !n ? '' : $('side') ? n : `(${n})`;
+    document.querySelectorAll('.n360').forEach(x => { x.textContent = m || ''; });
+  };
   let timer; const say = t => { $('say').textContent = t; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, 5000); };
   document.body.insertAdjacentHTML('beforeend', '<div id="say" role="status"></div><dialog id="box"></dialog>');
   function dialog(html, ok, onOk) {
@@ -21,7 +31,7 @@
     dialog(`<h2 style="margin:0">Added to your bag</h2><div class="kv"><span>${esc(r.name)}</span><strong>${money(r.price)}</strong></div>`, 'Go to checkout', () => { location.href = './#checkout'; });
   }
   bag();
-  const draw = { agents, 'agents-build': builder, data }[page];
+  const draw = { agents, 'agents-build': builder, data, os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
   draw(); // built-in catalog first, live prices as soon as they arrive
   await Promise.all([Platform.load().then(() => 1).catch(() => say('Live prices could not be loaded. You can keep building.')), Platform.me()]);
   if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace('./');
@@ -47,7 +57,9 @@
     let T = builder.state || read(KEY, null);
     if (!builder.state) {
       const team = a.teams[q.get('team')], role = a.roles.find(r => r.id === q.get('role')), picked = (q.get('roles') || '').split('.').map(id => a.roles.find(r => r.id === id)).filter(Boolean);
-      if (team) T = { name: team.name, team: team.roles.map(id => a.roles.find(r => r.id === id)).filter(Boolean).map(from) };
+      const in360 = q.get('c360') && ((read('cs_360', null) || {}).services || []).find(s => s.id === q.get('c360'));
+      if (in360) T = { name: in360.line.name, uid: in360.line.uid, team: copy(in360.line.team) };
+      else if (team) T = { name: team.name, team: team.roles.map(id => a.roles.find(r => r.id === id)).filter(Boolean).map(from) };
       else if (picked.length) T = { name: 'My agent team', team: picked.map(from) };
       else if (role) T = T && T.team.length && q.has('add') ? { ...T, team: [...T.team, from(role)] } : { name: role.name, team: [from(role)] };
       if (location.search) history.replaceState(null, '', location.pathname);
@@ -60,16 +72,24 @@
     const need = t => [['A name', t.name.trim()], ['An outcome', t.outcome.trim()], ['At least one skill', t.skills.length], ['At least one task', t.tasks.some(k => k.label.trim())], ['At least one source of knowledge', t.knowledge.length || t.links.trim()]];
     const opts = (key, list, many) => `<div class="opts">${list.map(Pricing.opt).map(o => `<div class="optwrap"><button type="button" class="opt" data-opt="${key}" data-many="${many ? 1 : ''}" data-v="${esc(o.name)}" aria-pressed="${[].concat(T.team[at][key]).includes(o.name)}">${esc(o.name)}${o.price ? `<small>+${money(o.price)}</small>` : ''}${o.help ? `<small>${esc(o.help)}</small>` : ''}</button>${details(key === 'tone' ? 'tones' : key, o.name)}</div>`).join('')}</div>`;
     const f = (label, key, o = {}) => `<label class="f">${label}${o.long ? `<textarea data-k="${key}" placeholder="${esc(o.ph || '')}">${esc(T.team[at][key])}</textarea>` : `<input data-k="${key}" value="${esc(T.team[at][key])}" placeholder="${esc(o.ph || '')}"${o.max ? ` maxlength="${o.max}"` : ''}>`}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</label>`;
-    let n; const step = (title, info, html, done) => `<details class="step${done ? ' done' : ''}" data-n="${++n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info || 'Not set')}</em></summary><div>${html}</div></details>`;
+    const MUST = ['Name and voice', 'Outcome', 'Skills', 'Tasks', 'Knowledge'];
+    let n; const step = (title, info, html, done) => `<details class="step${done ? ' done' : ''}" name="step" data-n="${++n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}${MUST.includes(title) ? ' <b class="tag">Required</b>' : ''}<em>${esc(info || 'Not set')}</em></summary><div>${html}</div></details>`;
 
     function side() {
       write(KEY, T);
       const t = T.team[at]; let r = null; try { r = Pricing.price(line(), CS_CATALOG); } catch (e) { /* an empty team has no price */ }
-      $('team').innerHTML = `<label class="f">Team name<input id="teamName" value="${esc(T.name)}" maxlength="80"></label>${T.team.map((x, i) => `<button type="button" class="member" data-at="${i}" aria-pressed="${i === at}"><span aria-hidden="true">${esc(x.icon)}</span><span>${esc(x.name || 'No name')}<small>${need(x).every(y => y[1]) ? 'Ready' : 'Needs details'}</small></span></button>`).join('')}<button type="button" class="btn small" data-act="add"${T.team.length > 11 ? ' disabled' : ''}>+ Add agent</button>`;
-      const missing = T.team.flatMap(x => need(x).filter(y => !y[1]));
-      $('summary').innerHTML = `<h3>${esc(T.name || 'My agent team')}</h3>${t ? `<p class="muted"><strong>${esc(t.icon + ' ' + t.name)}</strong><br>${esc(t.purpose || 'No purpose yet.')}</p><p class="muted">${esc([t.cadence, t.autonomy].filter(Boolean).join(' • '))}</p><ul class="ready">${need(t).map(x => `<li class="${x[1] ? 'ok' : ''}">${x[1] ? '✓' : '○'} ${x[0]}</li>`).join('')}</ul>` : ''}
-        ${T.team.map((x, i) => `<div class="sum"><span>${esc(x.name)}</span><span>${r ? money(r.each[i]) : ''}</span></div>`).join('')}<div class="sum total"><span>Total</span><span>${r ? money(r.price) : '$0'}</span></div>
-        <button type="button" class="btn main" data-act="bag"${T.team.length ? '' : ' disabled'}>Add to bag</button><button type="button" class="btn" data-act="save"${T.team.length ? '' : ' disabled'}>Save team</button><button type="button" class="btn" data-act="mine">My teams (${read('cs_teams', []).length})</button>${missing.length ? '<p class="muted">Finish the open points so we can start building.</p>' : ''}`;
+      $('team').innerHTML = `<h2>Your team</h2><label class="f">Team name<input id="teamName" value="${esc(T.name)}" maxlength="80"></label>${T.team.map((x, i) => `<button type="button" class="member" data-at="${i}" aria-pressed="${i === at}"><span aria-hidden="true">${esc(x.icon)}</span><span>${esc(x.name || 'No name')}<small>${need(x).every(y => y[1]) ? 'Ready' : 'Needs details'}</small></span></button>`).join('')}<button type="button" class="btn small" data-act="add"${T.team.length > 11 ? ' disabled' : ''}>+ Add agent</button><button type="button" class="btn small" data-act="mine">My teams (${read('cs_teams', []).length})</button>`;
+      const points = T.team.flatMap(need), ready = points.filter(y => y[1]).length, pct = points.length ? Math.round(ready / points.length * 100) : 0, none = T.team.length ? '' : ' disabled', tab = builder.tab || 'Summary', total = r ? money(r.price) : '$0';
+      $('go').innerHTML = `<b>🚀 Let’s go to the moon!</b><div role="progressbar" aria-label="Team details filled in" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div><span>${pct}%</span>`;
+      $('pill').innerHTML = `<span>Agents<b>${T.team.length}</b></span><span>Team total<b>${total}</b></span>`;
+      $('cta').innerHTML = `<button type="button" class="btn" data-act="save"${none}>💾 Save Now</button><button type="button" class="btn" data-act="to360"${none}>🎯 Add to Campaign</button><button type="button" class="btn main" data-act="bag"${none}>🚀 Buy Now</button>`;
+      const row = (a, b, c) => `<div class="row"><span><b>${esc(a)}</b><small>${esc(b)}</small></span><span>${esc(c || '')}</span></div>`;
+      const show = {
+        Summary: () => `<div class="stats"><div><span>Agents</span><b>${T.team.length}</b></div><div><span>Skills</span><b>${new Set(T.team.flatMap(x => x.skills)).size}</b></div><div><span>Tasks</span><b>${T.team.reduce((s, x) => s + x.tasks.filter(k => k.label.trim()).length, 0)}</b></div><div class="hot"><span>Investment</span><b>${total}</b></div></div>` + T.team.map((x, i) => { const m = need(x).filter(y => !y[1]).map(y => y[0].toLowerCase()); return row(x.icon + ' ' + (x.name || 'No name'), m.length ? 'Still needs ' + m.join(', ') : 'Ready', r ? money(r.each[i]) : ''); }).join(''),
+        Skills: () => T.team.map(x => row(x.icon + ' ' + x.name, x.skills.join(', ') || 'No skills yet')).join(''),
+        Deliverables: () => T.team.flatMap(x => x.tasks.filter(k => k.label.trim()).map(k => row(k.output || k.label, k.output ? k.label : '', x.name))).join('') || '<p class="muted">Add tasks to see what you get.</p>'
+      };
+      $('summary').innerHTML = `<header><b>📋 Agent Team Summary</b><span>${T.team.length === 1 ? '1 agent' : T.team.length + ' agents'}</span></header><div class="about"><strong>${esc(T.name || 'My agent team')}</strong>${t ? `<p>${esc(t.name)}: ${esc(t.purpose || 'No purpose yet.')}</p><p>${esc([t.cadence, t.autonomy].filter(Boolean).join(' • '))}</p>` : '<p>Add an agent to start.</p>'}</div><div class="view">${Object.entries({ Summary: '📋', Skills: '⭐', Deliverables: '📦' }).map(([k, i]) => `<button type="button" data-tab="${k}" aria-pressed="${k === tab}"><span aria-hidden="true">${i}</span> ${k}</button>`).join('')}</div><div class="pane">${show[tab]()}</div>`;
     }
     function form() {
       const t = T.team[at]; n = 0;
@@ -84,19 +104,28 @@
         + step('Limits', t.autonomy, `<p class="f">What it may do alone</p>${opts('autonomy', a.autonomy)}${f('What must it never do?', 'never', { long: 1, ph: 'Never promise a discount' })}${f('Who takes over when it is unsure?', 'handoff', { ph: 'Name or email' })}`, t.autonomy)
         + `<div class="actions"><button type="button" class="btn small" data-act="copy"${T.team.length > 11 ? ' disabled' : ''}>Duplicate agent</button><button type="button" class="btn small" data-act="remove">Remove agent</button></div>`;
     }
-    const start = replace => `<div class="opts">${a.roles.map(r => `<div class="optwrap"><button type="button" class="opt" data-start="${r.id}" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && T.team[at].role === r.id}">${esc(r.icon + ' ' + r.name)}</button>${details('roles', r.name)}</div>`).join('')}<button type="button" class="opt" data-start="" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && !T.team[at].role}">From nothing</button></div>`;
+    const start = replace => `<div class="opts">${a.roles.map(r => `<div class="optwrap"><button type="button" class="opt" data-start="${r.id}" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && T.team[at].role === r.id}"><span class="ico" aria-hidden="true">${esc(r.icon)}</span>${esc(r.name)}<small class="cost">${money(Pricing.price({ kind: 'agents', team: [r] }, CS_CATALOG).price)}</small></button>${details('roles', r.name)}</div>`).join('')}<button type="button" class="opt" data-start="" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && !T.team[at].role}"><span class="ico" aria-hidden="true">➕</span>From nothing<small class="cost">${money(a.base)}</small></button></div>`;
     const all = () => { builder.at = at; form(); side(); };
     const keep = () => { const l = read('cs_teams', []); T.uid = T.uid || Date.now(); const i = l.findIndex(x => x.uid === T.uid), x = { ...copy(T), date: new Date().toLocaleDateString() }; if (i > -1) l[i] = x; else l.push(x); store(l); };
-    async function store(l) { write('cs_teams', l); side(); const u = Platform.user; if (u) { u.data = { ...u.data, cs_teams: l }; await api('saveData', { data: u.data }).catch(e => say(e.message)); } }
+    const store = l => { const p = account('cs_teams', l); side(); return p; };
+    async function account(k, v) { write(k, v); const u = Platform.user; if (u) { u.data = { ...u.data, [k]: v }; await api('saveData', { data: u.data }).catch(e => say(e.message)); } }
+    // Everything the team needs, or the first open point.
+    function complete() {
+      const bad = T.team.findIndex(x => need(x).some(y => !y[1])); if (bad < 0) return true;
+      at = bad; const m = need(T.team[bad]).find(y => !y[1])[0], s = { 'A name': 2, 'An outcome': 3, 'At least one skill': 4, 'At least one task': 5 }[m] || 6; open.clear(); open.add(s); all(); say(`${T.team[bad].name}: ${m.toLowerCase()} is missing`); document.querySelector(`[data-n="${s}"] summary`).focus();
+    }
     const act = {
       add() { dialog(`<h2 style="margin:0">Add an agent</h2>${start()}`); }, copy() { T.team.splice(at + 1, 0, { ...copy(T.team[at]), name: T.team[at].name + ' 2' }); at++; all(); },
       remove() { const x = T.team[at]; dialog(`<h2 style="margin:0">Remove ${esc(x.name)}?</h2>`, 'Remove', () => { T.team.splice(at, 1); at = Math.max(0, at - 1); all(); }); },
       task() { T.team[at].tasks.push({ label: '', input: '', output: '' }); all(); }, untask(b) { T.team[at].tasks.splice(+b.dataset.i, 1); all(); },
       save() { keep(); say(Platform.user ? 'Team saved to your account' : 'Team saved on this device. Log in to keep it in your account.'); },
-      bag() {
-        const bad = T.team.findIndex(x => need(x).some(y => !y[1]));
-        if (bad > -1) { at = bad; const m = need(T.team[bad]).find(y => !y[1])[0], s = { 'A name': 2, 'An outcome': 3, 'At least one skill': 4, 'At least one task': 5 }[m] || 6; open.clear(); open.add(s); all(); say(`${T.team[bad].name}: ${m.toLowerCase()} is missing`); document.querySelector(`[data-n="${s}"] summary`).focus(); return; }
-        toBag(copy(line()));
+      bag() { if (complete()) toBag(copy(line())); },
+      // The same list the 360 builder keeps; it works out names and prices again when it opens.
+      to360() {
+        if (!complete()) return; T.uid = T.uid || Date.now(); write(KEY, T);
+        const c = read('cs_360', null) || { name: '', services: [], groups: [], uid: null }, id = 'agents-' + T.uid, l = { ...copy(line()), uid: T.uid }, x = { id, name: T.name, price: Pricing.price(l, CS_CATALOG).price, line: l }, i = c.services.findIndex(s => s.id === id);
+        if (i > -1) c.services[i] = x; else c.services.push(x); account('cs_360', c); bag();
+        dialog(`<h2 style="margin:0">${i > -1 ? 'Updated in' : 'Added to'} your 360 campaign</h2><div class="kv"><span>${esc(x.name)}</span><strong>${money(x.price)}</strong></div>`, 'Open the 360 builder', () => { location.href = './#360'; });
       },
       mine() { const l = read('cs_teams', []); dialog(`<h2 style="margin:0">My teams</h2>${l.map((x, i) => `<div class="kv"><span>${esc(x.name)}<br>${x.team.length} agents • ${esc(x.date || '')}</span><span><button type="button" class="btn small" data-act="load" data-i="${i}">Open</button> <button type="button" class="btn small" data-act="forget" data-i="${i}">Delete</button></span></div>`).join('') || '<p class="muted">No saved teams yet.</p>'}<button type="button" class="btn small" data-act="fresh">Start a new team</button>`); },
       load(b) { T = builder.state = copy(read('cs_teams', [])[b.dataset.i]); at = 0; $('box').close(); all(); }, forget(b) { const l = read('cs_teams', []); l.splice(+b.dataset.i, 1); store(l); act.mine(); },
@@ -105,6 +134,7 @@
     document.onclick = e => {
       const b = e.target.closest('button'); if (!b) return; const d = b.dataset, t = T.team[at];
       if (d.act) return act[d.act](b);
+      if (d.tab) { builder.tab = d.tab; side(); document.querySelector(`[data-tab="${d.tab}"]`).focus(); return; }
       if (d.at) { at = +d.at; return all(); }
       if (d.opt) { const y = scrollY; if (d.many) t[d.opt] = t[d.opt].includes(d.v) ? t[d.opt].filter(x => x !== d.v) : [...t[d.opt], d.v]; else t[d.opt] = d.v; all(); scrollTo(0, y); const again = [...document.querySelectorAll(`[data-opt="${d.opt}"]`)].find(x => x.dataset.v === d.v); if (again) again.focus({ preventScroll: true }); return; }
       if (d.start !== undefined) {
@@ -116,6 +146,9 @@
     document.oninput = e => { const i = e.target, d = i.dataset, t = T.team[at]; if (i.id === 'teamName') { T.name = i.value; write(KEY, T); return; } if (d.k) t[d.k] = i.value; else if (d.tk) t.tasks[d.task][d.tk] = i.value; else return; side(); };
     document.onchange = e => { if (e.target.id === 'teamName') side(); };
     document.addEventListener('toggle', e => { const k = +(e.target.dataset || {}).n; if (k) open[e.target.open ? 'add' : 'delete'](k); }, true);
+    // the picture of the AI Agents solution shows another company's logo
+    const slides = ((CS_CATALOG.services.find(s => s.id === 'api-godz') || {}).slides || []).filter(u => /^https:/.test(u));
+    $('banner').innerHTML = slides.length ? `<img src="${esc(slides[0].replace('w=400', 'w=1200'))}" alt="">` : '';
     all();
   }
 

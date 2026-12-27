@@ -334,10 +334,15 @@
 
   // ---- 360 builder ----
   function item360(line) {
+    if (line.kind === 'agents') { // made on the agent builder page
+      var p = B.price(line), of = function (f) { return uniq(line.team.flatMap(f)); };
+      return { id: 'agents-' + line.uid, name: p.name, price: p.price, category: 'Agent teams', timeline: p.timeline, features: of(function (t) { return t.skills; }), deliverables: of(function (t) { return t.tasks.map(function (k) { return k.output || k.label; }).filter(Boolean); }), description: p.desc, line: line, full: true };
+    }
     var s = svc(line.id), r = B.price(line), full = line.custom && line.custom.price != null || line.type;
     return { id: s.id, name: r.name, price: r.price, category: line.category || s.category, timeline: r.timeline, features: s.features, deliverables: s.deliverables, description: s.description, line: line, full: !!full };
   }
-  function push360(line) { if (campaign360Services.some(function (s) { return s.id === line.id; })) return false; campaign360Services.push(item360(line)); return true; }
+  function push360(line) { var n = item360(line); if (campaign360Services.some(function (s) { return s.id === n.id; })) return false; campaign360Services.push(n); return true; }
+  var isTeam = function (id) { return /^agents-/.test(id); }, openTeam = function (id) { location.href = 'agent-builder.html?c360=' + encodeURIComponent(id); };
   function pushGroup(line) {
     var c = B.camp(line.id), r = tryPrice(line); if (!c || !r) return;
     var own = line.services || (line.bundles ? [] : c.services.filter(svc).map(function (id) { return { id: id }; }));
@@ -414,6 +419,7 @@
   };
   // Full build of one solution: type, pages, features, industry, variables.
   window.edit360Service = function (id) {
+    if (isTeam(id)) return openTeam(id);
     var s = campaign360Services.find(function (x) { return x.id === id; });
     startBuilder(id, s && s.line, function (l) { var i = campaign360Services.findIndex(function (x) { return x.id === id; }); if (i > -1) campaign360Services[i] = item360(l); else push360(l); show360(); showToast('✅ Solution updated'); });
     showToast('Choose your options, then "Add to Campaign" to bring it back');
@@ -448,6 +454,13 @@
   }
   after('editBundleSvc', function (b, i) { if ($('svcEditModal')) dressEdit($('svcEditModal'), 'editSvc', campaign360BundleGroups[b].servicesList[i]); });
   window.saveBundleSvcEdit = function (b, i) { var g = campaign360BundleGroups[b]; g.servicesList[i] = item360(readEdit('editSvc', g.servicesList[i])); $('svcEditModal').remove(); changed360(); showToast('✅ Solution updated'); };
+  patch('edit360SingleService', function (orig) { return function (id) { return isTeam(id) ? openTeam(id) : orig.apply(this, arguments); }; });
+  // V6 writes "2-4 wks" and one fixed sentence here for everything.
+  after('view360ServiceDetails', function (id) {
+    var m = $('sol360DetailModal'), s = campaign360Services.find(function (x) { return x.id === id; }); if (!m || !s) return;
+    all('#sol360DetailModal span').forEach(function (x) { if (x.textContent === '2-4 wks') x.textContent = s.timeline || 'Set with you'; });
+    all('#sol360DetailModal p').forEach(function (p) { if (/^A premium solution/.test(p.textContent)) p.textContent = s.description || ''; });
+  });
   after('edit360SingleService', function (id) {
     var s = campaign360Services.find(function (x) { return x.id === id; }), m = $('singleEditModal'); if (!m) return;
     dressEdit(m, 'editSingle', s);

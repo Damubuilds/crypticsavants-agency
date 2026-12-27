@@ -2648,6 +2648,43 @@ globalThis.CS_CATALOG = {
    ]
   }
  ],
+ "os": {
+  "plans": [
+   {
+    "id": "starter",
+    "name": "Starter",
+    "price": 0,
+    "calls": 100,
+    "keys": 1,
+    "about": "Try it with one AI app.",
+    "items": [
+     "Workspace with tasks, notes and orders"
+    ]
+   },
+   {
+    "id": "pro",
+    "name": "Pro",
+    "price": 49,
+    "calls": 5000,
+    "keys": 5,
+    "about": "For daily work with your AI apps.",
+    "items": [
+     "Workspace with tasks, notes and orders"
+    ]
+   },
+   {
+    "id": "scale",
+    "name": "Scale",
+    "price": 149,
+    "calls": 50000,
+    "keys": 20,
+    "about": "For a team with agents that run all day.",
+    "items": [
+     "Workspace with tasks, notes and orders"
+    ]
+   }
+  ]
+ },
  "agents": {
   "base": 1500,
   "skills": [
