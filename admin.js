@@ -1,0 +1,312 @@
+// Admin: catalog, Airtable / Sheets sync, orders, inbox, people, links and settings.
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), { api, esc, money } = Platform, main = $('main'), box = $('box');
+  const copy = v => JSON.parse(JSON.stringify(v)), slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const day = d => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+  // S.cat is the draft. Nothing reaches the site until Publish.
+  const S = { cat: null, set: null, live: '', page: 'solutions', at: null, orders: [], runs: [], files: [], inbox: [], users: [], quotes: [], filter: '' };
+  const dirty = () => JSON.stringify(S.cat) !== S.live;
+
+  let timer;
+  function say(t, bad) { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, bad ? 9000 : 4000); }
+  const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { say(e.message, true); } };
+
+  // ---- fields bound to a path such as cat.services.3.price ----
+  const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
+  function put(path, v) { const k = path.split('.'), last = k.pop(); get(k.join('.'))[last] = v; }
+  function field(label, path, type = 'text', o = {}) {
+    const v = o.value !== undefined ? o.value : get(path), at = `data-path="${path}" data-type="${type}"${o.redraw ? ' data-redraw' : ''}`, hint = o.hint ? `<small class="hint">${esc(o.hint)}</small>` : '', name = label ? `<span>${esc(label)}</span>` : '', aria = label ? '' : ` aria-label="${esc(o.aria || '')}"`;
+    if (type === 'check') return `<label class="f check"><input type="checkbox" ${at}${v ? ' checked' : ''}${aria}>${name}</label>`;
+    const el = type === 'select' ? `<select ${at}${aria}>${o.options.map(x => [].concat(x)).map(([a, b = a]) => `<option value="${esc(a)}"${String(a) === String(v ?? '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}${v && !o.options.some(x => String([].concat(x)[0]) === String(v)) ? `<option selected>${esc(v)}</option>` : ''}</select>`
+      : type === 'lines' || type === 'long' ? `<textarea ${at}${aria}>${esc(type === 'lines' ? (v || []).join('\n') : v || '')}</textarea>`
+        : `<input ${at}${aria} type="${type === 'num' || type === 'maybe' ? 'number' : 'text'}"${type === 'num' || type === 'maybe' ? ' step="any"' : ''} value="${esc(v ?? '')}"${o.off ? ' disabled' : ''} placeholder="${esc(o.placeholder || '')}">`;
+    return `<label class="f${o.wide || type === 'lines' || type === 'long' ? ' wide' : ''}">${name}${el}${hint}</label>`;
+  }
+  const btn = (text, act, o = '') => `<button type="button" class="btn ${/main/.test(o) ? 'main' : 'small'}" data-do="${esc(act)}">${text}</button>`;
+  // A table of rows: cols [[key, title, type, options]]
+  function rows(path, cols, blank, add) {
+    const l = get(path) || [];
+    return `<div class="rows"><table><thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${l.map((r, i) => `<tr>${cols.map(c => `<td>${field('', `${path}.${i}.${c[0]}`, c[2], { aria: c[1] + ' ' + (i + 1), ...(c[3] || {}) })}</td>`).join('')}<td class="tools">${tools(path, i, l.length)}</td></tr>`).join('')}</tbody></table></div>${btn('+ ' + add, `add|${path}|${JSON.stringify(blank)}`)}`;
+  }
+  const tools = (path, i, n) => `<button type="button" class="btn small" aria-label="Move up" data-do="move|${path}|${i}|-1"${i ? '' : ' disabled'}>↑</button> <button type="button" class="btn small" aria-label="Move down" data-do="move|${path}|${i}|1"${i < n - 1 ? '' : ' disabled'}>↓</button> <button type="button" class="btn small" aria-label="Remove" data-do="drop|${path}|${i}">✕</button>`;
+  const open = new Set(['1']);
+  let stepNo = 0;
+  const step = (title, info, html) => { const n = String(++stepNo); return `<details class="step" data-step="${n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info)}</em></summary><div>${html}</div></details>`; };
+  document.addEventListener('toggle', e => { const n = e.target.dataset && e.target.dataset.step; if (n) open[e.target.open ? 'add' : 'delete'](n); }, true);
+
+  // ---- variations and variables of one listing ----
+  const PRICED = [['name', 'Name'], ['price', 'Adds to price', 'num']];
+  function objects(set) { set.modes = set.modes.map(Pricing.opt); set.vars.forEach(v => { if (v.options) v.options = v.options.map(Pricing.opt); }); return set; }
+  function variables(path) {
+    const set = objects(get(path));
+    return `<h2>Variations</h2><p class="note">The buyer picks one. The first one is chosen at the start.</p>${rows(path + '.modes', PRICED, { name: '', price: 0 }, 'Variation')}
+      <h2>Variables</h2><p class="note">Each one is a step the buyer can change in both builders and in the 360 builder.</p>${set.vars.map((v, i) => { const p = `${path}.vars.${i}`; return `<div class="sub"><div class="top"><b>${esc(v.label || 'New variable')}</b>${tools(path + '.vars', i, set.vars.length)}</div><div class="grid">${field('Label', p + '.label')}${field('Kind', p + '.type', 'select', { options: [['number', 'Number'], ['select', 'Choice']], redraw: 1 })}${v.type === 'number' ? field('Lowest', p + '.min', 'num') + field('Highest', p + '.max', 'num') + field('Included at the start', p + '.default', 'num') + field('Price for each one more', p + '.priceEach', 'num', { hint: 'Below the start number this is taken off the price.' }) : field('Chosen at the start', p + '.default', 'select', { options: (v.options || []).map(o => o.name) })}</div>${v.type === 'select' ? rows(p + '.options', PRICED.map(c => (c[0] === 'name' ? ['name', 'Choice', 'text', { redraw: 1 }] : c)), { name: '', price: 0 }, 'Choice') : ''}</div>`; }).join('')}${btn('+ Variable', `addvar|${path}`)}`;
+  }
+  function ownVariables(x) {
+    const has = Object.hasOwn(S.cat.variables, x.id);
+    return has ? variables('cat.variables.' + x.id) + `<h2></h2>${btn('Remove these and use the shared set', 'varsoff|' + x.id)}`
+      : `<p class="note">${x.services ? 'This campaign has no variables of its own. Buyers can still change the variables of each solution in it.' : 'This listing uses the shared set from Shared options.'}</p>${btn('Give this listing its own variations and variables', 'varson|' + x.id)}`;
+  }
+  const varsInfo = id => { const v = Object.hasOwn(S.cat.variables, id) && S.cat.variables[id]; return v ? `${v.modes.length} variations, ${v.vars.length} variables` : 'Shared set'; };
+  const OPTION = [['name', 'Name'], ['price', 'Price', 'num'], ['image', 'Picture address']];
+  const optionRows = path => rows(path, OPTION, { value: '', name: '', price: 0, image: '' }, 'Option');
+
+  // ---- pages ----
+  const pages = {
+    solutions: () => listing('Solutions', 'services', x => [x.name, `${x.id} • ${varsInfo(x.id)}`, money(x.price)]),
+    campaigns: () => listing('Campaigns', 'campaigns', x => [x.name, `${x.services.length} solutions • ${varsInfo(x.id)}`, money(x.total)]),
+    shared() {
+      stepNo = 0;
+      return head('Shared options') + '<p class="note">Used by every listing that does not have its own.</p>'
+        + step('Types', S.cat.types.length + ' options', optionRows('cat.types')) + step('Pages', S.cat.pages.length + ' options', optionRows('cat.pages')) + step('Features', S.cat.features.length + ' options', optionRows('cat.features'))
+        + step('Variations and variables', '', variables('cat.defaultVariables'))
+        + step('Industries', S.cat.industries.length + ' options', field('One per line', 'cat.industries', 'lines'))
+        + step('Campaign builder', 'Focus, timeline, budget', ['focus', 'timeline', 'budget'].map(k => `<h2>${k[0].toUpperCase() + k.slice(1)}</h2>` + rows('cat.cb.' + k, [['name', 'Name'], ['image', 'Picture address']], { value: '', name: '', price: 0, image: '' }, 'Option')).join('') + `<div class="grid">${field('Departments, one per line', 'cat.cb.departments', 'lines')}${field('Sectors, one per line', 'cat.cb.sectors', 'lines')}</div>`)
+        + step('Bundle discount', S.cat.discount + '%', `<div class="grid">${field('Percent off a 360 or campaign build', 'cat.discount', 'num')}</div>`);
+    },
+    agents() {
+      stepNo = 0; const a = S.cat.agents, names = k => a[k].map(x => x.name);
+      return head('Agents') + '<p class="note">What people can choose on the agent builder page. Prices are added to the base price of each agent.</p>'
+        + step('Base price', money(a.base), `<div class="grid">${field('Price of one agent', 'cat.agents.base', 'num')}</div>`)
+        + [['skills', 'Skills'], ['knowledge', 'Knowledge'], ['channels', 'Channels'], ['cadence', 'When it works'], ['autonomy', 'What it may do alone']].map(([k, t]) => step(t, a[k].length + ' options', rows('cat.agents.' + k, [...PRICED, ...(k === 'autonomy' ? [['help', 'Explanation']] : [])], { name: '', price: 0 }, 'Option'))).join('')
+        + step('Ready-made agents', a.roles.length + ' agents', a.roles.map((r, i) => { const p = 'cat.agents.roles.' + i; return `<div class="sub"><div class="top"><b>${esc(r.icon + ' ' + r.name)}</b>${tools('cat.agents.roles', i, a.roles.length)}</div><div class="grid">${field('Name', p + '.name')}${field('Icon', p + '.icon')}${field('Measured by', p + '.metric')}${field('When it works', p + '.cadence', 'select', { options: names('cadence') })}${field('What it may do alone', p + '.autonomy', 'select', { options: names('autonomy') })}${field('Purpose', p + '.purpose', 'long')}${field('Result', p + '.outcome', 'long')}${field('Skills, one per line', p + '.skills', 'lines')}${field('Knowledge, one per line', p + '.knowledge', 'lines')}${field('Channels, one per line', p + '.channels', 'lines')}</div><h2>Tasks</h2>${rows(p + '.tasks', [['label', 'Task'], ['input', 'Needs'], ['output', 'Gives']], { label: '', input: '', output: '' }, 'Task')}</div>`; }).join('') + btn('+ Agent', 'add|cat.agents.roles|' + JSON.stringify({ id: '', name: 'New agent', icon: '🤖', purpose: '', outcome: '', metric: '', skills: [], knowledge: [], channels: [], cadence: a.cadence[0].name, autonomy: a.autonomy[0].name, tasks: [] })))
+        + step('Ready-made teams', a.teams.length + ' teams', a.teams.map((t, i) => `<div class="sub"><div class="top"><b>${esc(t.name)}</b>${tools('cat.agents.teams', i, a.teams.length)}</div><div class="grid">${field('Name', `cat.agents.teams.${i}.name`)}${field('About', `cat.agents.teams.${i}.about`)}${field('Agent IDs, one per line', `cat.agents.teams.${i}.roles`, 'lines', { hint: a.roles.map(r => r.id).join(', ') })}</div></div>`).join('') + btn('+ Team', 'add|cat.agents.teams|' + JSON.stringify({ name: 'New team', about: '', roles: [] })));
+    },
+    data() {
+      if (S.at != null) return dataEditor(S.at);
+      return head('Data pulls', btn('Find a data source', 'finddata', 'main')) + '<p class="note">A pull is for sale only when it is switched on and has a price. Without a price, buyers can ask for a quote.</p>'
+        + `<div class="list">${S.cat.data.products.map((p, i) => `<button class="item" data-do="open|${i}"><span>${esc(p.icon)}</span><div><b>${esc(p.name)}</b><small>${esc(p.actor)}</small></div><span class="state">${p.active ? 'On' : 'Off'}</span><span class="sum">${p.pricePer == null ? 'Quote' : money(p.pricePer) + ' / ' + esc(p.unit)}</span></button>`).join('')}</div>`;
+    },
+    sync() {
+      const y = S.set.sync, log = S.syncLog;
+      return head('Airtable and Sheets') + `<p class="note">Keep the catalog in five tables: Solutions, Campaigns, Bundles, Variables and Options. You see every change before it goes live.</p>
+        <div class="grid">${field('Read the catalog from', 'set.sync.source', 'select', { options: [['', 'This admin only'], ['airtable', 'Airtable'], ['sheets', 'Google Sheets']], redraw: 1 })}
+        ${y.source === 'airtable' ? field('Airtable base ID or link', 'set.sync.airtableBase', 'text', { placeholder: 'app...' }) : ''}${y.source === 'sheets' ? field('Google Sheets link', 'set.sync.sheetUrl', 'text', { wide: 1, hint: 'Share the sheet so that anyone with the link can view it.' }) : ''}
+        ${y.source ? field('Update the site by itself, about every 10 minutes', 'set.sync.auto', 'check') : ''}</div>
+        ${y.source && y.auto ? '<p class="note"><br>While this is on, the tables win: changes you publish in this admin are replaced at the next update.</p>' : ''}
+        <h2></h2><div class="head">${btn('Save', 'saveset', 'main')}${y.source ? btn('Check for changes', 'check') : ''}${y.source === 'airtable' ? btn('Send catalog to Airtable', 'push') : ''}</div>
+        ${y.source === 'airtable' ? `<p class="note">${S.secrets.airtable ? 'Your Airtable token is saved.' : 'Add your Airtable token under Settings first.'}</p>` : ''}
+        ${log ? `<p class="note">Last automatic update: ${day(log.at)}, ${esc(log.note)}</p>` : ''}
+        <h2>Excel or Google Sheets file</h2><p class="note">Download the live catalog, edit it in Excel or upload it to Google Drive, then load it back here or link the sheet above.</p>
+        <div class="head">${btn('Download catalog.xlsx', 'export')}<label class="f"><span>Load a file</span><input type="file" id="sheetFile" accept=".xlsx"></label></div>`;
+    },
+    orders() {
+      return head('Orders') + `<div class="list">${S.orders.map((o, i) => `<button class="item" data-do="order|${i}"><div><b>${esc(o.items.map(x => x.name).join(', '))}</b><small>${esc(o.ref)} • ${esc(o.customer.firstName + ' ' + o.customer.lastName)} • ${day(o.created)}</small></div><span class="state ${o.status === 'pending_payment' ? 'warn' : 'ok'}">${STATUS[o.status]}</span><span class="sum">${money(o.total)}</span></button>`).join('') || '<div class="item">No orders yet.</div>'}</div>
+        <h2>Data pulls</h2><div class="list">${S.runs.map(r => `<div class="item"><div><b>${esc(r.name)}</b><small>${esc(r.order_ref || 'Team')} • up to ${r.count} • ${day(r.created)}${r.error ? ' • ' + esc(r.error) : ''}</small></div><span class="state ${r.status === 'failed' ? 'warn' : ''}">${esc(r.status)}</span>${r.status === 'done' ? btn('CSV', 'csv|' + r.id) : ''}${/failed|queued/.test(r.status) ? btn('Run again', 'retry|' + r.id) : ''}</div>`).join('') || '<div class="item">No data pulls yet.</div>'}</div>`;
+    },
+    inbox() {
+      const kinds = ['', 'booking', 'message', 'proposal', 'live', 'deliverables', 'data', 'assessment'], l = S.inbox.filter(m => !S.filter || m.kind === S.filter);
+      return head('Inbox', `<label class="f"><select id="kind" aria-label="Show">${kinds.map(k => `<option value="${k}"${k === S.filter ? ' selected' : ''}>${k || 'Everything'}</option>`).join('')}</select></label>`) + `<div class="list">${l.map(m => { const last = m.replies[m.replies.length - 1]; return `<button class="item" data-do="mail|${m.id}"><div><b>${esc(m.name || m.email)}</b><small>${esc(m.kind)} • ${esc(m.kind === 'booking' ? m.data.date + ' ' + m.data.time : (last ? last.text : m.data.text || m.data.subject || m.data.message || m.data.topic || '').slice(0, 90))}</small></div><span class="state ${m.status === 'new' ? 'warn' : ''}">${esc(m.status)}</span><span class="state">${day(m.updated)}</span></button>`; }).join('') || '<div class="item">Nothing here yet.</div>'}</div>`;
+    },
+    people() {
+      return head('People') + '<p class="note">Partners can make resale links. Admins can open this page.</p>' + `<div class="list">${S.users.map(u => `<div class="item"><div><b>${esc(u.name)}</b><small>${esc(u.email)}${u.phone ? ' • ' + esc(u.phone) : ''} • ${u.orders} orders</small></div><select style="width:auto" aria-label="Role of ${esc(u.name)}" data-role="${u.id}"${u.id === Platform.user.id ? ' disabled' : ''}>${['client', 'partner', 'admin'].map(r => `<option${r === u.role ? ' selected' : ''}>${r}</option>`).join('')}</select>${btn('Password link', 'resetlink|' + u.id)}</div>`).join('')}</div>`;
+    },
+    links() {
+      return head('Resale links') + '<p class="note">Made in the 360 builder with Resell.</p>' + `<div class="list">${S.quotes.map(q => `<div class="item"><div><b>${esc(q.data.name)}</b><small>${esc(q.data.by)} • ${esc(q.data.brand.name)} • costs ${money(q.data.cost)}, partner earns ${money(q.data.take)} • ${day(q.created)}</small></div><span class="state">${esc(q.status)}</span><span class="sum">${money(q.data.price)}</span><a class="btn small" target="_blank" rel="noopener" href="quote.html?t=${encodeURIComponent(q.token)}">Open</a>${q.status === 'open' ? btn('Close', 'closelink|' + q.token) : ''}</div>`).join('') || '<div class="item">No links yet.</div>'}</div>`;
+    },
+    settings() {
+      const s = 'set.', zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [S.set.timezone];
+      stepNo = 0;
+      return head('Settings', btn('Save settings', 'saveset', 'main'))
+        + step('Contact', S.set.email, `<div class="grid">${field('Email for orders and messages', s + 'email')}${field('Phone', s + 'phone')}${field('Site address', s + 'siteUrl')}${field('X link', s + 'social.x')}${field('LinkedIn link', s + 'social.linkedin')}${field('Instagram link', s + 'social.instagram')}${field('YouTube link', s + 'social.youtube')}${field('Privacy page link', s + 'legal.privacy')}${field('Terms page link', s + 'legal.terms')}${field('Cookies page link', s + 'legal.cookies')}</div>`)
+        + step('Payments', S.secrets.stripe ? 'Cards on' : 'Cards off', `<p class="note">Buyers only see the ways you fill in here.</p><div class="grid">${field('PayPal link', s + 'paypalLink', 'text', { placeholder: 'https://paypal.me/...' })}${field('Wave link', s + 'waveLink')}${field('Bank name', s + 'bank.bankName')}${field('Account name', s + 'bank.accountName')}${field('Account number', s + 'bank.accountNumber')}${field('Routing number', s + 'bank.routingNumber')}</div>`)
+        + step('Calls', S.set.slots.length + ' times a day', `<div class="grid">${field('Time zone', s + 'timezone', 'select', { options: zones })}${field('Open times, one per line', s + 'slots', 'lines', { hint: 'Written like 9:30 AM. Monday to Friday.' })}${field('Closed dates, one per line', s + 'closedDates', 'lines', { hint: 'Written like 2027-01-01.' })}</div>`)
+        + step('Email and partners', S.secrets.resend ? 'Email on' : 'Email off', `<div class="grid">${field('Send email from', s + 'mailFrom', 'text', { placeholder: 'CrypticSavants <hello@your-domain.com>', hint: 'The domain must be verified at Resend.' })}${field('Highest partner markup, percent', s + 'partnerMax', 'num')}</div>`)
+        + step('Keys', Object.values(S.secrets).filter(Boolean).length + ' of 4 saved', '<p class="note">Saved on the server. They are never shown again, here or on the site.</p>' + [['stripe', 'Stripe secret key', 'Card payments'], ['apify', 'Apify token', 'Runs the data pulls'], ['resend', 'Resend key', 'Sends email'], ['airtable', 'Airtable token', 'Needs data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write.']].map(([k, t, why]) => `<div class="item"><div><b>${t}</b><small>${why}</small></div><span class="state ${S.secrets[k] ? 'ok' : ''}">${S.secrets[k] ? 'Saved' : 'Not set'}</span>${btn(S.secrets[k] ? 'Replace' : 'Add', 'key|' + k + '|' + t)}</div>`).join(''));
+    }
+  };
+  const STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' }, STEPS = ['queued', 'in progress', 'in review', 'approved', 'delivered'];
+  const head = (t, right = '') => `<div class="head"><h1>${esc(t)}</h1>${right}</div>`;
+
+  function listing(title, key, view) {
+    if (S.at != null) return editor(key, S.at);
+    const q = S.filter.toLowerCase();
+    return head(title, `<input id="find" type="search" style="width:200px" placeholder="Find" aria-label="Find a listing" value="${esc(S.filter)}">${btn('+ New', 'new|' + key, 'main')}${S.canUndo ? btn('Undo last publish', 'undo') : ''}`)
+      + `<div class="list">${S.cat[key].map((x, i) => [x, i]).filter(([x]) => (x.name + ' ' + x.id).toLowerCase().includes(q)).map(([x, i]) => { const [a, b, c] = view(x); return `<button class="item" data-do="open|${i}"><div><b>${esc(a)}</b><small>${esc(b)}</small></div>${x.popular ? '<span class="state">Popular</span>' : ''}<span class="sum">${c}</span></button>`; }).join('') || '<div class="item">No listing matches.</div>'}</div>`;
+  }
+  function editor(key, i) {
+    const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns'; stepNo = 0;
+    let line; try { line = Pricing.price({ kind: camp ? 'campaign' : 'solution', id: x.id }, S.cat); } catch (e) { line = null; }
+    const own = (k, shared, title) => step(title, x[k] ? x[k].length + ' own options' : 'Shared', x[k] ? optionRows(`${p}.${k}`) + ` ${btn('Use the shared options', `ownoff|${p}|${k}`)}` : `<p class="note">Uses the shared ${title.toLowerCase()}.</p>${btn('Give this listing its own', `ownon|${p}|${k}|${shared}`)}`);
+    const used = camp ? [] : S.cat.campaigns.filter(c => c.services.includes(x.id));
+    return head(x.name, btn('← All', 'back') + btn('Duplicate', `copy|${key}|${i}`) + btn('Move up', `move|cat.${key}|${i}|-1`) + btn('Delete', `kill|${key}|${i}`))
+      + `<p class="note">${line ? 'Buyers see it from ' + money(line.price) + '.' : ''} ${used.length ? 'Part of ' + used.map(c => esc(c.name)).join(', ') + '.' : ''}</p>`
+      + step('Basics', x.id, `<div class="grid">${field('Name', p + '.name')}${camp ? field('Price', p + '.total', 'num') : field('Subtitle', p + '.subtitle') + field('Price', p + '.price', 'num')}${field('Weeks', p + '.timeline', 'text', { hint: 'Such as 3-4 or ongoing' })}${field('Growth type', p + '.growthType')}${camp ? field('Milestones', p + '.milestones', 'num') + field('Team size', p + '.team', 'num') : field('Category', p + '.category', 'select', { options: [['web', 'Web/App Design'], ['lead', 'Lead to Send'], ['linkedin', 'LinkedIn Optimized']] }) + field('Badge', p + '.badge')}${field('Popular', p + '.popular', 'check')}${field('Description', p + '.description', 'long')}${camp ? '' : field('Overview', p + '.overview', 'long')}</div>`)
+      + (camp ? step('Solutions in it', x.services.length + ' solutions', `<div class="grid">${S.cat.services.map(s => `<label class="f check"><input type="checkbox" data-member="${i}" value="${s.id}"${x.services.includes(s.id) ? ' checked' : ''}><span>${esc(s.name)} ${money(s.price)}</span></label>`).join('')}</div>`)
+        + step('Bundles', (x.bundles || []).length + ' bundles', `<p class="note">Buyers can take one bundle or all of them.</p>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="top"><b>${esc(b.name)}</b>${tools(p + '.bundles', n, x.bundles.length)}</div><div class="grid">${field('Name', `${p}.bundles.${n}.name`)}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('')}${btn('+ Bundle', `add|${p}.bundles|` + JSON.stringify({ name: 'New bundle', price: 0, deliverables: [] }))}`) : '')
+      + step('Variations and variables', varsInfo(x.id), ownVariables(x))
+      + (camp ? '' : own('types', 'types', 'Types') + own('pages', 'pages', 'Pages') + own('featureOptions', 'features', 'Features') + step('What they get', x.deliverables.length + ' items', `<div class="grid">${field('Features, one per line', p + '.features', 'lines')}${field('Deliverables, one per line', p + '.deliverables', 'lines')}${field('Examples, one per line', p + '.examples', 'lines')}</div>`))
+      + step('Pictures and colors', '', `<div class="grid">${camp ? '' : field('Picture address', p + '.media', 'text', { wide: 1 }) + field('Gallery pictures, one address per line', p + '.slides', 'lines')}${field('Card colors', p + '.gradient', 'text', { wide: 1 })}${camp ? '' : `<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"><small class="hint">Up to 10 MB. It is added to the gallery.</small></label>`}</div>`);
+  }
+  function dataEditor(i) {
+    const x = S.cat.data.products[i], p = 'cat.data.products.' + i, keys = [['', 'None'], ...x.fields.map(f => [f.key, f.label])]; stepNo = 0;
+    return head(x.name, btn('← All', 'back') + btn('Test it', 'testdata|' + i) + btn('Delete', `drop|cat.data.products|${i}|back`))
+      + step('Basics', x.id || 'New', `<div class="grid">${field('Name buyers see', p + '.name')}${field('Icon', p + '.icon')}${field('Group', p + '.group')}${field('One result is called', p + '.unit')}${field('For sale', p + '.active', 'check')}${field('About', p + '.about', 'long')}</div>`)
+      + step('Price and size', x.pricePer == null ? 'Quote' : money(x.pricePer), `<div class="grid">${field('Price per result', p + '.pricePer', 'maybe', { hint: 'Leave empty to ask for a quote.' })}${field('Your cost per result', p + '.cost', 'num', { hint: 'Only you see this.' })}${field('Fewest', p + '.min', 'num')}${field('Most', p + '.max', 'num')}${field('Field that limits the results', p + '.limitKey', 'select', { options: keys })}${field('Field that counts the searches', p + '.countKey', 'select', { options: keys })}</div>`)
+      + step('Questions for the buyer', x.fields.length + ' fields', `<p class="note">Shown fields are always asked. The others sit under More options.</p>` + rows(p + '.fields', [['label', 'Question'], ['help', 'Help'], ['type', 'Kind', 'select', { options: ['text', 'number', 'select', 'toggle', 'list', 'urls', 'lines'] }], ['required', 'Required', 'check'], ['visible', 'Shown', 'check']], { key: '', label: '', help: '', type: 'text' }, 'Field'))
+      + step('Source', x.actor, `<div class="grid">${field('Apify actor', p + '.actor')}</div>`);
+  }
+
+  // ---- drawing ----
+  const MENU = [['solutions', 'Solutions'], ['campaigns', 'Campaigns'], ['shared', 'Shared options'], ['agents', 'Agents'], ['data', 'Data pulls'], ['sync', 'Airtable, Sheets'], 0, ['orders', 'Orders'], ['inbox', 'Inbox'], ['people', 'People'], ['links', 'Resale links'], 0, ['settings', 'Settings']];
+  function draw() {
+    const waiting = S.inbox.filter(m => m.status === 'new').length;
+    $('nav').innerHTML = '<strong>CRYPTICSAVANTS</strong>' + MENU.map(m => (m ? `<button data-do="go|${m[0]}" class="${m[0] === S.page ? 'on' : ''}"${m[0] === S.page ? ' aria-current="page"' : ''}>${m[1]}${m[0] === 'inbox' && waiting ? `<span>${waiting}</span>` : ''}</button>` : '<hr>')).join('') + '<hr><a href="./">Open the site</a><button data-do="logout">Log out</button>';
+    main.innerHTML = pages[S.page](); bar();
+  }
+  const bar = () => { $('bar').hidden = !dirty(); };
+  function took(r) { S.cat = copy(r.catalog); [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.syncLog = r.syncLog; }
+  async function go(page) {
+    S.page = page; S.at = null; S.filter = ''; open.clear(); open.add('1'); draw(); scrollTo(0, 0); history.replaceState(null, '', '#' + page);
+    const load = { orders: ['adminOrders'], inbox: ['adminInbox'], people: ['adminUsers'], links: ['adminQuotes'] }[page];
+    if (load) { Object.assign(S, await api(load[0])); if (S.page === page) draw(); }
+  }
+  // New entries get their ids and keys here, so nobody has to think about them.
+  function tidy() {
+    const c = S.cat, name = (list, key, from, sep = '-') => { const seen = {}; list.forEach(x => { let id = x[key] || slug(x[from]).replace(/-/g, sep) || 'x', n = 2; const base = id; while (seen[id]) id = base + sep + n++; seen[id] = 1; x[key] = id; }); };
+    [c.types, c.pages, c.features, c.cb.focus, c.cb.timeline, c.cb.budget, ...c.services.flatMap(s => [s.types, s.pages, s.featureOptions].filter(Boolean))].forEach(l => name(l, 'value', 'name'));
+    name(c.agents.roles, 'id', 'name'); name(c.data.products, 'id', 'name'); c.data.products.forEach(p => name(p.fields, 'key', 'label', '_'));
+    for (const [id, set] of [['*', c.defaultVariables], ...Object.entries(c.variables)]) {
+      const at = id === '*' ? 'the shared set' : ([...c.services, ...c.campaigns].find(x => x.id === id) || { name: id }).name, bad = t => { throw new Error(`Variables of ${at}: ${t}`); };
+      name(set.vars, 'id', 'label', '_');
+      set.modes.forEach(m => { if (!Pricing.opt(m).name) bad('a variation has no name.'); });
+      set.vars.forEach(v => {
+        if (!v.label) bad('a variable has no label.'); if (v.id === 'mode') v.id = 'mode_2';
+        if (v.type === 'number') { delete v.options; if (!(v.min <= v.default && v.default <= v.max)) bad(`"${v.label}" must start between its lowest and highest number.`); }
+        else { const names = (v.options || []).map(o => Pricing.opt(o).name); if (!names.length || names.some(n => !n)) bad(`"${v.label}" needs a name for every choice.`); if (!names.includes(v.default)) v.default = names[0]; ['min', 'max', 'priceEach'].forEach(k => delete v[k]); }
+      });
+    }
+  }
+
+  // ---- small windows ----
+  function show(html, onOk, ok = 'Save') {
+    box.innerHTML = `<form method="dialog">${html}<p class="hint" role="alert"></p><div class="foot"><button type="button" class="btn" data-close>Close</button>${onOk ? `<button class="btn main">${ok}</button>` : ''}</div></form>`;
+    box.querySelector('[data-close]').onclick = () => box.close();
+    box.querySelector('form').onsubmit = async e => { e.preventDefault(); const b = e.submitter; if (b) b.disabled = true; try { if (await onOk(Object.fromEntries(new FormData(e.target)), e.target) !== false) box.close(); } catch (x) { box.querySelector('[role=alert]').textContent = x.message; } finally { if (b) b.disabled = false; } };
+    if (!box.open) box.showModal(); box.scrollTop = 0;
+  }
+  const kv = o => `<dl class="kv">${Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)).map(([k, v]) => `<dt>${esc(k.replace(/([A-Z])/g, ' $1').toLowerCase())}</dt><dd>${typeof v === 'object' ? (Array.isArray(v) && v.every(x => typeof x !== 'object') ? esc(v.join(', ')) : (Array.isArray(v) ? v : [v]).map(kv).join('')) : esc(v)}</dd>`).join('')}</dl>`;
+  const pick = (name, list, v, label) => `<select name="${name}" aria-label="${esc(label)}">${list.map(x => [].concat(x)).map(([a, b = a]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
+  function save(name, body, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
+
+  const acts = {
+    go, back() { S.at = null; draw(); }, open(i) { S.at = +i; open.clear(); open.add('1'); draw(); scrollTo(0, 0); },
+    add(path, ...json) { if (!get(path)) put(path, []); get(path).push(JSON.parse(json.join('|'))); draw(); },
+    addvar(path) { get(path + '.vars').push({ id: '', label: '', type: 'number', min: 1, max: 10, default: 1 }); draw(); },
+    drop(path, i, back) { get(path).splice(+i, 1); if (back) S.at = null; draw(); },
+    move(path, i, by) { const l = get(path), a = +i, b = a + +by; if (!l[b]) return; [l[a], l[b]] = [l[b], l[a]]; if (S.at === a && /^cat\.(services|campaigns)$/.test(path)) S.at = b; draw(); },
+    varson(id) { S.cat.variables[id] = S.cat.campaigns.some(c => c.id === id) ? { modes: [], vars: [] } : copy(S.cat.defaultVariables); draw(); },
+    varsoff(id) { delete S.cat.variables[id]; draw(); },
+    ownon(p, k, shared) { get(p)[k] = copy(S.cat[shared]); draw(); }, ownoff(p, k) { delete get(p)[k]; draw(); },
+    new(key) {
+      show(`<h1>New ${key === 'services' ? 'solution' : 'campaign'}</h1><br><label class="f"><span>Name</span><input name="name" required></label>`, d => {
+        const id = slug(d.name); if (!id) throw new Error('Use letters or numbers in the name.'); if ([...S.cat.services, ...S.cat.campaigns].some(x => x.id === id)) throw new Error('A listing with this name exists.');
+        const gradient = 'linear-gradient(135deg,#ff0033,#990033)';
+        S.cat[key].push(key === 'services' ? { id, name: d.name, subtitle: '', category: 'web', price: 0, badge: '', popular: false, gradient, description: '', growthType: '', timeline: '2-4', hasSupport: true, hasArrangement: true, mediaType: 'image', overview: '', features: [], examples: [], deliverables: [], media: '', slides: [] } : { id, name: d.name, description: '', services: [], total: 0, timeline: '4-6', growthType: '', team: 1, milestones: 3, popular: false, gradient, bundles: [] });
+        acts.open(S.cat[key].length - 1);
+      }, 'Create');
+    },
+    copy(key, i) { const x = copy(S.cat[key][i]), old = x.id; let n = 2; while ([...S.cat.services, ...S.cat.campaigns].some(y => y.id === old + '-' + n)) n++; x.id = old + '-' + n; x.name += ' ' + n; if (S.cat.variables[old]) S.cat.variables[x.id] = copy(S.cat.variables[old]); S.cat[key].push(x); acts.open(S.cat[key].length - 1); },
+    kill(key, i) {
+      const x = S.cat[key][i], used = key === 'services' ? S.cat.campaigns.filter(c => c.services.includes(x.id)) : [];
+      if (used.length) return say(`Take it out of ${used.map(c => c.name).join(', ')} first.`, true);
+      show(`<h1>Delete ${esc(x.name)}?</h1><p class="note">It leaves the site when you publish. Orders that contain it stay.</p>`, () => { S.cat[key].splice(+i, 1); delete S.cat.variables[x.id]; S.at = null; draw(); }, 'Delete');
+    },
+    discard() { S.cat = JSON.parse(S.live); S.at = null; draw(); },
+    async publish() { tidy(); const at = S.at; took(await api('saveCatalog', { catalog: S.cat, version: S.version })); S.at = at; draw(); say('Published. The site shows it now.'); },
+    undo() { if (dirty()) return say('Publish or discard your changes first.', true); show('<h1>Go back to the version before your last publish?</h1><p class="note">You can switch forward again the same way.</p>', async () => { took(await api('undoCatalog')); draw(); }, 'Go back'); },
+    async saveset() { S.set = (await api('saveSettings', { settings: S.set })).settings; draw(); say('Saved'); },
+    async check(file) {
+      if (dirty()) return say('Publish or discard your changes first.', true); if (!file) await acts.saveset();
+      const r = await api('syncCheck', { file });
+      if (!r.changes.length) return say('No differences. The site already matches.');
+      show(`<h1>${r.changes.length} changes</h1><ul style="margin:12px 0 0 18px">${r.changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul>`, async () => { took(await api('syncApply', { file })); draw(); say('The site now matches your table.'); }, 'Put on the site');
+    },
+    push() { if (dirty()) return say('Publish or discard your changes first.', true); show('<h1>Send the live catalog to Airtable?</h1><p class="note">This replaces the rows in the five catalog tables of that base. Other tables are not touched.</p>', async () => { await acts.saveset(); const r = await api('airtablePush'); say(r.rows + ' rows sent to Airtable.'); }, 'Send'); },
+    async export() { const r = await api('sheetExport'); save('catalog.xlsx', Uint8Array.from(atob(r.file), c => c.charCodeAt(0)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
+    key(name, title) { show(`<h1>${esc(title)}</h1><br><label class="f"><span>Paste the key</span><input name="value" type="password" autocomplete="off"></label><p class="hint">Leave it empty to remove the saved key.</p>`, async d => { S.secrets[name] = (await api('setSecret', { name, value: d.value })).set; draw(); say(S.secrets[name] ? 'Key saved' : 'Key removed'); }); },
+    async logout() { await Platform.signOut(); location.reload(); },
+
+    order(i) {
+      const o = S.orders[i], files = S.files.filter(f => f.order_ref === o.ref), runs = S.runs.filter(r => r.order_ref === o.ref);
+      show(`<h1>${esc(o.ref)}</h1><p class="note">${money(o.total)} • ${esc(o.method)} • ${day(o.created)}</p>${kv(o.customer)}${kv(o.project)}
+        ${o.share ? `<p class="note">Partner ${esc(o.share.partner)} earns ${money(o.share.take)}.</p>` : ''}<h2>What they ordered</h2>${o.items.map((x, n) => `<details class="sub"><summary>${esc(x.name)} ${x.qty > 1 ? '×' + x.qty : ''} ${money(x.price)}</summary><p class="hint">${esc(x.desc)}</p>${kv(o.lines[n] || {})}</details>`).join('')}
+        <h2>Status</h2>${pick('status', Object.entries(STATUS), o.status, 'Order status')}<p class="hint">Set Paid only after the money arrived. That also starts its data pulls.</p>
+        <h2>Steps the client sees</h2><div id="steps">${o.milestones.map(stepRow).join('')}</div><button type="button" class="btn small" id="moreSteps">+ Step</button><p class="hint">In review asks the client to approve.</p>
+        <h2>Note for the client</h2><textarea name="note" aria-label="Note for the client">${esc(o.note)}</textarea>
+        <h2>Files</h2>${files.map(f => `<div class="item"><div><b>${esc(f.name)}</b><small>${f.from_team ? 'From us' : 'From the client'}</small></div><button type="button" class="btn small" data-file="${f.id}">Open</button></div>`).join('')}<label class="f"><span>Deliver files${o.user_id ? '' : ' (this buyer has no account, so send them by email instead)'}</span><input type="file" multiple id="deliver"${o.user_id ? '' : ' disabled'}></label>${runs.length ? `<p class="hint">${runs.length} data pull(s): ${runs.map(r => esc(r.status)).join(', ')}</p>` : ''}`,
+      async (d, form) => {
+        const milestones = [...form.querySelectorAll('.stepRow')].map(r => ({ name: r.children[0].value, status: r.children[1].value, note: r.children[2].value })).filter(m => m.name.trim());
+        for (const f of $('deliver').files) await Platform.upload(f, { order: o.ref, folder: 'Order ' + o.ref });
+        Object.assign(S, await api('orderUpdate', { ref: o.ref, status: d.status, note: d.note, milestones })); draw(); say('Order updated');
+      });
+      $('moreSteps').onclick = () => $('steps').insertAdjacentHTML('beforeend', stepRow({ name: '', status: 'queued', note: '' }));
+      box.querySelectorAll('[data-file]').forEach(b => { b.onclick = run(async () => window.open((await api('fileUrl', { id: b.dataset.file })).url, '_blank', 'noopener')); });
+    },
+    mail(id) {
+      const m = S.inbox.find(x => x.id === id), { teamNotes, link, recording, ...d } = m.data, call = m.kind === 'booking';
+      show(`<h1>${esc(m.name || m.email)}</h1><p class="note">${esc(m.kind)} • ${esc(m.email)} • ${day(m.created)}</p>${kv(d)}${m.replies.map(r => `<div class="talk ${r.from}"><small class="hint">${r.from === 'team' ? 'Us' : 'Client'}, ${day(r.at)}</small>\n${esc(r.text)}</div>`).join('')}
+        <h2>Reply</h2><textarea name="text" aria-label="Reply"></textarea><p class="hint">${m.user_id ? 'Shows in their account' : 'This person has no account'}${S.secrets.resend ? ' and goes out by email.' : m.user_id ? '. Email is off.' : ' and email is off, so write to them yourself.'}</p>
+        <h2>Status</h2>${pick('status', (call ? ['confirmed', 'done', 'cancelled'] : ['new', 'answered', 'closed']).map(x => [x]), m.status, 'Status')}
+        ${call ? `<h2>Call</h2><div class="grid"><label class="f"><span>Meeting link</span><input name="link" type="url" value="${esc(link || '')}"></label><label class="f"><span>Recording link</span><input name="recording" type="url" value="${esc(recording || '')}"></label><label class="f wide"><span>Notes the client can read</span><textarea name="notes">${esc(teamNotes || '')}</textarea></label></div>` : ''}`,
+      async f => { const r = await api('inboxUpdate', { id, ...f, status: !call && f.text && f.status === m.status ? '' : f.status }); S.inbox = r.inbox; draw(); say(f.text ? (r.mailed ? 'Reply sent by email' : 'Reply saved') : 'Saved'); });
+    },
+    async resetlink(id) { const r = await api('userReset', { id }), url = new URL('./#reset=' + r.token, location.href).href; show(`<h1>Password link</h1><p class="note">Works once, for 24 hours. Anyone with it can enter this account, so send it only to that person.</p><input readonly value="${esc(url)}" aria-label="Password link" onfocus="this.select()">`); },
+    async closelink(token) { await api('closeQuote', { token }); Object.assign(S, await api('adminQuotes')); draw(); },
+    async retry(id) { Object.assign(S, await api('retryRun', { id })); draw(); },
+    async csv(id) { const r = await api('runItems', { id }), keys = [...new Set(r.items.flatMap(Object.keys))]; save(r.name + '.csv', '\ufeff' + [keys, ...r.items.map(x => keys.map(k => x[k]))].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); },
+    finddata() {
+      show('<h1>Find a data source</h1><p class="note">Searches the Apify store.</p><label class="f"><span>What data do you need?</span><input name="q" required placeholder="google maps, instagram, jobs"></label><div id="found"></div>', async d => {
+        const r = await api('findData', { search: d.q });
+        $('found').innerHTML = '<br><div class="list">' + (r.found.map(a => `<div class="item"><div><b>${esc(a.title)}</b><small>${esc(a.actor)} • ${a.users.toLocaleString()} users • ${esc(a.pricing.toLowerCase().replace(/_/g, ' ') || 'price unknown')}<br>${esc(a.about)}</small></div><button type="button" class="btn small" data-actor="${esc(a.actor)}">Add</button></div>`).join('') || '<div class="item">Nothing found.</div>') + '</div>';
+        $('found').querySelectorAll('[data-actor]').forEach(b => { b.onclick = run(async () => { b.disabled = true; const p = (await api('importData', { actor: b.dataset.actor })).product; S.cat.data.products.push(p); tidy(); box.close(); acts.open(S.cat.data.products.length - 1); say('Added as a draft. Set a name, a price and switch it on.'); }); });
+        return false;
+      }, 'Search');
+    },
+    testdata(i) {
+      const p = S.cat.data.products[i]; if (dirty()) return say('Publish your changes first.', true); if (!S.secrets.apify) return say('Add your Apify token under Settings first.', true);
+      show(`<h1>Test ${esc(p.name)}</h1><p class="note">Runs on your Apify account and uses your credit. It asks for the fewest results (${p.min}).</p>${p.fields.filter(f => f.required || f.visible).map(f => `<label class="f"><span>${esc(f.label)}</span>${/list|urls|lines/.test(f.type) ? `<textarea name="${esc(f.key)}"></textarea>` : `<input name="${esc(f.key)}" value="${esc(f.default ?? '')}">`}<small class="hint">${esc(f.help)}</small></label><br>`).join('')}`,
+        async d => { const input = {}; p.fields.forEach(f => { if (d[f.key]) input[f.key] = /list|urls|lines/.test(f.type) ? d[f.key].split('\n').map(x => x.trim()).filter(Boolean) : d[f.key]; }); const r = await api('teamRun', { id: p.id, input, limit: p.min }); await go('orders'); Object.assign(S, r); draw(); say('Started. It shows under Data pulls.'); }, 'Run');
+    }
+  };
+  const stepRow = m => `<div class="stepRow sub" style="display:grid;gap:6px"><input value="${esc(m.name)}" aria-label="Step name" placeholder="Step">${pick('', STEPS, m.status, 'Step status')}<input value="${esc(m.note)}" aria-label="Step note" placeholder="Note"></div>`;
+  // A cell that starts like a formula is quoted, so a spreadsheet does not run it.
+  const cell = v => { v = v == null ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v); if (/^[=+\-@\t]/.test(v) && isNaN(v)) v = "'" + v; return /[",\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+
+  // ---- one listener for every button and field ----
+  document.addEventListener('click', run(async e => {
+    const b = e.target.closest('[data-do]'); if (!b || b.disabled) return;
+    const [act, ...a] = b.dataset.do.split('|'); b.disabled = true;
+    try { await acts[act](...a); } finally { b.disabled = false; }
+  }));
+  function change(e) {
+    const t = e.target, p = t.dataset.path; if (!p) return;
+    const k = t.dataset.type, v = k === 'check' ? t.checked : k === 'num' ? Number(t.value) || 0 : k === 'maybe' ? (t.value === '' ? null : Math.max(0, Number(t.value) || 0)) : k === 'lines' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value;
+    put(p, v);
+    if (/\.vars\.\d+\.type$/.test(p)) { const x = get(p.replace(/\.type$/, '')); if (v === 'number') Object.assign(x, { min: 1, max: 10, default: 1 }); else Object.assign(x, { options: [{ name: 'Standard', price: 0 }], default: 'Standard' }); }
+    bar();
+  }
+  main.addEventListener('input', change);
+  main.addEventListener('change', run(async e => {
+    const t = e.target; change(e);
+    if (t.dataset.redraw !== undefined) draw();
+    if (t.dataset.member) { const c = S.cat.campaigns[t.dataset.member]; c.services = t.checked ? [...c.services, t.value] : c.services.filter(x => x !== t.value); bar(); }
+    if (t.id === 'kind') { S.filter = t.value; draw(); }
+    if (t.dataset.role) { S.users = (await api('userRole', { id: t.dataset.role, role: t.value }).catch(x => { draw(); throw x; })).users; draw(); say('Role changed'); }
+    if (t.dataset.upload && t.files[0]) { const { url } = await Platform.upload(t.files[0], { public: 1 }), x = get(t.dataset.upload); x.slides = [url, ...(x.slides || [])]; if (!x.media) { x.media = url; x.mediaType = 'image'; } draw(); say('Picture added'); }
+    if (t.id === 'sheetFile' && t.files[0]) { const u = new Uint8Array(await t.files[0].arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); t.value = ''; await acts.check(btoa(s)); }
+  }));
+  main.addEventListener('input', e => { if (e.target.id === 'find') { const at = e.target.selectionStart; S.filter = e.target.value; draw(); $('find').focus(); $('find').setSelectionRange(at, at); } });
+  addEventListener('beforeunload', e => { if (S.cat && dirty()) e.preventDefault(); });
+
+  async function start() {
+    const u = await Platform.me();
+    if (!u || u.role !== 'admin') { $('gate').hidden = false; if (u) $('gateSay').textContent = 'You are logged in as ' + u.email + '. This page is for the team.'; return; }
+    took(await api('adminLoad')); $('gate').hidden = true; $('app').hidden = false;
+    api('adminInbox').then(r => { S.inbox = r.inbox; if (!main.contains(document.activeElement)) draw(); }).catch(() => {});
+    await go(pages[location.hash.slice(1)] ? location.hash.slice(1) : 'solutions');
+  }
+  $('gate').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true; try { Platform.signedIn(await api('login', Object.fromEntries(new FormData(e.target)))); e.target.reset(); $('gateSay').textContent = ''; await start(); } catch (x) { $('gateSay').textContent = x.message; } finally { b.disabled = false; } };
+  run(start)();
+})();

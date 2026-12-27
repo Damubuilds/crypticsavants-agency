@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin | CrypticSavants</title>
+<style>
+/* Tokens from the V8 admin */
+:root{--bg:#050508;--card:#0a0a0e;--card2:#0e0e14;--border:#181820;--border2:#2a2a38;--gray:#8b8b9a;--light:#b0b0b8;--white:#e0e0e8;--red:#cc0000;--red2:#990000;--gun:#1a1a24;--ok:#00c860;--warn:#e09000;--radius:6px}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--white);font:14px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#app{display:grid;grid-template-columns:190px 1fr;min-height:100vh}
+nav{background:var(--card);border-right:1px solid var(--border);padding:16px 10px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+nav strong{font-size:13px;letter-spacing:1px;padding:0 8px 12px}
+nav button,nav a{display:flex;justify-content:space-between;width:100%;min-height:38px;align-items:center;padding:0 10px;background:none;border:none;border-radius:var(--radius);color:var(--light);text-align:left;text-decoration:none;cursor:pointer}
+nav button:hover,nav a:hover{background:var(--gun);color:#fff}
+nav button.on{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff}
+nav hr{border:none;border-top:1px solid var(--border);margin:8px 0}
+main{padding:20px 24px 110px;min-width:0;max-width:1200px}
+h1{font-size:20px}
+h2{font-size:15px;margin:22px 0 10px}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.head h1{margin-right:auto}
+p.note,.hint{color:var(--gray);font-size:13px;max-width:70ch}
+p.note{margin-bottom:12px}
+.btn{min-height:36px;padding:0 14px;background:var(--gun);border:1px solid var(--border2);border-radius:var(--radius);cursor:pointer;color:var(--white);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#fff}
+.btn.main{background:linear-gradient(135deg,var(--red),var(--red2));border-color:transparent}
+.btn.small{min-height:32px;padding:0 9px}
+.btn:disabled{opacity:.4;cursor:default}
+input,select,textarea{width:100%;min-height:36px;padding:7px 10px;background:var(--card2);border:1px solid var(--border2);border-radius:var(--radius)}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--red)}
+input[type=file]{padding:5px}
+textarea{resize:vertical;min-height:84px}
+label.f{display:block;font-size:13px;color:var(--light)}
+label.f>span{display:block;margin-bottom:4px}
+label.f.check{display:flex;gap:8px;align-items:center}
+label.f.check>span{margin:0;order:2}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.grid .wide{grid-column:1/-1}
+.list{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.item{display:flex;gap:12px;align-items:center;width:100%;padding:10px 14px;background:var(--card);border:none;border-bottom:1px solid var(--border);text-align:left}
+.item:last-child{border-bottom:none}
+button.item{cursor:pointer}
+button.item:hover{background:var(--card2)}
+.item>div{flex:1;min-width:0}
+.item b{display:block;overflow-wrap:anywhere}
+.item small{color:var(--gray);overflow-wrap:anywhere}
+.item .sum{font-variant-numeric:tabular-nums;white-space:nowrap}
+.state{font-size:12px;color:var(--light);white-space:nowrap}
+.state.warn{color:var(--warn)}.state.ok{color:var(--ok)}
+/* Numbered steps, the same flow as the two builders */
+details.step{border:1px solid var(--border2);border-radius:10px;margin-bottom:10px;background:linear-gradient(180deg,#0e0e14,#0a0a0e)}
+details.step[open]{border-color:var(--red)}
+details.step>summary{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;list-style:none;font-weight:600;text-transform:uppercase;font-size:13px}
+details.step>summary::-webkit-details-marker{display:none}
+details.step>summary i{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal;background:var(--gun)}
+details.step[open]>summary i{background:var(--red)}
+details.step>summary em{margin-left:auto;font-style:normal;font-weight:400;text-transform:none;color:var(--gray)}
+details.step>div{padding:4px 16px 16px}
+.rows{overflow-x:auto}
+.rows table{width:100%;border-collapse:collapse;min-width:460px}
+.rows th{font-size:12px;font-weight:500;color:var(--gray);text-align:left;padding:4px}
+.rows td{padding:4px;vertical-align:top}
+.rows td.tools{white-space:nowrap;width:1%}
+.sub{border:1px solid var(--border2);border-radius:8px;padding:12px;margin-bottom:10px}
+.sub .top{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.sub .top b{margin-right:auto}
+#bar{position:fixed;left:190px;right:0;bottom:0;display:flex;gap:10px;align-items:center;padding:12px 24px;background:var(--card);border-top:1px solid var(--red);z-index:5}
+#bar[hidden]{display:none}
+#bar span{margin-right:auto}
+#say{position:fixed;right:20px;top:20px;max-width:360px;padding:12px 16px;background:var(--gun);border:1px solid var(--border2);border-radius:8px;z-index:20}
+#say.bad{border-color:var(--red)}
+#say:empty{display:none}
+dialog{margin:auto;width:min(720px,94vw);max-height:90vh;padding:20px;background:var(--card);color:var(--white);border:1px solid var(--border2);border-radius:12px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog .foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end;margin-top:16px}
+.kv{display:grid;grid-template-columns:minmax(110px,30%) 1fr;gap:4px 12px;font-size:13px;margin:10px 0}
+.kv dt{color:var(--gray)}.kv dd{overflow-wrap:anywhere;white-space:pre-wrap}
+.talk{border-left:2px solid var(--border2);padding:4px 12px;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.talk.team{border-color:var(--red)}
+#gate{max-width:360px;margin:14vh auto;padding:24px;background:var(--card);border:1px solid var(--border2);border-radius:12px;display:grid;gap:14px}
+[hidden]{display:none!important}
+@media(max-width:760px){#app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav strong,nav hr{display:none}nav button,nav a{width:auto;white-space:nowrap}main{padding:16px 14px 110px}#bar{left:0;padding:12px 14px}}
+</style>
+</head>
+<body>
+<form id="gate" hidden>
+  <h1>Admin login</h1>
+  <label class="f"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+  <label class="f"><span>Password</span><input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="btn main">Log in</button>
+  <p class="hint" id="gateSay" role="alert"></p>
+  <a class="hint" href="./">Back to the site</a>
+</form>
+<div id="app" hidden><nav id="nav" aria-label="Admin"></nav><main id="main" tabindex="-1"></main></div>
+<div id="bar" hidden><span>You have changes that are not live yet.</span><button class="btn" data-do="discard">Discard</button><button class="btn main" data-do="publish">Publish catalog</button></div>
+<div id="say" role="status"></div>
+<dialog id="box"></dialog>
+<script src="config.js"></script><script src="catalog.js"></script><script src="pricing.js"></script><script src="core.js"></script><script src="admin.js"></script>
+</body>
+</html>
