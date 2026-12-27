@@ -29,6 +29,7 @@
     async load() {
       const r = await Platform.api('catalog');
       Object.assign(window.CS_CATALOG, r.catalog);
+      try { localStorage.setItem('cs_wall', r.settings.wall === false ? 'off' : 'on'); } catch { /* storage is blocked */ }
       return (Platform.settings = r.settings);
     },
     cart: { get: () => read('cryptic_cart', []), set: v => write('cryptic_cart', v), add(item) { Platform.cart.set([...Platform.cart.get(), item]); } },

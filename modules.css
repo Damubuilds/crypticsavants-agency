@@ -1,5 +1,6 @@
 /* Agents, team builder, data and proposal pages. Tokens, steps and options follow V6. */
 :root{--pink:#ff0033;--purple:#cc0033;--dark:#0c0c0e;--darker:#060608;--card:#101014;--gray:#8d8d96;--light:#c8c8d0;--border:#252530;--red:#ff0033;--white:#e8e8f0;--silver:#a8a8b0;--line:rgba(150,150,160,0.15)}
+:root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 body{min-height:100vh;background:linear-gradient(180deg,#060608,#0a0a0e);color:var(--white);font:15px/1.55 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -73,3 +74,14 @@ ul.plain{margin-left:18px;color:var(--silver);font-size:14px}
 @media(max-width:1080px){.build{grid-template-columns:1fr}.rail{position:static}.team{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
 @media(max-width:560px){.two{grid-template-columns:1fr}.top .brand{letter-spacing:1px;font-size:14px}.top a:not(.brand){padding:0 9px}}
 @media(prefers-reduced-motion:no-preference){.opt,.btn,.member{transition:border-color .2s,background .2s}}
+.optwrap{position:relative;display:grid}
+.eye{position:absolute;top:4px;left:4px;width:28px;height:28px;display:grid;place-items:center;border:none;border-radius:50%;background:rgba(150,150,160,.16);font-size:13px;cursor:pointer}
+.eye:hover{background:rgba(255,0,51,.3)}
+.opt{padding-left:36px}
+.cs-details{display:grid;gap:12px;color:var(--light);font-size:15px}
+.cs-details img{width:100%;border-radius:10px}
+.cs-details h4{margin-bottom:-6px;color:var(--white)}
+.cs-details ul{margin-left:18px}
+.cs-details dl div{display:flex;justify-content:space-between;gap:16px;padding:6px 0;border-bottom:1px solid var(--line)}
+.cs-details dd{font-weight:600;text-align:right}
+select option{background:#14141a;color:#fff}

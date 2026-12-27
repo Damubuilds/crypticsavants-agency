@@ -262,8 +262,7 @@
   window.saveCampaignFromBanner = window.saveCampaignBuild;
   window.launchCampaignFromBanner = window.launchCampaign;
   window.showCBPreview = function (name) {
-    var o = cbFocusTypes.find(function (x) { return x.name === name; });
-    B.pop({ title: name, html: (o ? '<img class="cs-pop-img" src="' + esc(o.image.replace('/80?', '/600/300?')) + '" alt="">' : '') + '<p>Your focus tells our team what this campaign should move first. It does not change the price.</p>', ok: 'Choose this focus', onOk: function () { var e = all('#cbStep1 .option').find(function (x) { return x.dataset.name === name; }); if (e) selectCBFocus(e); } });
+    B.details('', 'focus', name);
   };
   // Details window of a card: "Edit" opens its variables, "Add" adds it.
   function cbAdd(item) { if (item.type === 'bundle' ? cbState.selectedBundles.indexOf(item.index) < 0 : cbState.selectedSingles.indexOf(item.id) < 0) { if (item.type === 'bundle') toggleCBBundle(item.index); else toggleCBSingleSolution(item.id); } }
@@ -279,7 +278,6 @@
   window.editCBSingle = window.editCBSolution = function (id) { cbCustomize({ type: 'single', id: id }); };
   patch('viewCBBundleDetails', function (orig) { return function (i) {
     var c = presetCampaigns[i]; c.price = c.total; orig(i); // V6 reads a price field campaigns do not have
-    $('cbDetailBody').insertAdjacentHTML('beforeend', (c.bundles || []).map(function (b) { return '<div class="cb-subsection-label">' + esc(b.name) + ' • ' + money(b.price) + '</div><ul class="feature-list">' + b.deliverables.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>'; }).join(''));
   }; });
 
   // Goal questions: fixed questions, and a summary made only of the customer's own answers.

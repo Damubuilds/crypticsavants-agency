@@ -82,12 +82,14 @@
     enter('signup', b, one('#signupForm .login-submit'));
   };
   function signed(quiet) {
-    var u = Platform.user; state.isLoggedIn = true; state.user = { name: u.name, email: u.email, phone: u.phone };
+    var u = Platform.user, walled = B.walled; state.isLoggedIn = true; state.user = { name: u.name, email: u.email, phone: u.phone };
     join(u.data); updateAccountUI(); updateAuthUI(); staff(); B.reprice();
     var next = waiting; waiting = null;
-    if (!quiet) { closeLogin(true); push(); if (next) next(); else showAccount(); }
+    if (!quiet) { closeLogin(true); push(); if (next) next(); else if (walled) enterApp(); else showAccount(); }
     return refresh();
   }
+  // Someone who asked for another page of the site goes there after the login.
+  function enterApp() { var to = sessionStorage.getItem('cs_next') || ''; sessionStorage.removeItem('cs_next'); if (/^[\w-]+\.html(\?[\w=&%.-]*)?$/.test(to)) location.assign(to); else showToast('Welcome, ' + Platform.user.name.split(' ')[0]); }
   window.signInWithGoogle = function () { loginError('Google sign-in is not set up yet. Use your email and a password.'); };
   B.forgot = function () { var m = $('loginEmail').value; closeLogin(); B.ask({ title: 'Reset your password', intro: 'Our team checks your request and sends you a link to set a new password.', kind: 'live', ok: 'Ask for a link', data: { topic: 'Password reset' } }); $('pop_email').value = m; };
   B.logout = async function () {
@@ -103,7 +105,7 @@
 
   // ---- account shell ----
   var poll;
-  async function refresh() { if (!Platform.user) return; try { acc = Object.assign(acc, await Platform.api('account')); draw(); } catch (e) { if (e.status === 401) { Platform.user = null; state.isLoggedIn = false; closeAccount(); updateAuthUI(); } fail(e); } }
+  async function refresh() { if (!Platform.user) return; try { acc = Object.assign(acc, await Platform.api('account')); draw(); } catch (e) { if (e.status === 401) { await Platform.signOut(); state.isLoggedIn = false; closeAccount(); updateAuthUI(); } fail(e); } }
   B.refresh = refresh;
   function draw() { updateDashboardCounts(); drawGrowth(); drawHistory(); drawNotices(); renderCampaignManager(); renderSavedFolders(); drawThread(); renderFilesGrid(); drawBookings(); drawMeetings(); loadPastProposals(); renderRecommendations(); }
   window.showAccount = function () {

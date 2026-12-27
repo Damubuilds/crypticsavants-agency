@@ -65,4 +65,165 @@
 body:has(.builder-view.active,.campaign-builder-view.active,.campaign-360-page.active) #floatingActions{display:none!important}
 :where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (max-width:600px){.cs-two{grid-template-columns:1fr}.cs-pop{padding:0.5rem}}
+/* Dropdowns: the list opens in the colors of the page, so its text can be read. */
+select{color-scheme:dark}
+select option,select optgroup{background:#14141a;color:#fff}
+
+/* Light and dark button. Everything changes at once, without each part fading by itself. */
+html.cs-switch *{transition:none!important}
+.cs-theme{font-size:0.95rem;line-height:1;cursor:pointer}
+.login-close.cs-theme{right:auto;left:1rem}
+#gridView .cs-nav-theme,#builderView .cs-nav-theme,#campaignBuilderView .cs-nav-theme{display:none}
+.cs-nav-theme{flex:none;width:36px;height:36px;border:1px solid rgba(150,150,160,0.2);border-radius:10px;background:rgba(150,150,160,0.08)}
+@media (max-width:1024px){#gridView .cs-nav-theme,#builderView .cs-nav-theme,#campaignBuilderView .cs-nav-theme{display:inline-block}}
+.cs-side-theme{display:flex;justify-content:center;padding:0 0 0.6rem}
+.cs-side-theme .cs-theme,.cs-account-links .cs-theme{min-width:36px;min-height:36px;border:1px solid rgba(150,150,160,0.2);border-radius:10px;background:rgba(150,150,160,0.08)}
+
+/* Details of a builder choice */
+.cs-eye{width:24px;height:24px;font-size:0.65rem;background:rgba(150,150,160,0.22)}
+.cs-eye:hover{background:var(--red)}
+.industry-option .cs-eye,.feature .cs-eye{top:3px;left:3px;width:22px;height:22px;font-size:0.6rem}
+.industry-option{padding-left:1.6rem;padding-right:0.9rem;min-height:40px}
+.industry-option .cs-eye{top:50%;margin-top:-11px}
+.industry-grid{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}
+.feature,.cb-budget-point{position:relative}
+.cb-subsection-label .cs-eye{position:static;display:inline-flex;margin-left:0.4rem;vertical-align:middle}
+.cb-budget-point .cs-eye{position:static;margin:0 auto 0.35rem}
+.cs-details{display:grid;gap:0.8rem}
+.cs-details img{width:100%;max-height:240px;object-fit:cover;border-radius:12px}
+.cs-details h4{margin:0 0 -0.4rem}
+.cs-details p{margin:0}
+.cs-details ul{margin:0 0 0 1.1rem}
+.cs-details dl{margin:0}
+.cs-details dl div{display:flex;justify-content:space-between;gap:1rem;padding:0.4rem 0;border-bottom:1px solid rgba(150,150,160,0.12)}
+.cs-details dt{color:var(--silver)}
+.cs-details dd{margin:0;color:#fff;font-weight:600;text-align:right}
+.cs-sections{display:grid;gap:1rem;margin-top:1.2rem;font-size:0.8rem;line-height:1.55;color:var(--silver)}
+.cs-sections section{padding-top:1rem;border-top:1px solid rgba(150,150,160,0.12)}
+.cs-sections h4{margin:0 0 0.4rem;color:#fff;font-size:0.85rem}
+.cs-sections p{margin:0 0 0.4rem}
+.cs-sections ul{margin:0;padding:0 0 0 1.1rem}
+.cs-bundle{border:1px solid rgba(150,150,160,0.15);border-radius:10px;margin-bottom:0.5rem}
+.cs-bundle summary{display:flex;justify-content:space-between;gap:1rem;padding:0.7rem 0.9rem;color:#fff;cursor:pointer}
+.cs-bundle .cs-details{padding:0 0.9rem 0.9rem}
+
+/* Window of one solution: fixed head, tabs and buttons, only the text scrolls */
+#modal{z-index:10010}
+#modal .modal-container{max-width:860px;height:min(760px,92vh);height:min(760px,92dvh)}
+#modal .modal-header{flex:none;padding:1.2rem 4rem 1.2rem 1.5rem}
+#modal .modal-close{top:1.2rem;right:1.2rem;width:36px;height:36px}
+#modal .modal-title{font-size:1.35rem;line-height:1.25}
+#modal .request-deliverable-btn{flex:none;min-height:36px;font-size:0.75rem}
+#modal .modal-tabs{flex:none}
+#modal .modal-tab{min-height:44px;font-size:0.75rem}
+#modal .modal-body{max-height:none;min-height:0;padding:1.4rem 1.5rem}
+#modal .modal-body p{font-size:0.9rem;max-width:68ch}
+#modal .modal-body li{font-size:0.85rem;padding-top:0.5rem;padding-bottom:0.5rem}
+#modal .modal-footer{flex:none;flex-wrap:nowrap}
+#modal .modal-btn{min-height:42px;font-size:0.72rem;justify-content:center;white-space:nowrap}
+#modal .gallery-grid,#modalGallery{display:grid;grid-template-columns:repeat(3,1fr);gap:0.7rem}
+#modalGallery .gallery-item{aspect-ratio:4/3;margin:0;overflow:hidden;border-radius:10px}
+#modalGallery img{width:100%;height:100%;object-fit:cover}
+@media (max-width:700px){
+#modal{padding:0}
+#modal .modal-container{width:100%;height:100vh;height:100dvh;max-height:none;border-radius:0;border:none}
+#modal .modal-header-content{flex-direction:column;align-items:flex-start}
+#modal .modal-tab{font-size:0.68rem;padding:0.6rem 0.2rem}
+#modal .modal-footer{display:grid;grid-template-columns:1fr 1fr;padding:0.8rem 1rem}
+#modal .modal-btn.buy{margin-left:0}
+#modalGallery{grid-template-columns:1fr 1fr}
+}
+
+/* Account: the desktop window has its menu on the left and room for the content */
+.account-box{animation-duration:0.2s}
+.account-close{flex:none;width:36px;height:36px}
+.account-user{min-width:0}
+.account-user>div:last-child{min-width:0}
+.account-email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-account-links{flex:none}
+@media (max-width:600px){
+  .account-header{flex:none;flex-wrap:wrap;gap:0.6rem;padding:1rem}
+  .account-user{flex:1}
+  .account-close{order:1}
+  .cs-account-links{order:2;width:100%;margin:0}
+}
+@media (min-width:900px){
+.account-box{width:min(1180px,94vw);max-width:none;height:min(820px,90vh);max-height:none;display:grid;grid-template-columns:216px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+.account-header{grid-column:1/-1;padding:0.8rem 1.2rem}
+.account-avatar{width:40px;height:40px;font-size:1.05rem}
+.account-name{font-size:1rem}
+.account-tabs{flex-direction:column;gap:2px;padding:0.8rem 0.6rem;overflow-y:auto;border-bottom:none;border-right:1px solid rgba(150,150,160,0.1)}
+.account-tab{flex:none;min-height:42px;padding:0 0.8rem;border-radius:9px;font-size:0.82rem;letter-spacing:0;text-transform:none;text-align:left}
+.account-tab::after{display:none}
+.account-tab.active{background:linear-gradient(135deg,rgba(255,0,51,0.25),rgba(153,0,0,0.2))}
+.account-body{padding:1.4rem 1.6rem;min-width:0}
+}
+.booking-step h5{font-size:0.95rem}
+.btc-title,.btc-desc{display:block}
+.btc-title{font-size:0.9rem;font-weight:700}
+.booking-step .btc-desc,.booking-step .bto-desc,.booking-step .bstep-desc{font-size:0.78rem;color:var(--silver)}
+.booking-step label,.booking-step input,.booking-step select,.booking-step textarea,.booking-step button{font-size:0.82rem}
+#bookingStep1 h5::before{content:'1'}#bookingStep2 h5::before{content:'2'}#bookingStep3 h5::before{content:'3'}#bookingStep4 h5::before{content:'4'}
+
+/* Project details and checkout */
+body:has(#checkoutView.active,#projectDetailsView.active) :is(#floatingSidePanel,#floatingCart){display:none!important}
+#projectDetailsView .form-group label{font-size:0.8rem;color:var(--light);text-transform:none;letter-spacing:0}
+#projectDetailsView .form-group input:not([type=radio],[type=checkbox]),#projectDetailsView select,#projectDetailsView textarea{width:100%;min-height:46px;padding:0.6rem 0.9rem;background:rgba(255,255,255,0.03);border:1px solid rgba(150,150,160,0.2);border-radius:10px;color:#fff;font:inherit;font-size:1rem}
+#projectDetailsView textarea{min-height:96px;resize:vertical}
+#projectDetailsView .pd-goal-option{display:flex;align-items:center;min-height:46px;margin:0;gap:0.7rem;font-size:0.9rem;color:#fff}
+#projectDetailsView .pd-goal-option input{width:18px;height:18px;flex:none;margin:0}
+#projectDetailsView .pd-goal-option:has(input:checked){border-color:var(--red);background:rgba(255,0,51,0.08)}
+#projectDetailsView .pd-section h4{font-size:0.95rem}
+.pd-btn{min-height:48px;font-size:0.85rem}
+.cs-steps{display:flex;gap:0.5rem;margin:0 0 1.4rem;padding:0;list-style:none;font-size:0.8rem;color:var(--silver)}
+.cs-steps li{display:flex;flex:1;align-items:center;gap:0.5rem;padding-top:0.7rem;border-top:3px solid rgba(150,150,160,0.2)}
+.cs-steps i{display:grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;background:rgba(150,150,160,0.2);color:#fff;font-style:normal;font-size:0.75rem}
+.cs-steps .on,.cs-steps .done{border-color:var(--red);color:#fff}
+.cs-steps .on{font-weight:700}
+.cs-steps .on i,.cs-steps .done i{background:linear-gradient(135deg,var(--red),#990000)}
+.cs-order-line{display:flex;justify-content:space-between;gap:1rem;margin-bottom:1rem;padding:0.9rem 1.2rem;border:1px solid rgba(150,150,160,0.15);border-radius:12px;font-size:0.85rem;color:var(--light)}
+.cs-order-line strong{color:#fff}
+body:has(#checkoutView.active) .main-content{overflow:visible}
+.cs-checkout-top{grid-column:1/-1}
+#checkoutView .checkout-container,#projectDetailsView .pd-container{padding-top:4rem}
+.sidebar-cart-item-img{display:grid;place-items:center}
+.cs-checkout-top .pd-back{position:static;min-height:36px;margin-bottom:1rem;font-size:0.8rem}
+.cs-checkout-top .cs-steps{margin-bottom:0}
+.checkout-container{grid-template-columns:minmax(0,1fr) 380px;align-items:start}
+.checkout-main,.checkout-sidebar{min-width:0}
+.checkout-view .form-group label{font-size:0.8rem;color:var(--light);text-transform:none;letter-spacing:0}
+.checkout-view .form-group input{min-height:46px;padding:0.6rem 0.9rem;font-size:1rem}
+.checkout-view h3{font-size:1rem}
+.cs-must{color:var(--silver);font-size:0.72rem}
+.cs-field-err{display:block;margin-top:0.3rem;color:#ff6680;font-size:0.8rem}
+.cs-field-err:empty{display:none}
+.checkout-view input[aria-invalid=true]{border-color:#ff6680}
+.checkout-view .payment-section h3{margin-bottom:1rem}
+.checkout-view .payment-methods{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.checkout-view .payment-method{min-height:72px}
+.checkout-view .payment-method .name{font-size:0.8rem}
+.cs-next ol{display:grid;gap:0.9rem;margin:0;padding:0;list-style:none;counter-reset:n}
+.cs-next li{position:relative;padding-left:2.4rem;font-size:0.85rem;counter-increment:n}
+.cs-next li::before{content:counter(n);position:absolute;left:0;top:0.1rem;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(150,150,160,0.18);font-size:0.75rem;font-weight:700}
+.cs-next strong{display:block;color:#fff}
+.cs-next span{color:var(--silver)}
+.checkout-sidebar .sidebar-cart-item-name{white-space:normal;font-size:0.85rem}
+.checkout-sidebar .sidebar-cart-item-desc{white-space:normal;font-size:0.72rem;line-height:1.4}
+.checkout-sidebar .sidebar-cart-item.expanded .sidebar-cart-item-body{max-height:none}
+.checkout-sidebar .cart-subtotal{font-size:0.85rem}
+.place-order-btn{min-height:50px;font-size:0.9rem}
+.place-order-btn:disabled{opacity:0.45;cursor:default}
+@media (max-width:900px){.checkout-container{grid-template-columns:minmax(0,1fr);padding:1rem}.checkout-sidebar{position:static}}
+@media (max-width:600px){.cs-steps li:not(.on){flex:none}.cs-steps li:not(.on){font-size:0}}
+
+/* Login wall: only the login (and the small windows it opens) until someone is logged in */
+html.cs-wall body{overflow:hidden}
+html.cs-wall body>*:not(#loginView):not(.cs-pop):not(script):not(.toast):not(#toast){visibility:hidden!important}
+html.cs-wall #loginView{display:flex!important;background:radial-gradient(circle at 50% 0,#2a0710,#060608 60%)}
+html.cs-wall #loginView .login-close:not(.cs-theme){display:none}
+@media (max-width:600px){html.cs-wall .login-header{padding-top:4rem}}
+
+/* Preview frame in the admin */
+html.cs-preview body>*:not(#modal):not(#campaignDetailModal){display:none!important}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;scroll-behavior:auto!important}}

@@ -16,7 +16,7 @@
   const get = path => path.split('.').reduce((o, k) => (o == null ? o : o[k]), S);
   function put(path, v) { const k = path.split('.'), last = k.pop(); get(k.join('.'))[last] = v; }
   function field(label, path, type = 'text', o = {}) {
-    const v = o.value !== undefined ? o.value : get(path), at = `data-path="${path}" data-type="${type}"${o.redraw ? ' data-redraw' : ''}`, hint = o.hint ? `<small class="hint">${esc(o.hint)}</small>` : '', name = label ? `<span>${esc(label)}</span>` : '', aria = label ? '' : ` aria-label="${esc(o.aria || '')}"`;
+    const v = o.value !== undefined ? o.value : get(path), at = `data-path="${path}" data-type="${type}"${o.redraw ? ' data-redraw' : ''}${o.renames ? ` data-renames="${esc(o.renames)}"` : ''}`, hint = o.hint ? `<small class="hint">${esc(o.hint)}</small>` : '', name = label ? `<span>${esc(label)}</span>` : '', aria = label ? '' : ` aria-label="${esc(o.aria || '')}"`;
     if (type === 'check') return `<label class="f check"><input type="checkbox" ${at}${v ? ' checked' : ''}${aria}>${name}</label>`;
     const el = type === 'select' ? `<select ${at}${aria}>${o.options.map(x => [].concat(x)).map(([a, b = a]) => `<option value="${esc(a)}"${String(a) === String(v ?? '') ? ' selected' : ''}>${esc(b)}</option>`).join('')}${v && !o.options.some(x => String([].concat(x)[0]) === String(v)) ? `<option selected>${esc(v)}</option>` : ''}</select>`
       : type === 'lines' || type === 'long' ? `<textarea ${at}${aria}>${esc(type === 'lines' ? (v || []).join('\n') : v || '')}</textarea>`
@@ -25,11 +25,34 @@
   }
   const btn = (text, act, o = '') => `<button type="button" class="btn ${/main/.test(o) ? 'main' : 'small'}" data-do="${esc(act)}">${text}</button>`;
   // A table of rows: cols [[key, title, type, options]]
-  function rows(path, cols, blank, add) {
+  function rows(path, cols, blank, add, d) {
     const l = get(path) || [];
-    return `<div class="rows"><table><thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${l.map((r, i) => `<tr>${cols.map(c => `<td>${field('', `${path}.${i}.${c[0]}`, c[2], { aria: c[1] + ' ' + (i + 1), ...(c[3] || {}) })}</td>`).join('')}<td class="tools">${tools(path, i, l.length)}</td></tr>`).join('')}</tbody></table></div>${btn('+ ' + add, `add|${path}|${JSON.stringify(blank)}`)}`;
+    return `<div class="rows"><table><thead><tr>${cols.map(c => `<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>${l.map((r, i) => `<tr>${cols.map(c => `<td>${field('', `${path}.${i}.${c[0]}`, c[2], { aria: c[1] + ' ' + (i + 1), ...(c[3] || {}), renames: d && c[0] === 'name' ? d.join('|') : '' })}</td>`).join('')}<td class="tools">${d ? info(d[0], d[1], `${path}.${i}.name`) + ' ' : ''}${tools(path, i, l.length)}</td></tr>`).join('')}</tbody></table></div>${btn('+ ' + add, `add|${path}|${JSON.stringify(blank)}`)}`;
   }
   const tools = (path, i, n) => `<button type="button" class="btn small" aria-label="Move up" data-do="move|${path}|${i}|-1"${i ? '' : ' disabled'}>↑</button> <button type="button" class="btn small" aria-label="Move down" data-do="move|${path}|${i}|1"${i < n - 1 ? '' : ' disabled'}>↓</button> <button type="button" class="btn small" aria-label="Remove" data-do="drop|${path}|${i}">✕</button>`;
+  // ---- the "view details" window behind every builder choice ----
+  // Shared texts have no listing (at = ''). A listing can have its own text for the same choice.
+  const nameAt = path => { const v = get(path); return v && typeof v === 'object' ? v.id || (v.id = freeId(path, v.label)) : v || ''; };
+  // A new variable gets its id as soon as something points to it.
+  function freeId(path, label) { const l = get(path.replace(/\.\d+$/, '')).map(v => v.id), base = slug(label || 'variable').replace(/-/g, '_') || 'variable'; let id = base, n = 2; while (l.includes(id) || id === 'mode') id = base + '_' + n++; return id; }
+  const found = (at, group, name) => Details.find(S.cat, at, group, name);
+  function info(at, group, path, label) {
+    const v = get(path), name = v && typeof v === 'object' ? v.id : v, d = name && found(at, group, name);
+    return `<button type="button" class="btn small info ${d ? '' : 'none'}" data-do="detail|${at}|${group}|${path}">${label ? esc(label) + ' ' : ''}<em>${!d ? 'Add details' : !at ? 'Details' : d.from === 'own' ? 'Own details' : 'Shared details'}</em></button>`;
+  }
+  const gaps = (at, group, l, unit = 'options') => { const n = l.filter(x => !found(at, group, typeof x === 'object' ? x.name : x)).length; return `${l.length} ${unit}${n ? `, ${n} without details` : ''}`; };
+  // Plain names, such as industries, one row each.
+  const names = (path, d, add) => `<div class="names">${(get(path) || []).map((x, i, l) => `<div>${field('', `${path}.${i}`, 'text', { aria: add + ' ' + (i + 1), renames: d.join('|') })}${info(d[0], d[1], `${path}.${i}`)}${tools(path, i, l.length)}</div>`).join('')}</div>${btn('+ ' + add, `add|${path}|""`)}`;
+  // The shared choices of one listing, each with a button for its window.
+  const chips = (at, group, path) => `<div class="chips">${get(path).map((x, i) => info(at, group, typeof x === 'object' ? `${path}.${i}.name` : `${path}.${i}`, typeof x === 'object' ? x.name : x)).join('')}</div>`;
+  const OWN = { types: 'types', pages: 'pages', features: 'featureOptions' };
+  // A renamed choice keeps its texts, also the ones listings made for it.
+  function renamed(at, group, from, to) {
+    const all = S.cat.details; if (!from || !to || from === to) return;
+    const move = id => { const a = Details.key(id, group, from), d = all[a] || (id && all[Details.key('', group, from)]); if (d) { all[Details.key(id, group, to)] = copy(d); delete all[a]; } };
+    if (!at) for (const x of [...S.cat.services, ...S.cat.campaigns]) if (all[Details.key(x.id, group, from)] && !(/^(mode|var)/.test(group) ? S.cat.variables[x.id] : x[OWN[group]])) move(x.id);
+    move(at);
+  }
   const open = new Set(['1']);
   let stepNo = 0;
   const step = (title, info, html) => { const n = String(++stepNo); return `<details class="step" data-step="${n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info)}</em></summary><div>${html}</div></details>`; };
@@ -39,18 +62,19 @@
   const PRICED = [['name', 'Name'], ['price', 'Adds to price', 'num']];
   function objects(set) { set.modes = set.modes.map(Pricing.opt); set.vars.forEach(v => { if (v.options) v.options = v.options.map(Pricing.opt); }); return set; }
   function variables(path) {
-    const set = objects(get(path));
-    return `<h2>Variations</h2><p class="note">The buyer picks one. The first one is chosen at the start.</p>${rows(path + '.modes', PRICED, { name: '', price: 0 }, 'Variation')}
-      <h2>Variables</h2><p class="note">Each one is a step the buyer can change in both builders and in the 360 builder.</p>${set.vars.map((v, i) => { const p = `${path}.vars.${i}`; return `<div class="sub"><div class="top"><b>${esc(v.label || 'New variable')}</b>${tools(path + '.vars', i, set.vars.length)}</div><div class="grid">${field('Label', p + '.label')}${field('Kind', p + '.type', 'select', { options: [['number', 'Number'], ['select', 'Choice']], redraw: 1 })}${v.type === 'number' ? field('Lowest', p + '.min', 'num') + field('Highest', p + '.max', 'num') + field('Included at the start', p + '.default', 'num') + field('Price for each one more', p + '.priceEach', 'num', { hint: 'Below the start number this is taken off the price.' }) : field('Chosen at the start', p + '.default', 'select', { options: (v.options || []).map(o => o.name) })}</div>${v.type === 'select' ? rows(p + '.options', PRICED.map(c => (c[0] === 'name' ? ['name', 'Choice', 'text', { redraw: 1 }] : c)), { name: '', price: 0 }, 'Choice') : ''}</div>`; }).join('')}${btn('+ Variable', `addvar|${path}`)}`;
+    const set = objects(get(path)), at = path.startsWith('cat.variables.') ? path.slice(14) : '';
+    return `<h2>Variations</h2><p class="note">The buyer picks one. The first one is chosen at the start.</p>${rows(path + '.modes', PRICED, { name: '', price: 0 }, 'Variation', [at, 'mode'])}
+      <h2>Variables</h2><p class="note">Each one is a step the buyer can change in both builders and in the 360 builder.</p>${set.vars.map((v, i) => { const p = `${path}.vars.${i}`; return `<div class="sub"><div class="top"><b>${esc(v.label || 'New variable')}</b>${info(at, 'var', p)}${tools(path + '.vars', i, set.vars.length)}</div><div class="grid">${field('Label', p + '.label')}${field('Kind', p + '.type', 'select', { options: [['number', 'Number'], ['select', 'Choice']], redraw: 1 })}${v.type === 'number' ? field('Lowest', p + '.min', 'num') + field('Highest', p + '.max', 'num') + field('Included at the start', p + '.default', 'num') + field('Price for each one more', p + '.priceEach', 'num', { hint: 'Below the start number this is taken off the price.' }) : field('Chosen at the start', p + '.default', 'select', { options: (v.options || []).map(o => o.name) })}</div>${v.type === 'select' ? rows(p + '.options', PRICED.map(c => (c[0] === 'name' ? ['name', 'Choice', 'text', { redraw: 1 }] : c)), { name: '', price: 0 }, 'Choice', [at, 'var-' + (v.id || nameAt(p))]) : ''}</div>`; }).join('')}${btn('+ Variable', `addvar|${path}`)}`;
   }
   function ownVariables(x) {
     const has = Object.hasOwn(S.cat.variables, x.id);
     return has ? variables('cat.variables.' + x.id) + `<h2></h2>${btn('Remove these and use the shared set', 'varsoff|' + x.id)}`
-      : `<p class="note">${x.services ? 'This campaign has no variables of its own. Buyers can still change the variables of each solution in it.' : 'This listing uses the shared set from Shared options.'}</p>${btn('Give this listing its own variations and variables', 'varson|' + x.id)}`;
+      : `<p class="note">${x.services ? 'This campaign has no variables of its own. Buyers can still change the variables of each solution in it.' : 'This listing uses the shared set from Shared options. Open a choice to give it a window just for this listing.'}</p>${x.services ? '' : sharedVars(x.id)}${btn('Give this listing its own variations and variables', 'varson|' + x.id)}`;
   }
+  const sharedVars = id => chips(id, 'mode', 'cat.defaultVariables.modes') + S.cat.defaultVariables.vars.map((v, i) => { const p = 'cat.defaultVariables.vars.' + i; return `<h2>${esc(v.label)}</h2>${info(id, 'var', p, v.label)}${v.options ? chips(id, 'var-' + v.id, p + '.options') : ''}`; }).join('') + '<br>';
   const varsInfo = id => { const v = Object.hasOwn(S.cat.variables, id) && S.cat.variables[id]; return v ? `${v.modes.length} variations, ${v.vars.length} variables` : 'Shared set'; };
   const OPTION = [['name', 'Name'], ['price', 'Price', 'num'], ['image', 'Picture address']];
-  const optionRows = path => rows(path, OPTION, { value: '', name: '', price: 0, image: '' }, 'Option');
+  const optionRows = (path, d) => rows(path, OPTION, { value: '', name: '', price: 0, image: '' }, 'Option', d);
 
   // ---- pages ----
   const pages = {
@@ -58,19 +82,21 @@
     campaigns: () => listing('Campaigns', 'campaigns', x => [x.name, `${x.services.length} solutions • ${varsInfo(x.id)}`, money(x.total)]),
     shared() {
       stepNo = 0;
-      return head('Shared options') + '<p class="note">Used by every listing that does not have its own.</p>'
-        + step('Types', S.cat.types.length + ' options', optionRows('cat.types')) + step('Pages', S.cat.pages.length + ' options', optionRows('cat.pages')) + step('Features', S.cat.features.length + ' options', optionRows('cat.features'))
+      return head('Shared options') + '<p class="note">Used by every listing that does not have its own. Details opens the text, picture and lists people see behind the 👁 button of a choice.</p>'
+        + [['types', 'Types'], ['pages', 'Pages'], ['features', 'Features']].map(([k, t]) => step(t, gaps('', k, S.cat[k]), optionRows('cat.' + k, ['', k]))).join('')
         + step('Variations and variables', '', variables('cat.defaultVariables'))
-        + step('Industries', S.cat.industries.length + ' options', field('One per line', 'cat.industries', 'lines'))
-        + step('Campaign builder', 'Focus, timeline, budget', ['focus', 'timeline', 'budget'].map(k => `<h2>${k[0].toUpperCase() + k.slice(1)}</h2>` + rows('cat.cb.' + k, [['name', 'Name'], ['image', 'Picture address']], { value: '', name: '', price: 0, image: '' }, 'Option')).join('') + `<div class="grid">${field('Departments, one per line', 'cat.cb.departments', 'lines')}${field('Sectors, one per line', 'cat.cb.sectors', 'lines')}</div>`)
+        + step('Industries', gaps('', 'industries', S.cat.industries), names('cat.industries', ['', 'industries'], 'Industry'))
+        + step('Campaign builder', 'Focus, timeline, budget', ['focus', 'timeline', 'budget'].map(k => `<h2>${k[0].toUpperCase() + k.slice(1)}</h2>` + rows('cat.cb.' + k, [['name', 'Name'], ['image', 'Picture address']], { value: '', name: '', price: 0, image: '' }, 'Option', ['', k])).join('') + '<h2>Departments</h2>' + names('cat.cb.departments', ['', 'departments'], 'Department') + '<h2>Sectors</h2>' + names('cat.cb.sectors', ['', 'sectors'], 'Sector'))
+        + step('Sections in every marketplace window', (S.cat.sections || []).length + ' sections', '<p class="note">Shown below the listing’s own sections in the window of every solution and campaign.</p>' + sections('cat.sections'))
         + step('Bundle discount', S.cat.discount + '%', `<div class="grid">${field('Percent off a 360 or campaign build', 'cat.discount', 'num')}</div>`);
     },
     agents() {
-      stepNo = 0; const a = S.cat.agents, names = k => a[k].map(x => x.name);
+      stepNo = 0; const a = S.cat.agents, pickOf = k => a[k].map(x => x.name);
       return head('Agents') + '<p class="note">What people can choose on the agent builder page. Prices are added to the base price of each agent.</p>'
         + step('Base price', money(a.base), `<div class="grid">${field('Price of one agent', 'cat.agents.base', 'num')}</div>`)
-        + [['skills', 'Skills'], ['knowledge', 'Knowledge'], ['channels', 'Channels'], ['cadence', 'When it works'], ['autonomy', 'What it may do alone']].map(([k, t]) => step(t, a[k].length + ' options', rows('cat.agents.' + k, [...PRICED, ...(k === 'autonomy' ? [['help', 'Explanation']] : [])], { name: '', price: 0 }, 'Option'))).join('')
-        + step('Ready-made agents', a.roles.length + ' agents', a.roles.map((r, i) => { const p = 'cat.agents.roles.' + i; return `<div class="sub"><div class="top"><b>${esc(r.icon + ' ' + r.name)}</b>${tools('cat.agents.roles', i, a.roles.length)}</div><div class="grid">${field('Name', p + '.name')}${field('Icon', p + '.icon')}${field('Measured by', p + '.metric')}${field('When it works', p + '.cadence', 'select', { options: names('cadence') })}${field('What it may do alone', p + '.autonomy', 'select', { options: names('autonomy') })}${field('Purpose', p + '.purpose', 'long')}${field('Result', p + '.outcome', 'long')}${field('Skills, one per line', p + '.skills', 'lines')}${field('Knowledge, one per line', p + '.knowledge', 'lines')}${field('Channels, one per line', p + '.channels', 'lines')}</div><h2>Tasks</h2>${rows(p + '.tasks', [['label', 'Task'], ['input', 'Needs'], ['output', 'Gives']], { label: '', input: '', output: '' }, 'Task')}</div>`; }).join('') + btn('+ Agent', 'add|cat.agents.roles|' + JSON.stringify({ id: '', name: 'New agent', icon: '🤖', purpose: '', outcome: '', metric: '', skills: [], knowledge: [], channels: [], cadence: a.cadence[0].name, autonomy: a.autonomy[0].name, tasks: [] })))
+        + [['skills', 'Skills'], ['knowledge', 'Knowledge'], ['channels', 'Channels'], ['cadence', 'When it works'], ['autonomy', 'What it may do alone']].map(([k, t]) => step(t, gaps('', k, a[k]), rows('cat.agents.' + k, [...PRICED, ...(k === 'autonomy' ? [['help', 'Explanation']] : [])], { name: '', price: 0 }, 'Option', ['', k]))).join('')
+        + step('Tone', gaps('', 'tones', a.tones), names('cat.agents.tones', ['', 'tones'], 'Tone'))
+        + step('Ready-made agents', a.roles.length + ' agents', a.roles.map((r, i) => { const p = 'cat.agents.roles.' + i; return `<div class="sub"><div class="top"><b>${esc(r.icon + ' ' + r.name)}</b>${info('', 'roles', p + '.name')}${tools('cat.agents.roles', i, a.roles.length)}</div><div class="grid">${field('Name', p + '.name', 'text', { renames: '|roles' })}${field('Icon', p + '.icon')}${field('Measured by', p + '.metric')}${field('When it works', p + '.cadence', 'select', { options: pickOf('cadence') })}${field('What it may do alone', p + '.autonomy', 'select', { options: pickOf('autonomy') })}${field('Purpose', p + '.purpose', 'long')}${field('Result', p + '.outcome', 'long')}${field('Skills, one per line', p + '.skills', 'lines')}${field('Knowledge, one per line', p + '.knowledge', 'lines')}${field('Channels, one per line', p + '.channels', 'lines')}</div><h2>Tasks</h2>${rows(p + '.tasks', [['label', 'Task'], ['input', 'Needs'], ['output', 'Gives']], { label: '', input: '', output: '' }, 'Task')}</div>`; }).join('') + btn('+ Agent', 'add|cat.agents.roles|' + JSON.stringify({ id: '', name: 'New agent', icon: '🤖', purpose: '', outcome: '', metric: '', skills: [], knowledge: [], channels: [], cadence: a.cadence[0].name, autonomy: a.autonomy[0].name, tasks: [] })))
         + step('Ready-made teams', a.teams.length + ' teams', a.teams.map((t, i) => `<div class="sub"><div class="top"><b>${esc(t.name)}</b>${tools('cat.agents.teams', i, a.teams.length)}</div><div class="grid">${field('Name', `cat.agents.teams.${i}.name`)}${field('About', `cat.agents.teams.${i}.about`)}${field('Agent IDs, one per line', `cat.agents.teams.${i}.roles`, 'lines', { hint: a.roles.map(r => r.id).join(', ') })}</div></div>`).join('') + btn('+ Team', 'add|cat.agents.teams|' + JSON.stringify({ name: 'New team', about: '', roles: [] })));
     },
     data() {
@@ -109,6 +135,7 @@
       const s = 'set.', zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : [S.set.timezone];
       stepNo = 0;
       return head('Settings', btn('Save settings', 'saveset', 'main'))
+        + step('Who can see the site', S.set.wall === false ? 'Everyone' : 'Only people who log in', field('People must log in or create an account first', s + 'wall', 'check', { value: S.set.wall !== false }) + '<p class="note"><br>Proposals you or a partner send by link stay open to the person who gets them.</p>')
         + step('Contact', S.set.email, `<div class="grid">${field('Email for orders and messages', s + 'email')}${field('Phone', s + 'phone')}${field('Site address', s + 'siteUrl')}${field('X link', s + 'social.x')}${field('LinkedIn link', s + 'social.linkedin')}${field('Instagram link', s + 'social.instagram')}${field('YouTube link', s + 'social.youtube')}${field('Privacy page link', s + 'legal.privacy')}${field('Terms page link', s + 'legal.terms')}${field('Cookies page link', s + 'legal.cookies')}</div>`)
         + step('Payments', S.secrets.stripe ? 'Cards on' : 'Cards off', `<p class="note">Buyers only see the ways you fill in here.</p><div class="grid">${field('PayPal link', s + 'paypalLink', 'text', { placeholder: 'https://paypal.me/...' })}${field('Wave link', s + 'waveLink')}${field('Bank name', s + 'bank.bankName')}${field('Account name', s + 'bank.accountName')}${field('Account number', s + 'bank.accountNumber')}${field('Routing number', s + 'bank.routingNumber')}</div>`)
         + step('Calls', S.set.slots.length + ' times a day', `<div class="grid">${field('Time zone', s + 'timezone', 'select', { options: zones })}${field('Open times, one per line', s + 'slots', 'lines', { hint: 'Written like 9:30 AM. Monday to Friday.' })}${field('Closed dates, one per line', s + 'closedDates', 'lines', { hint: 'Written like 2027-01-01.' })}</div>`)
@@ -128,16 +155,26 @@
   function editor(key, i) {
     const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns'; stepNo = 0;
     let line; try { line = Pricing.price({ kind: camp ? 'campaign' : 'solution', id: x.id }, S.cat); } catch (e) { line = null; }
-    const own = (k, shared, title) => step(title, x[k] ? x[k].length + ' own options' : 'Shared', x[k] ? optionRows(`${p}.${k}`) + ` ${btn('Use the shared options', `ownoff|${p}|${k}`)}` : `<p class="note">Uses the shared ${title.toLowerCase()}.</p>${btn('Give this listing its own', `ownon|${p}|${k}|${shared}`)}`);
+    const own = (k, shared, title) => step(title, x[k] ? gaps(x.id, shared, x[k], 'own options') : 'Shared', x[k] ? optionRows(`${p}.${k}`, [x.id, shared]) + ` ${btn('Use the shared options', `ownoff|${p}|${k}`)}` : `<p class="note">Uses the shared ${title.toLowerCase()}. Open one to give it a window just for this listing.</p>${chips(x.id, shared, 'cat.' + shared)}${btn('Give this listing its own', `ownon|${p}|${k}|${shared}`)}`);
     const used = camp ? [] : S.cat.campaigns.filter(c => c.services.includes(x.id));
-    return head(x.name, btn('← All', 'back') + btn('Duplicate', `copy|${key}|${i}`) + btn('Move up', `move|cat.${key}|${i}|-1`) + btn('Delete', `kill|${key}|${i}`))
+    return head(x.name, btn('← All', 'back') + btn('Edit marketplace window', `win|${key}|${i}`, 'main') + btn('Duplicate', `copy|${key}|${i}`) + btn('Move up', `move|cat.${key}|${i}|-1`) + btn('Delete', `kill|${key}|${i}`))
       + `<p class="note">${line ? 'Buyers see it from ' + money(line.price) + '.' : ''} ${used.length ? 'Part of ' + used.map(c => esc(c.name)).join(', ') + '.' : ''}</p>`
       + step('Basics', x.id, `<div class="grid">${field('Name', p + '.name')}${camp ? field('Price', p + '.total', 'num') : field('Subtitle', p + '.subtitle') + field('Price', p + '.price', 'num')}${field('Weeks', p + '.timeline', 'text', { hint: 'Such as 3-4 or ongoing' })}${field('Growth type', p + '.growthType')}${camp ? field('Milestones', p + '.milestones', 'num') + field('Team size', p + '.team', 'num') : field('Category', p + '.category', 'select', { options: [['web', 'Web/App Design'], ['lead', 'Lead to Send'], ['linkedin', 'LinkedIn Optimized']] }) + field('Badge', p + '.badge')}${field('Popular', p + '.popular', 'check')}${field('Description', p + '.description', 'long')}${camp ? '' : field('Overview', p + '.overview', 'long')}</div>`)
       + (camp ? step('Solutions in it', x.services.length + ' solutions', `<div class="grid">${S.cat.services.map(s => `<label class="f check"><input type="checkbox" data-member="${i}" value="${s.id}"${x.services.includes(s.id) ? ' checked' : ''}><span>${esc(s.name)} ${money(s.price)}</span></label>`).join('')}</div>`)
-        + step('Bundles', (x.bundles || []).length + ' bundles', `<p class="note">Buyers can take one bundle or all of them.</p>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="top"><b>${esc(b.name)}</b>${tools(p + '.bundles', n, x.bundles.length)}</div><div class="grid">${field('Name', `${p}.bundles.${n}.name`)}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('')}${btn('+ Bundle', `add|${p}.bundles|` + JSON.stringify({ name: 'New bundle', price: 0, deliverables: [] }))}`) : '')
+        + step('Bundles', (x.bundles || []).length + ' bundles', `<p class="note">Buyers can take one bundle or all of them.</p>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="top"><b>${esc(b.name)}</b>${info(x.id, 'bundle', `${p}.bundles.${n}.name`)}${tools(p + '.bundles', n, x.bundles.length)}</div><div class="grid">${field('Name', `${p}.bundles.${n}.name`, 'text', { renames: x.id + '|bundle' })}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('')}${btn('+ Bundle', `add|${p}.bundles|` + JSON.stringify({ name: 'New bundle', price: 0, deliverables: [] }))}`) : '')
       + step('Variations and variables', varsInfo(x.id), ownVariables(x))
-      + (camp ? '' : own('types', 'types', 'Types') + own('pages', 'pages', 'Pages') + own('featureOptions', 'features', 'Features') + step('What they get', x.deliverables.length + ' items', `<div class="grid">${field('Features, one per line', p + '.features', 'lines')}${field('Deliverables, one per line', p + '.deliverables', 'lines')}${field('Examples, one per line', p + '.examples', 'lines')}</div>`))
+      + (camp ? '' : own('types', 'types', 'Types') + own('pages', 'pages', 'Pages') + own('featureOptions', 'features', 'Features') + step('What they get', x.deliverables.length + ' items', `<div class="grid">${field('Features, one per line', p + '.features', 'lines')}${field('Deliverables, one per line', p + '.deliverables', 'lines')}</div><h2>Examples</h2>${names(p + '.examples', [x.id, 'example'], 'Example')}`) + step('Industries', S.cat.industries.length + ' shared', '<p class="note">Open one to give it a window just for this listing.</p>' + chips(x.id, 'industries', 'cat.industries')))
       + step('Pictures and colors', '', `<div class="grid">${camp ? '' : field('Picture address', p + '.media', 'text', { wide: 1 }) + field('Gallery pictures, one address per line', p + '.slides', 'lines')}${field('Card colors', p + '.gradient', 'text', { wide: 1 })}${camp ? '' : `<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"><small class="hint">Up to 10 MB. It is added to the gallery.</small></label>`}</div>`);
+  }
+  // Extra blocks at the end of a marketplace window.
+  const sections = path => (get(path) || []).map((s, n, l) => `<div class="sub"><div class="top"><b>${esc(s.title || 'New section')}</b>${tools(path, n, l.length)}</div><div class="grid">${field('Title', `${path}.${n}.title`)}${field('Text', `${path}.${n}.text`, 'long')}${field('List, one per line', `${path}.${n}.items`, 'lines')}</div></div>`).join('') + btn('+ Section', `add|${path}|` + JSON.stringify({ title: '', text: '', items: [] }));
+  // The fields of one marketplace window, in the order people see them.
+  function windowFields(key, i) {
+    const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns';
+    return `<div class="grid">${field('Title', p + '.name')}${field('Price', p + (camp ? '.total' : '.price'), 'num')}${camp ? field('Weeks', p + '.timeline') : ''}${field(camp ? 'Text' : 'Overview', p + (camp ? '.description' : '.overview'), 'long')}</div>`
+      + (camp ? `<h2>Bundles</h2>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="grid">${field('Name', `${p}.bundles.${n}.name`, 'text', { renames: x.id + '|bundle' })}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('') || '<p class="note">None.</p>'}`
+        : `<h2>Features tab</h2><div class="grid">${field('One per line', p + '.features', 'lines')}</div><h2>Gallery tab</h2><div class="grid">${field('One picture address per line', p + '.slides', 'lines')}<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"></label></div><h2>Examples tab</h2><div class="grid">${field('One per line', p + '.examples', 'lines')}</div>`)
+      + `<h2>More sections</h2>${sections(p + '.sections')}<br><br>${field('Leave out the sections every window has', p + '.noShared', 'check')}`;
   }
   function dataEditor(i) {
     const x = S.cat.data.products[i], p = 'cat.data.products.' + i, keys = [['', 'None'], ...x.fields.map(f => [f.key, f.label])]; stepNo = 0;
@@ -152,11 +189,11 @@
   const MENU = [['solutions', 'Solutions'], ['campaigns', 'Campaigns'], ['shared', 'Shared options'], ['agents', 'Agents'], ['data', 'Data pulls'], ['sync', 'Airtable, Sheets'], 0, ['orders', 'Orders'], ['inbox', 'Inbox'], ['people', 'People'], ['links', 'Resale links'], 0, ['settings', 'Settings']];
   function draw() {
     const waiting = S.inbox.filter(m => m.status === 'new').length;
-    $('nav').innerHTML = '<strong>CRYPTICSAVANTS</strong>' + MENU.map(m => (m ? `<button data-do="go|${m[0]}" class="${m[0] === S.page ? 'on' : ''}"${m[0] === S.page ? ' aria-current="page"' : ''}>${m[1]}${m[0] === 'inbox' && waiting ? `<span>${waiting}</span>` : ''}</button>` : '<hr>')).join('') + '<hr><a href="./">Open the site</a><button data-do="logout">Log out</button>';
-    main.innerHTML = pages[S.page](); bar();
+    $('nav').innerHTML = '<strong>CRYPTICSAVANTS</strong>' + MENU.map(m => (m ? `<button data-do="go|${m[0]}" class="${m[0] === S.page ? 'on' : ''}"${m[0] === S.page ? ' aria-current="page"' : ''}>${m[1]}${m[0] === 'inbox' && waiting ? `<span>${waiting}</span>` : ''}</button>` : '<hr>')).join('') + '<hr>' + Theme.button() + '<a href="./">Open the site</a><button data-do="logout">Log out</button>'; Theme.paint();
+    main.innerHTML = pages[S.page](); bar(); if (S.win) S.win();
   }
   const bar = () => { $('bar').hidden = !dirty(); };
-  function took(r) { S.cat = copy(r.catalog); [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.syncLog = r.syncLog; }
+  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.syncLog = r.syncLog; }
   async function go(page) {
     S.page = page; S.at = null; S.filter = ''; open.clear(); open.add('1'); draw(); scrollTo(0, 0); history.replaceState(null, '', '#' + page);
     const load = { orders: ['adminOrders'], inbox: ['adminInbox'], people: ['adminUsers'], links: ['adminQuotes'] }[page];
@@ -164,7 +201,10 @@
   }
   // New entries get their ids and keys here, so nobody has to think about them.
   function tidy() {
-    const c = S.cat, name = (list, key, from, sep = '-') => { const seen = {}; list.forEach(x => { let id = x[key] || slug(x[from]).replace(/-/g, sep) || 'x', n = 2; const base = id; while (seen[id]) id = base + sep + n++; seen[id] = 1; x[key] = id; }); };
+    const c = S.cat;
+    c.industries = c.industries.filter(Boolean); c.cb.departments = c.cb.departments.filter(Boolean); c.cb.sectors = c.cb.sectors.filter(Boolean); c.agents.tones = c.agents.tones.filter(Boolean); c.services.forEach(s => { s.examples = s.examples.filter(Boolean); });
+    for (const k in c.details) if (!Details.filled(c.details[k])) delete c.details[k];
+    const name = (list, key, from, sep = '-') => { const seen = {}; list.forEach(x => { let id = x[key] || slug(x[from]).replace(/-/g, sep) || 'x', n = 2; const base = id; while (seen[id]) id = base + sep + n++; seen[id] = 1; x[key] = id; }); };
     [c.types, c.pages, c.features, c.cb.focus, c.cb.timeline, c.cb.budget, ...c.services.flatMap(s => [s.types, s.pages, s.featureOptions].filter(Boolean))].forEach(l => name(l, 'value', 'name'));
     name(c.agents.roles, 'id', 'name'); name(c.data.products, 'id', 'name'); c.data.products.forEach(p => name(p.fields, 'key', 'label', '_'));
     for (const [id, set] of [['*', c.defaultVariables], ...Object.entries(c.variables)]) {
@@ -180,17 +220,42 @@
   }
 
   // ---- small windows ----
-  function show(html, onOk, ok = 'Save') {
+  function show(html, onOk, ok = 'Save', cls = '') {
+    S.win = null; box.className = cls;
     box.innerHTML = `<form method="dialog">${html}<p class="hint" role="alert"></p><div class="foot"><button type="button" class="btn" data-close>Close</button>${onOk ? `<button class="btn main">${ok}</button>` : ''}</div></form>`;
     box.querySelector('[data-close]').onclick = () => box.close();
-    box.querySelector('form').onsubmit = async e => { e.preventDefault(); const b = e.submitter; if (b) b.disabled = true; try { if (await onOk(Object.fromEntries(new FormData(e.target)), e.target) !== false) box.close(); } catch (x) { box.querySelector('[role=alert]').textContent = x.message; } finally { if (b) b.disabled = false; } };
+    box.querySelector('form').onsubmit = async e => { e.preventDefault(); if (!onOk) return; const b = e.submitter; if (b) b.disabled = true; try { if (await onOk(Object.fromEntries(new FormData(e.target)), e.target) !== false) box.close(); } catch (x) { box.querySelector('[role=alert]').textContent = x.message; } finally { if (b) b.disabled = false; } };
     if (!box.open) box.showModal(); box.scrollTop = 0;
   }
   const kv = o => `<dl class="kv">${Object.entries(o).filter(([, v]) => v !== '' && v != null && !(Array.isArray(v) && !v.length)).map(([k, v]) => `<dt>${esc(k.replace(/([A-Z])/g, ' $1').toLowerCase())}</dt><dd>${typeof v === 'object' ? (Array.isArray(v) && v.every(x => typeof x !== 'object') ? esc(v.join(', ')) : (Array.isArray(v) ? v : [v]).map(kv).join('')) : esc(v)}</dd>`).join('')}</dl>`;
   const pick = (name, list, v, label) => `<select name="${name}" aria-label="${esc(label)}">${list.map(x => [].concat(x)).map(([a, b = a]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
   function save(name, body, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
+  box.addEventListener('close', () => { if (S.win) { S.win = null; draw(); } });
+  const words = t => t.split('\n').map(x => x.trim()).filter(Boolean);
   const acts = {
+    detail(at, group, path) {
+      const row = get(/\.name$/.test(path) ? path.replace(/\.name$/, '') : path) || {}, name = nameAt(path), title = row.label || name;
+      if (!name) return say('Give it a name first.', true);
+      const key = Details.key(at, group, name), d = found(at, group, name) || {}, own = at && d.from === 'own', shared = at && Details.filled(S.cat.details[Details.key('', group, name)]), x = at && [...S.cat.services, ...S.cat.campaigns].find(s => s.id === at);
+      const isPrice = typeof row.price === 'number';
+      show(`<h1>${esc(title)}</h1><p class="note">${x ? `Only in ${esc(x.name)}. ${own ? 'It has its own text.' : shared ? 'It shows the shared text now. When you save, this listing gets its own.' : ''}` : 'Shared: every listing without its own text shows this.'}</p>
+        <div class="split"><div class="stack"><label class="f"><span>Text</span><textarea name="text" rows="5">${esc(d.text || '')}</textarea></label><label class="f"><span>What is included, one per line</span><textarea name="items">${esc((d.items || []).join('\n'))}</textarea></label><label class="f"><span>Good for, one per line</span><textarea name="best">${esc((d.best || []).join('\n'))}</textarea></label><label class="f"><span>Picture address</span><input name="image" value="${esc(d.image || '')}" placeholder="${row.image ? 'Empty uses the picture of the choice' : 'https://...'}"></label><label class="f"><span>Or upload a picture, up to 10 MB</span><input type="file" accept="image/*" id="detailFile"></label>${own && shared ? '<button type="button" class="btn small" id="toShared">Use the shared text again</button>' : ''}</div>
+        <div><span class="hint">What people see</span><div class="preview"><h3>${esc(title)}</h3><div id="detailShow"></div></div></div></div>`,
+      f => { const n = { text: f.text.trim(), items: words(f.items), best: words(f.best), image: f.image.trim() }; if (n.image && !/^https?:\/\//.test(n.image)) throw new Error('The picture address must start with https://'); if (Details.filled(n)) S.cat.details[key] = n; else delete S.cat.details[key]; draw(); say('Saved in your draft. Publish to put it on the site.'); }, 'Save', 'wide');
+      const form = box.querySelector('form'), paint = () => { $('detailShow').innerHTML = Details.html({ text: form.text.value, items: words(form.items.value), best: words(form.best.value), image: form.image.value.trim() }, { image: row.image, price: isPrice ? (row.price ? (row.price > 0 ? '+' : '') + money(row.price) : 'Included') : '' }) || ''; };
+      form.addEventListener('input', paint); paint();
+      $('detailFile').onchange = run(async e => { if (!e.target.files[0]) return; form.image.value = (await Platform.upload(e.target.files[0], { public: 1 })).url; paint(); });
+      if ($('toShared')) $('toShared').onclick = () => { delete S.cat.details[key]; box.close(); draw(); };
+    },
+    // The real window of the site, in a frame, next to its fields. It follows the draft while you type.
+    win(key, i) {
+      show(`<h1>Marketplace window</h1><p class="note">Changes stay in your draft until you publish.</p><div class="split win"><div id="winEdit"></div><iframe id="winShow" src="./?preview" title="Preview of the window"></iframe></div>`, null, '', 'wide full');
+      const fill = () => { const y = $('winEdit').scrollTop; $('winEdit').innerHTML = windowFields(key, i); $('winEdit').scrollTop = y; send(); };
+      const send = () => { clearTimeout(send.t); send.t = setTimeout(() => { const f = $('winShow'); if (f && send.ready) f.contentWindow.postMessage({ preview: key === 'services' ? 'service' : 'campaign', id: S.cat[key][i].id, catalog: copy(S.cat) }, location.origin); }, 250); };
+      window.CSPreview = () => { send.ready = true; send(); };
+      S.win = fill; S.send = send; fill();
+    },
     go, back() { S.at = null; draw(); }, open(i) { S.at = +i; open.clear(); open.add('1'); draw(); scrollTo(0, 0); },
     add(path, ...json) { if (!get(path)) put(path, []); get(path).push(JSON.parse(json.join('|'))); draw(); },
     addvar(path) { get(path + '.vars').push({ id: '', label: '', type: 'number', min: 1, max: 10, default: 1 }); draw(); },
@@ -207,11 +272,11 @@
         acts.open(S.cat[key].length - 1);
       }, 'Create');
     },
-    copy(key, i) { const x = copy(S.cat[key][i]), old = x.id; let n = 2; while ([...S.cat.services, ...S.cat.campaigns].some(y => y.id === old + '-' + n)) n++; x.id = old + '-' + n; x.name += ' ' + n; if (S.cat.variables[old]) S.cat.variables[x.id] = copy(S.cat.variables[old]); S.cat[key].push(x); acts.open(S.cat[key].length - 1); },
+    copy(key, i) { const x = copy(S.cat[key][i]), old = x.id; let n = 2; while ([...S.cat.services, ...S.cat.campaigns].some(y => y.id === old + '-' + n)) n++; x.id = old + '-' + n; x.name += ' ' + n; if (S.cat.variables[old]) S.cat.variables[x.id] = copy(S.cat.variables[old]); for (const k of Object.keys(S.cat.details)) if (k.startsWith(old + '__')) S.cat.details[x.id + k.slice(old.length)] = copy(S.cat.details[k]); S.cat[key].push(x); acts.open(S.cat[key].length - 1); },
     kill(key, i) {
       const x = S.cat[key][i], used = key === 'services' ? S.cat.campaigns.filter(c => c.services.includes(x.id)) : [];
       if (used.length) return say(`Take it out of ${used.map(c => c.name).join(', ')} first.`, true);
-      show(`<h1>Delete ${esc(x.name)}?</h1><p class="note">It leaves the site when you publish. Orders that contain it stay.</p>`, () => { S.cat[key].splice(+i, 1); delete S.cat.variables[x.id]; S.at = null; draw(); }, 'Delete');
+      show(`<h1>Delete ${esc(x.name)}?</h1><p class="note">It leaves the site when you publish. Orders that contain it stay.</p>`, () => { S.cat[key].splice(+i, 1); delete S.cat.variables[x.id]; for (const k of Object.keys(S.cat.details)) if (k.startsWith(x.id + '__')) delete S.cat.details[k]; S.at = null; draw(); }, 'Delete');
     },
     discard() { S.cat = JSON.parse(S.live); S.at = null; draw(); },
     async publish() { tidy(); const at = S.at; took(await api('saveCatalog', { catalog: S.cat, version: S.version })); S.at = at; draw(); say('Published. The site shows it now.'); },
@@ -239,7 +304,7 @@
       async (d, form) => {
         const milestones = [...form.querySelectorAll('.stepRow')].map(r => ({ name: r.children[0].value, status: r.children[1].value, note: r.children[2].value })).filter(m => m.name.trim());
         for (const f of $('deliver').files) await Platform.upload(f, { order: o.ref, folder: 'Order ' + o.ref });
-        Object.assign(S, await api('orderUpdate', { ref: o.ref, status: d.status, note: d.note, milestones })); draw(); say('Order updated');
+        Object.assign(S, await api('orderUpdate', { ref: o.ref, status: d.status, note: d.note, milestones, seen: o.updated })); draw(); say('Order updated');
       });
       $('moreSteps').onclick = () => $('steps').insertAdjacentHTML('beforeend', stepRow({ name: '', status: 'queued', note: '' }));
       box.querySelectorAll('[data-file]').forEach(b => { b.onclick = run(async () => window.open((await api('fileUrl', { id: b.dataset.file })).url, '_blank', 'noopener')); });
@@ -285,11 +350,12 @@
     const k = t.dataset.type, v = k === 'check' ? t.checked : k === 'num' ? Number(t.value) || 0 : k === 'maybe' ? (t.value === '' ? null : Math.max(0, Number(t.value) || 0)) : k === 'lines' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value;
     put(p, v);
     if (/\.vars\.\d+\.type$/.test(p)) { const x = get(p.replace(/\.type$/, '')); if (v === 'number') Object.assign(x, { min: 1, max: 10, default: 1 }); else Object.assign(x, { options: [{ name: 'Standard', price: 0 }], default: 'Standard' }); }
-    bar();
+    bar(); if (S.win) S.send();
   }
-  main.addEventListener('input', change);
-  main.addEventListener('change', run(async e => {
+  for (const el of [main, box]) el.addEventListener('input', change);
+  for (const el of [main, box]) el.addEventListener('change', run(async e => {
     const t = e.target; change(e);
+    if (t.dataset.renames) { renamed(...t.dataset.renames.split('|'), t.defaultValue, t.value); t.defaultValue = t.value; }
     if (t.dataset.redraw !== undefined) draw();
     if (t.dataset.member) { const c = S.cat.campaigns[t.dataset.member]; c.services = t.checked ? [...c.services, t.value] : c.services.filter(x => x !== t.value); bar(); }
     if (t.id === 'kind') { S.filter = t.value; draw(); }

@@ -97,16 +97,16 @@
     var d = Pricing.varsFor(cat, id), v = Pricing.fillVars(cat, id, picked);
     var plus = function (p) { return p ? '<span class="cs-var-price">' + (p > 0 ? '+' : '−') + money(Math.abs(p)) + '</span>' : ''; };
     var pick = function (label, name, list) {
-      return '<div class="cb-subsection-label">' + esc(label) + '</div><div class="industry-grid" role="group" aria-label="' + esc(label) + '">' + list.map(Pricing.opt).map(function (o) {
+      return '<div class="cb-subsection-label">' + esc(label) + (name === 'mode' ? '' : B.eye(id, 'var', name, label)) + '</div><div class="industry-grid" role="group" aria-label="' + esc(label) + '">' + list.map(Pricing.opt).map(function (o) {
         var on = v[name] === o.name;
-        return '<div class="industry-option' + (on ? ' selected' : '') + '" aria-pressed="' + on + '" data-var="' + esc(name) + '" data-val="' + esc(o.name) + '"><div class="industry-name">' + esc(o.name) + plus(o.price) + '</div></div>';
+        return '<div class="industry-option' + (on ? ' selected' : '') + '" aria-pressed="' + on + '" data-var="' + esc(name) + '" data-val="' + esc(o.name) + '">' + B.eye(id, name === 'mode' ? 'mode' : 'var-' + name, o.name) + '<div class="industry-name">' + esc(o.name) + plus(o.price) + '</div></div>';
       }).join('') + '</div>';
     };
     var parts = [];
     if (d.modes.length) parts.push(pick('Variation', 'mode', d.modes));
     d.vars.forEach(function (x) {
       if (x.type !== 'number') return parts.push(pick(x.label, x.id, x.options));
-      parts.push('<div class="cb-subsection-label">' + esc(x.label) + '</div><div class="cs-num"><button type="button" data-step="-1" data-var="' + esc(x.id) + '" aria-label="Less: ' + esc(x.label) + '">−</button><input type="number" inputmode="numeric" data-var="' + esc(x.id) + '" min="' + x.min + '" max="' + x.max + '" value="' + v[x.id] + '" aria-label="' + esc(x.label) + '"><button type="button" data-step="1" data-var="' + esc(x.id) + '" aria-label="More: ' + esc(x.label) + '">+</button><span class="cs-num-range">' + x.min + ' to ' + x.max + '</span>' + (x.priceEach ? '<span class="cs-var-price">' + money(x.priceEach) + ' each</span>' : '') + '</div>');
+      parts.push('<div class="cb-subsection-label">' + esc(x.label) + B.eye(id, 'var', x.id, x.label) + '</div><div class="cs-num"><button type="button" data-step="-1" data-var="' + esc(x.id) + '" aria-label="Less: ' + esc(x.label) + '">−</button><input type="number" inputmode="numeric" data-var="' + esc(x.id) + '" min="' + x.min + '" max="' + x.max + '" value="' + v[x.id] + '" aria-label="' + esc(x.label) + '"><button type="button" data-step="1" data-var="' + esc(x.id) + '" aria-label="More: ' + esc(x.label) + '">+</button><span class="cs-num-range">' + x.min + ' to ' + x.max + '</span>' + (x.priceEach ? '<span class="cs-var-price">' + money(x.priceEach) + ' each</span>' : '') + '</div>');
     });
     return '<div class="cs-vars" data-id="' + esc(id) + '" data-scope="' + scope + '" data-key="' + esc(key == null ? id : key) + '">' + parts.join('<div class="cb-section-separator"></div>') + '</div>';
   };
@@ -231,21 +231,16 @@
     $('modalExamples').innerHTML = s.examples.map(function (x, i) { return '<div class="example-item" onclick="Bridge.example(\'' + s.id + '\',' + i + ')"><span class="icon">📄</span><span class="text">' + esc(x) + '</span><span class="arrow">→</span></div>'; }).join('');
     var d = Pricing.varsFor(cat, id);
     if (B.hasVars(id)) $('modalFeatures').insertAdjacentHTML('beforeend', '<li>You can customize: ' + esc((d.modes.length ? ['variation'] : []).concat(d.vars.map(function (v) { return v.label.toLowerCase(); })).join(', ')) + '</li>');
-    var f = document.querySelector('.modal-footer'); if (f) f.style.display = '';
   });
   B.example = function (id, i) {
-    var s = svc(id);
-    openEmbedViewer('<style>body{font:16px system-ui;background:#0a0a0e;color:#c8c8d0;padding:2rem;max-width:40rem;margin:auto}h1{color:#fff}h2{font-size:1rem;color:#ff0033}</style><h1>' + esc(s.name) + ' for ' + esc(s.examples[i]) + '</h1><p>' + esc(s.overview) + '</p><h2>What is included</h2><ul>' + s.features.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul><h2>What you receive</h2><ul>' + s.deliverables.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>');
+    var s = svc(id), d = Details.find(cat, id, 'example', s.examples[i]) || {};
+    openEmbedViewer('<style>body{font:16px system-ui;background:#0a0a0e;color:#c8c8d0;padding:2rem;max-width:40rem;margin:auto}h1{color:#fff}h2{font-size:1rem;color:#ff0033}</style><h1>' + esc(s.name) + ' for ' + esc(s.examples[i]) + '</h1><p>' + esc(d.text || s.overview) + '</p><h2>What is included</h2><ul>' + (d.items || s.features).map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul><h2>What you receive</h2><ul>' + s.deliverables.map(function (f) { return '<li>' + esc(f) + '</li>'; }).join('') + '</ul>');
     all('.embed-tab').forEach(function (t, n) { t.classList.toggle('active', /preview/i.test(t.textContent)); });
     $('embedCodePane').style.display = 'none'; $('embedPreviewPane').style.display = 'block';
   };
   window.showOptionPreview = function (name) {
-    var s = state.currentService, o = types(s).concat(pagesOf(s), featuresOf(s)).find(function (x) { return x.name === name; });
-    showServiceModal(s.id);
-    text('modalTitle', name); text('modalSubtitle', o && o.price ? '+' + money(o.price) : 'Included');
-    text('modalOverview', name + ' option for ' + s.name + '. ' + s.overview);
-    if (o && o.image) { B.gallery = [o.image.replace(/w=\d+&h=\d+/, 'w=900&h=600')]; $('modalGallery').innerHTML = '<div class="gallery-item" onclick="openLightbox(Bridge.gallery,0)"><img src="' + esc(o.image) + '" alt="' + esc(name) + '"></div>'; }
-    document.querySelector('.modal-footer').style.display = 'none';
+    var s = state.currentService, has = function (l) { return l.some(function (x) { return x.name === name; }); };
+    B.details(s.id, has(types(s)) ? 'types' : has(pagesOf(s)) ? 'pages' : 'features', name);
   };
   window.buyFromModal = function () { var s = state.lastModalService; if (s) { closeModal(); B.add([{ kind: 'solution', id: s.id }]); } };
   window.addToCartFromModal = function (id) { B.add([{ kind: 'solution', id: id }]); };
@@ -486,6 +481,7 @@
   };
   after('showProjectDetails', function () {
     $('checkoutView').classList.remove('active');
+    $('pdOrder').innerHTML = '<span>' + state.cart.map(function (i) { return esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : ''); }).join(', ') + '</span><strong>' + money(cartTotal()) + '</strong>';
     var p = Object.assign({}, B.profile ? B.profile() : {}, Platform.read('projectDetails', {}));
     [['pdCompany', p.company], ['pdWebsite', p.website], ['pdAudience', p.audience], ['pdNotes', p.notes]].forEach(function (x) { if (x[1] && !$(x[0]).value) $(x[0]).value = x[1]; });
     if (p.industry && !$('pdIndustry').value) $('pdIndustry').value = p.industry;
@@ -514,7 +510,45 @@
   zone.addEventListener('dragleave', function () { zone.classList.remove('dragover'); });
   zone.addEventListener('drop', function (e) { e.preventDefault(); zone.classList.remove('dragover'); handlePdFiles({ files: e.dataTransfer.files }); });
 
+  // One line at the top shows where people are: project, details and payment, done.
+  var steps = function (n) { return '<ol class="cs-steps">' + ['Your project', 'Details and payment', 'Order placed'].map(function (t, i) { return '<li class="' + (i + 1 < n ? 'done' : i + 1 === n ? 'on' : '') + '"' + (i + 1 === n ? ' aria-current="step"' : '') + '><i>' + (i + 1 < n ? '✓' : i + 1) + '</i>' + t + '</li>'; }).join('') + '</ol>'; };
+  document.querySelector('.pd-container').insertAdjacentHTML('afterbegin', steps(1));
+  document.querySelector('.pd-form').insertAdjacentHTML('beforebegin', '<div class="cs-order-line" id="pdOrder"></div>');
+  document.querySelector('.checkout-container').insertAdjacentHTML('afterbegin', '<div class="cs-checkout-top"><button type="button" class="pd-back" onclick="showProjectDetails()">← Project details</button>' + steps(2) + '</div>');
+  document.querySelector('.checkout-header h1').textContent = 'Details and payment';
+  document.querySelector('.checkout-header p').textContent = 'Check your contact details, choose how to pay and place the order.';
+  document.querySelector('.payment-methods').insertAdjacentHTML('beforeend', '<div class="payment-method" data-method="invoice" onclick="selectPayment(\'invoice\')"><div class="icon">🧾</div><div class="name">Invoice</div></div>');
+  document.querySelector('.payment-section').insertAdjacentHTML('afterend', '<div class="payment-section cs-next"><h3>What happens next</h3><ol><li><strong>You get an order number</strong><span>It is in your account right away.</span></li><li id="nextPay"></li><li><strong>We check your choices</strong><span>Our team contacts you before the work starts.</span></li><li><strong>You follow every step</strong><span>Approve each step or ask for a change in your account.</span></li></ol></div>');
+  document.querySelector('.place-order-btn').insertAdjacentHTML('beforebegin', '<p class="cs-pop-err" id="orderError" role="alert"></p>');
+  document.querySelector('.place-order-btn').insertAdjacentHTML('afterend', '<p class="cs-note" id="orderTerms"></p>');
+  document.querySelector('.sidebar-cart-header h3').textContent = 'Order summary';
+  var fee = all('.sidebar-cart-footer .cart-subtotal')[1]; if (fee) fee.remove(); // there is no fee, so there is no line for it
+  var cartTotal = function () { return Pricing.cents(state.cart.reduce(function (a, i) { return a + i.price * i.qty; }, 0)); };
+  var WAYS = { card: 'Card', paypal: 'PayPal', wave: 'Wave', bank: 'Bank transfer', invoice: 'Invoice' };
+  var open = function () { var on = (Platform.settings || {}).pay || { invoice: true }; return Object.keys(WAYS).filter(function (k) { return on[k]; }); };
+  // Each message sits under its field, and the first one gets the cursor.
+  var CHECK = { checkFirstName: function (v) { return v ? '' : 'Enter your first name.'; }, checkEmail: function (v) { return /^\S+@\S+\.\S+$/.test(v) ? '' : 'Enter an email like name@example.com.'; }, checkPhone: function (v) { return !v || v.replace(/\D/g, '').length >= 7 ? '' : 'Enter the whole number, or leave it empty.'; } };
+  function checkField(id) {
+    var i = $(id), m = CHECK[id](i.value.trim()), e = $(id + 'Err');
+    if (!e) { i.insertAdjacentHTML('afterend', '<small class="cs-field-err" id="' + id + 'Err"></small>'); e = $(id + 'Err'); i.setAttribute('aria-describedby', e.id); }
+    e.textContent = m; i.setAttribute('aria-invalid', !!m); return !m;
+  }
+  Object.keys(CHECK).forEach(function (id) { $(id).addEventListener('change', function () { checkField(id); }); $(id).addEventListener('input', function () { if ($(id).getAttribute('aria-invalid') === 'true') checkField(id); }); });
+  ['checkFirstName', 'checkEmail'].forEach(function (id) { $(id).required = true; $(id).closest('.form-group').querySelector('label').insertAdjacentHTML('beforeend', ' <span class="cs-must">required</span>'); });
+  after('renderSidebarCart', function () {
+    var n = state.cart.reduce(function (a, i) { return a + i.qty; }, 0), t = cartTotal(), b = document.querySelector('.place-order-btn');
+    text('sidebarItemCount', n + (n === 1 ? ' item' : ' items')); text('sidebarSubtotal', money(t)); text('sidebarTotal', money(t));
+    b.innerHTML = selectedPaymentMethod === 'card' && t ? 'Continue to card payment, ' + money(t) : 'Place order, ' + money(t); b.disabled = !state.cart.length;
+    if (!state.cart.length) $('sidebarCartItems').innerHTML = '<p class="cs-note">Your cart is empty.</p><button type="button" class="cs-pop-btn" onclick="goToListing()">See solutions</button>';
+    if (state.cart.length === 1) { var one = document.querySelector('.sidebar-cart-item'); if (one) one.classList.add('expanded'); }
+  });
   after('proceedToCheckout', function () {
+    var on = open(), le = ((Platform.settings || {}).legal || {}).terms;
+    all('.payment-method').forEach(function (m) { m.style.display = on.indexOf(m.dataset.method) > -1 ? '' : 'none'; m.setAttribute('role', 'radio'); });
+    if (on.indexOf(selectedPaymentMethod) < 0) selectedPaymentMethod = on[0];
+    document.querySelector('.payment-icons').style.display = on.indexOf('card') > -1 ? '' : 'none';
+    all('.payment-icon').forEach(function (i) { if (i.textContent.trim() === 'PP') i.style.display = on.indexOf('paypal') > -1 ? '' : 'none'; });
+    $('orderTerms').innerHTML = /^https:/.test(le || '') ? 'By ordering you agree to our <a target="_blank" rel="noopener" href="' + esc(le) + '">terms</a>.' : ''; text('orderError', '');
     $('floatingCart').style.display = 'flex'; $('gridView').style.display = 'none';
     var u = Platform.user, n = u ? u.name.split(' ') : [], pd = Platform.read('projectDetails', {});
     [['checkFirstName', n[0]], ['checkLastName', n.slice(1).join(' ')], ['checkEmail', u && u.email], ['checkPhone', u && u.phone], ['checkCompany', $('pdCompany').value || pd.company]].forEach(function (x) { if (x[1] && !$(x[0]).value) $(x[0]).value = x[1]; });
@@ -525,58 +559,75 @@
   $('waveFields').innerHTML = '<div class="wave-info"><div class="wave-logo">🌊 Wave Payments</div><p id="waveNote"></p></div>';
   $('waveFields').insertAdjacentHTML('afterend', '<p class="cs-note" id="paypalNote"></p>');
   after('selectPayment', function (m) {
-    var on = (Platform.settings || { pay: {} }).pay || {}, off = ' is not switched on yet. Place the order and we will send you a way to pay.';
-    text('cardNote', on.card ? 'You enter your card on Stripe’s secure page after you place the order.' : 'Card payment' + off);
-    text('waveNote', on.wave ? 'You get a Wave link after you place the order.' : 'Wave' + off);
-    text('paypalNote', on.paypal ? 'You get a PayPal link after you place the order.' : 'PayPal' + off);
-    $('paypalNote').style.display = m === 'paypal' ? 'block' : 'none';
+    text('cardNote', 'You enter your card on Stripe’s secure page. We never see or store the number.');
+    text('waveNote', 'You get a Wave link as soon as the order is placed.');
+    text('paypalNote', m === 'paypal' ? 'You get a PayPal link as soon as the order is placed.' : 'We send you an invoice with the ways to pay. Nothing is charged now.');
+    $('paypalNote').style.display = m === 'paypal' || m === 'invoice' ? 'block' : 'none';
+    all('.payment-method').forEach(function (x) { x.setAttribute('aria-checked', x.dataset.method === m); });
+    $('nextPay').innerHTML = { card: '<strong>You pay by card</strong><span>The secure card page opens right after this.</span>', bank: '<strong>You transfer the amount</strong><span>The bank details show on the next screen.</span>', invoice: '<strong>We send you an invoice</strong><span>It lists the ways to pay.</span>' }[m] || '<strong>You pay with ' + WAYS[m] + '</strong><span>The link shows on the next screen.</span>';
+    if ($('checkoutView').classList.contains('active')) renderSidebarCart();
   });
   window.loadBankDetails = function () {
-    var on = ((Platform.settings || {}).pay || {}).bank;
-    ['bankName', 'bankAccName', 'bankAccNum', 'bankRouting', 'bankRef'].forEach(function (id) { text(id, on ? 'Shown after you order' : 'We will email it to you'); });
+    ['bankName', 'bankAccName', 'bankAccNum', 'bankRouting', 'bankRef'].forEach(function (id) { text(id, 'Shown after you order'); });
   };
   window.placeOrder = async function () {
     var c = { firstName: $('checkFirstName').value.trim(), lastName: $('checkLastName').value.trim(), email: $('checkEmail').value.trim(), phone: $('checkPhone').value.trim(), company: $('checkCompany').value.trim() };
-    if (!state.cart.length) return showToast('Your cart is empty');
-    if (!c.firstName) { $('checkFirstName').focus(); return showToast('Enter your first name'); }
-    if (!/^\S+@\S+\.\S+$/.test(c.email)) { $('checkEmail').focus(); return showToast('Enter a valid email'); }
+    text('orderError', '');
+    if (!state.cart.length) return text('orderError', 'Your cart is empty.');
+    var bad = Object.keys(CHECK).filter(function (id) { return !checkField(id); });
+    if (bad.length) { $(bad[0]).focus(); return text('orderError', 'Check the fields marked in red.'); }
     if ($('paymentLoading')) return;
-    var total = Pricing.cents(state.cart.reduce(function (a, i) { return a + i.price * i.qty; }, 0));
+    var body = { lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: cartTotal(), back: location.origin + location.pathname };
+    // The same order sent again keeps its number, so a lost answer or a second click cannot order twice.
+    var same = JSON.stringify(body), once = Platform.read('cs_once', null);
+    if (!once || once.of !== same) { once = { of: same, id: Array.from(crypto.getRandomValues(new Uint8Array(18)), function (x) { return x.toString(16).padStart(2, '0'); }).join('') }; Platform.write('cs_once', once); }
     showPaymentLoading('Placing your order...');
     try {
-      var r = await Platform.api('order', { lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: total, back: location.origin + location.pathname });
+      var r = await Platform.api('order', Object.assign({ once: once.id }, body));
       Platform.write('cs_orders', [{ ref: r.ref, token: r.token }].concat(Platform.read('cs_orders', [])).slice(0, 20));
       var failed = 0;
       if (files.length && Platform.user) for (var f of files) await Platform.upload(f, { folder: 'Order ' + r.ref, order: r.ref }).catch(function () { failed++; });
       files = []; listFiles();
       hidePaymentLoading();
       if (r.url) return location.assign(r.url); // the cart is emptied when Stripe sends the customer back as paid
-      clearCartAndReturn(); triggerConfetti();
+      localStorage.removeItem('cs_once'); clearCartAndReturn(); triggerConfetti();
       showOrder(r, c.email, failed);
     } catch (e) {
       hidePaymentLoading();
       if (e.status === 409 && e.body.items) { e.body.items.forEach(function (n, i) { if (state.cart[i]) state.cart[i].price = n.price; }); updateCartUI(); }
       if (e.status === 401 && B.needLogin) { showToast(e.message); return B.needLogin(placeOrder); }
-      pop({ title: 'Your order was not placed', html: '<p>' + esc(e.message) + '</p>' });
+      text('orderError', e.message); $('orderError').scrollIntoView({ block: 'center' });
     }
   };
-  function showOrder(r, email, failed) {
+  function payHtml(r) {
     var b = r.bank, row = function (k, v) { return v ? '<div class="bank-detail"><span>' + k + '</span><strong>' + esc(v) + '</strong></div>' : ''; };
+    return (r.link && /^https:/.test(r.link) ? '<p><a class="cs-pop-btn main" target="_blank" rel="noopener" href="' + esc(r.link) + '">Pay ' + money(r.total) + ' now</a></p>' : '') +
+      (b ? '<div class="bank-info"><h4>Transfer ' + money(r.total) + ' to</h4>' + row('Bank', b.bankName) + row('Account name', b.accountName) + row('Account number', b.accountNumber) + row('Routing number', b.routingNumber) + row('Reference', r.ref) + '<p class="cs-note">Write the reference in your transfer, so we can match it.</p></div>' : '');
+  }
+  // An order that is still open can be paid later, also in another way than first chosen.
+  B.pay = function (ref, token, first) {
+    var on = open();
+    pop({ title: 'Pay order ' + ref, html: B.field('Pay with', 'method', { options: on.map(function (k) { return [k, WAYS[k]]; }), value: on.indexOf(first) > -1 ? first : on[0] }), ok: 'Continue', onOk: async function (w, d) {
+      var r = await Platform.api('orderPay', { ref: ref, token: token || '', method: d.method, back: location.origin + location.pathname });
+      if (r.url) { location.assign(r.url); return false; }
+      pop({ title: 'Pay order ' + ref, html: (r.notice ? '<p>' + esc(r.notice) + '</p>' : '') + payHtml(r) }); return false;
+    } });
+  };
+  function showOrder(r, email, failed) {
     pop({
-      title: 'Order received', cancel: 'Close', ok: 'View order', onOk: function () { B.viewOrder(r.ref, r.token); return false; },
-      html: '<p>Order <strong>' + esc(r.ref) + '</strong>, total <strong>' + money(r.total) + '</strong>.</p>' + (r.notice ? '<p>' + esc(r.notice) + '</p>' : '') +
-        (r.link && /^https:/.test(r.link) ? '<p><a class="cs-pop-btn main" target="_blank" rel="noopener" href="' + esc(r.link) + '">Pay now</a></p>' : '') +
-        (b ? '<div class="bank-info">' + (typeof b === 'string' ? '<p>' + esc(b) + '</p>' : row('Bank', b.bankName) + row('Account name', b.accountName) + row('Account number', b.accountNumber) + row('Routing number', b.routingNumber) + row('SWIFT', b.swiftCode)) + row('Reference', r.ref) + '</div>' : '') +
+      title: 'Order received', cancel: 'Close', ok: 'View order', wide: true, onOk: function () { B.viewOrder(r.ref, r.token); return false; },
+      html: steps(4) + '<p>Order <strong>' + esc(r.ref) + '</strong>, total <strong>' + money(r.total) + '</strong>.</p>' + (r.notice ? '<p>' + esc(r.notice) + '</p>' : '') +
+        payHtml(r) +
         '<p>' + (r.mailed ? 'We sent a confirmation to ' + esc(email) + '.' : 'Keep your order number. We will write to ' + esc(email) + '.') + '</p>' + (failed ? '<p>' + failed + ' file(s) could not be uploaded. Add them in your account under Files.</p>' : '')
     });
   }
   var STATUS = B.STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' };
-  B.orderHtml = function (o) {
-    return '<p><strong>' + esc(o.ref) + '</strong> • ' + STATUS[o.status] + ' • ' + money(o.total) + '</p>' + o.items.map(function (i) { return '<div class="bank-detail"><span>' + esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '') + '</span><strong>' + money(i.price * i.qty) + '</strong></div>'; }).join('') +
+  B.orderHtml = function (o, token) {
+    return '<p><strong>' + esc(o.ref) + '</strong> • ' + STATUS[o.status] + ' • ' + money(o.total) + '</p>' + (o.status === 'pending_payment' && open().join() !== 'invoice' ? '<p><button type="button" class="cs-pop-btn main" onclick="Bridge.pay(\'' + esc(o.ref) + '\',\'' + esc(token || '') + '\',\'' + esc(o.method) + '\')">Pay ' + money(o.total) + '</button></p>' : '') + o.items.map(function (i) { return '<div class="bank-detail"><span>' + esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '') + '</span><strong>' + money(i.price * i.qty) + '</strong></div>'; }).join('') +
       (o.milestones && o.milestones.length ? '<h4>Steps</h4>' + o.milestones.map(function (m, i) { return '<div class="bank-detail"><span>' + esc(m.name) + '</span><strong>' + esc(m.status) + (m.status === 'in review' && Platform.user ? ' <button type="button" class="cs-link" onclick="Bridge.review(\'' + esc(o.ref) + '\',' + i + ')">Review</button>' : '') + '</strong></div>'; }).join('') : '') + (o.note ? '<p>' + esc(o.note) + '</p>' : '');
   };
   B.viewOrder = async function (ref, token) {
-    try { var o = (await Platform.api('orderGet', { ref: ref, token: token || '' })).order; pop({ title: 'Your order', html: B.orderHtml(o), wide: true }); return o; } catch (e) { pop({ title: 'Your order', html: '<p>' + esc(e.message) + '</p>' }); }
+    try { var o = (await Platform.api('orderGet', { ref: ref, token: token || '' })).order; pop({ title: 'Your order', html: B.orderHtml(o, token), wide: true }); return o; } catch (e) { pop({ title: 'Your order', html: '<p>' + esc(e.message) + '</p>' }); }
   };
   after('clearCartAndReturn', function () { $('projectDetailsView').classList.remove('active'); window.scrollTo(0, 0); });
 

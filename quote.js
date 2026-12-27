@@ -24,7 +24,7 @@
     form.onsubmit = async e => {
       e.preventDefault(); const c = Object.fromEntries(new FormData(form)), b = form.querySelector('button'); b.disabled = true; form.querySelector('.err').textContent = '';
       try {
-        const r = await api('order', { lines: [{ kind: 'quote', token }], customer: c, method: c.method || 'bank', expect: d.price, back: location.href });
+        const r = await api('order', { lines: [{ kind: 'quote', token }], customer: c, method: c.method || 'invoice', expect: d.price, back: location.href });
         if (r.url) return location.assign(r.url);
         history.replaceState(null, '', '?order=' + encodeURIComponent(r.ref) + '&t=' + encodeURIComponent(r.token)); await order(r.ref, r.token);
         if (r.link) main.insertAdjacentHTML('beforeend', `<p><a class="btn main" target="_blank" rel="noopener" href="${esc(r.link)}">Pay ${money(r.total)}</a></p>`);

@@ -2,8 +2,9 @@
 (async function () {
   'use strict';
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
+  const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
   const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
-  $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('');
+  $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('') + Theme.button('btn small'); Theme.paint();
   const bag = () => { const n = cart.get().reduce((a, i) => a + (i.qty || 1), 0); $('bag').textContent = n ? `(${n})` : ''; };
   let timer; const say = t => { $('say').textContent = t; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, 5000); };
   document.body.insertAdjacentHTML('beforeend', '<div id="say" role="status"></div><dialog id="box"></dialog>');
@@ -23,6 +24,12 @@
   const draw = { agents, 'agents-build': builder, data }[page];
   draw(); // built-in catalog first, live prices as soon as they arrive
   await Promise.all([Platform.load().then(() => 1).catch(() => say('Live prices could not be loaded. You can keep building.')), Platform.me()]);
+  if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace('./');
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-eye]'); if (!b) return; e.stopImmediatePropagation();
+    const { eye, name } = b.dataset, o = (CS_CATALOG.agents[eye] || []).map(Pricing.opt).find(x => x.name === name) || {}, pick = b.previousElementSibling, on = pick.getAttribute('aria-pressed') === 'true';
+    dialog(`<h2 style="margin:0">${esc(name)}</h2>${Details.html(Details.find(CS_CATALOG, '', eye, name) || (o.purpose && { text: o.purpose, items: [o.outcome, ...o.tasks.map(t => t.label)].filter(Boolean) }) || { text: o.help || 'Ask our team what this includes for your project.' }, eye === 'roles' ? {} : { price: o.price ? '+' + money(o.price) : 'Included' })}`, on ? '' : 'Choose this', () => { pick.click(); });
+  }, true);
   if (page !== 'agents-build' || !document.activeElement || document.activeElement === document.body) draw();
 
   // ---- agents page ----
@@ -50,7 +57,7 @@
     const open = builder.open = builder.open || new Set([1]);
     const line = () => ({ kind: 'agents', name: T.name, team: T.team });
     const need = t => [['A name', t.name.trim()], ['An outcome', t.outcome.trim()], ['At least one skill', t.skills.length], ['At least one task', t.tasks.some(k => k.label.trim())], ['At least one source of knowledge', t.knowledge.length || t.links.trim()]];
-    const opts = (key, list, many) => `<div class="opts">${list.map(Pricing.opt).map(o => `<button type="button" class="opt" data-opt="${key}" data-many="${many ? 1 : ''}" data-v="${esc(o.name)}" aria-pressed="${[].concat(T.team[at][key]).includes(o.name)}">${esc(o.name)}${o.price ? `<small>+${money(o.price)}</small>` : ''}${o.help ? `<small>${esc(o.help)}</small>` : ''}</button>`).join('')}</div>`;
+    const opts = (key, list, many) => `<div class="opts">${list.map(Pricing.opt).map(o => `<div class="optwrap"><button type="button" class="opt" data-opt="${key}" data-many="${many ? 1 : ''}" data-v="${esc(o.name)}" aria-pressed="${[].concat(T.team[at][key]).includes(o.name)}">${esc(o.name)}${o.price ? `<small>+${money(o.price)}</small>` : ''}${o.help ? `<small>${esc(o.help)}</small>` : ''}</button>${details(key === 'tone' ? 'tones' : key, o.name)}</div>`).join('')}</div>`;
     const f = (label, key, o = {}) => `<label class="f">${label}${o.long ? `<textarea data-k="${key}" placeholder="${esc(o.ph || '')}">${esc(T.team[at][key])}</textarea>` : `<input data-k="${key}" value="${esc(T.team[at][key])}" placeholder="${esc(o.ph || '')}"${o.max ? ` maxlength="${o.max}"` : ''}>`}${o.hint ? `<small>${esc(o.hint)}</small>` : ''}</label>`;
     let n; const step = (title, info, html, done) => `<details class="step${done ? ' done' : ''}" data-n="${++n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info || 'Not set')}</em></summary><div>${html}</div></details>`;
 
@@ -76,7 +83,7 @@
         + step('Limits', t.autonomy, `<p class="f">What it may do alone</p>${opts('autonomy', a.autonomy)}${f('What must it never do?', 'never', { long: 1, ph: 'Never promise a discount' })}${f('Who takes over when it is unsure?', 'handoff', { ph: 'Name or email' })}`, t.autonomy)
         + `<div class="actions"><button type="button" class="btn small" data-act="copy"${T.team.length > 11 ? ' disabled' : ''}>Duplicate agent</button><button type="button" class="btn small" data-act="remove">Remove agent</button></div>`;
     }
-    const start = replace => `<div class="opts">${a.roles.map(r => `<button type="button" class="opt" data-start="${r.id}" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && T.team[at].role === r.id}">${esc(r.icon + ' ' + r.name)}</button>`).join('')}<button type="button" class="opt" data-start="" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && !T.team[at].role}">From nothing</button></div>`;
+    const start = replace => `<div class="opts">${a.roles.map(r => `<div class="optwrap"><button type="button" class="opt" data-start="${r.id}" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && T.team[at].role === r.id}">${esc(r.icon + ' ' + r.name)}</button>${details('roles', r.name)}</div>`).join('')}<button type="button" class="opt" data-start="" data-replace="${replace ? 1 : ''}" aria-pressed="${!!replace && !T.team[at].role}">From nothing</button></div>`;
     const all = () => { builder.at = at; form(); side(); };
     const keep = () => { const l = read('cs_teams', []); T.uid = T.uid || Date.now(); const i = l.findIndex(x => x.uid === T.uid), x = { ...copy(T), date: new Date().toLocaleDateString() }; if (i > -1) l[i] = x; else l.push(x); store(l); };
     async function store(l) { write('cs_teams', l); side(); const u = Platform.user; if (u) { u.data = { ...u.data, cs_teams: l }; await api('saveData', { data: u.data }).catch(e => say(e.message)); } }

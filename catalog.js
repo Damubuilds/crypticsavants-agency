@@ -1815,6 +1815,839 @@ globalThis.CS_CATALOG = {
   ]
  },
  "discount": 15,
+ "details": {
+  "___types__creative": {
+   "text": "A design made from scratch around your brand, with its own layout, motion and visual style.",
+   "items": [
+    "Original layout and art direction",
+    "Custom graphics and motion",
+    "Design review before we build"
+   ],
+   "best": [
+    "Brands that sell on look and feel",
+    "Launches and rebrands"
+   ]
+  },
+  "___types__professional": {
+   "text": "A clean, structured design that puts your services and proof first.",
+   "items": [
+    "Clear page structure",
+    "Service and team sections",
+    "Contact and quote forms"
+   ],
+   "best": [
+    "Service firms",
+    "B2B companies",
+    "Consultants"
+   ]
+  },
+  "___types__e-commerce": {
+   "text": "Built to sell products online, from the product page to the checkout.",
+   "items": [
+    "Product and category pages",
+    "Cart and checkout setup",
+    "Order emails"
+   ],
+   "best": [
+    "Shops moving online",
+    "Product brands"
+   ]
+  },
+  "___types__landing-page": {
+   "text": "One focused page with one goal, such as a signup, a call or a sale.",
+   "items": [
+    "One page with a single call to action",
+    "Lead form or booking link",
+    "Visit and conversion tracking"
+   ],
+   "best": [
+    "Ad campaigns",
+    "Offers and events"
+   ]
+  },
+  "___pages__1-2-pages": {
+   "text": "Enough for one offer or a short introduction.",
+   "items": [
+    "Up to 2 designed pages",
+    "Phone, tablet and desktop layouts"
+   ],
+   "best": [
+    "One product or service",
+    "Fast launches"
+   ]
+  },
+  "___pages__3-5-pages": {
+   "text": "The usual size for a small business: home, about, services and contact.",
+   "items": [
+    "Up to 5 designed pages",
+    "Shared menu and footer",
+    "Phone, tablet and desktop layouts"
+   ],
+   "best": [
+    "Small businesses",
+    "Service companies"
+   ]
+  },
+  "___pages__6x2b-pages": {
+   "text": "For several services, locations or audiences. We agree the full page list with you before the design starts.",
+   "items": [
+    "Page plan made with you",
+    "Reusable page sections",
+    "Phone, tablet and desktop layouts"
+   ],
+   "best": [
+    "Growing companies",
+    "Several services or places"
+   ]
+  },
+  "___features__social": {
+   "text": "Connects your social profiles and lets visitors share your pages.",
+   "items": [
+    "Links to your profiles",
+    "Share buttons",
+    "Preview pictures for shared links"
+   ]
+  },
+  "___features__gallery": {
+   "text": "Shows your work in a picture gallery that opens full screen.",
+   "items": [
+    "Gallery section",
+    "Full-screen viewer",
+    "Pictures sized for fast loading"
+   ]
+  },
+  "___features__animation": {
+   "text": "Adds movement as people scroll and point, without slowing the page down.",
+   "items": [
+    "Scroll and hover effects",
+    "A calm version for visitors who turn motion off"
+   ]
+  },
+  "___features__blog": {
+   "text": "A place to publish articles that you can edit yourself.",
+   "items": [
+    "Article list and article page",
+    "Categories",
+    "Simple editor for your team"
+   ]
+  },
+  "___features__booking": {
+   "text": "Visitors pick a free time and book without calling you.",
+   "items": [
+    "Booking page",
+    "Confirmation email",
+    "Link to your calendar"
+   ]
+  },
+  "___features__e-com": {
+   "text": "Adds products, a cart and online payment to your site.",
+   "items": [
+    "Product pages",
+    "Cart and checkout",
+    "Payment provider connected with you"
+   ]
+  },
+  "___industries__beauty": {
+   "text": "Salons, studios and product brands. We plan around bookings, pictures and repeat visits."
+  },
+  "___industries__personal-brand": {
+   "text": "Coaches, creators and speakers. We plan around your story, your audience and one clear offer."
+  },
+  "___industries__saas": {
+   "text": "Software sold by subscription. We plan around trials, demos and explaining the product simply."
+  },
+  "___industries__e-commerce": {
+   "text": "Online shops. We plan around product pages, ads and repeat orders."
+  },
+  "___industries__finance": {
+   "text": "Advisers, lenders and fintech. We plan around trust, clear wording and your compliance review."
+  },
+  "___industries__entertainment": {
+   "text": "Events, music and media. We plan around release dates, tickets and shareable content."
+  },
+  "___industries__marketing": {
+   "text": "Agencies and consultants. We plan around case studies and qualified leads, and can work under your brand."
+  },
+  "___industries__pr": {
+   "text": "Press and communications teams. We plan around announcements, media lists and press material."
+  },
+  "___industries__real-estate": {
+   "text": "Agents, developers and property managers. We plan around listings, viewings and local search."
+  },
+  "___industries__media": {
+   "text": "Publishers and channels. We plan around regular content, subscribers and sponsors."
+  },
+  "___industries__business-dev": {
+   "text": "Teams that open new accounts. We plan around outreach, partners and the sales pipeline."
+  },
+  "___industries__non-profit": {
+   "text": "Charities and foundations. We plan around donations, volunteers and showing your impact."
+  },
+  "___industries__b2b": {
+   "text": "Companies that sell to companies. We plan around longer sales cycles and several decision makers."
+  },
+  "___industries__photography": {
+   "text": "Photographers and studios. We plan around portfolios, packages and booking requests."
+  },
+  "___industries__restaurant": {
+   "text": "Restaurants, cafés and food brands. We plan around menus, reservations and local search."
+  },
+  "___focus__revenue-growth": {
+   "text": "The campaign is planned around sales first.",
+   "items": [
+    "Offer and price review",
+    "Sales pages and follow-up",
+    "Report on sales and cost"
+   ]
+  },
+  "___focus__business-dev": {
+   "text": "The campaign opens new accounts and partners.",
+   "items": [
+    "Target account list",
+    "Outreach messages",
+    "Pipeline tracking"
+   ]
+  },
+  "___focus__gtm-engineering": {
+   "text": "Takes a new product or market from plan to first customers, with the tools connected.",
+   "items": [
+    "Launch plan",
+    "Connected sales and marketing tools",
+    "First outreach and ads"
+   ]
+  },
+  "___focus__scale-workflow": {
+   "text": "Removes the manual steps that slow you down as you grow.",
+   "items": [
+    "Map of how you work today",
+    "Automations for repeated tasks",
+    "Handover guide"
+   ]
+  },
+  "___focus__predictable-systems": {
+   "text": "Builds a steady routine for leads and sales, so months look less random.",
+   "items": [
+    "Weekly lead routine",
+    "Shared dashboard",
+    "Written process for your team"
+   ]
+  },
+  "___focus__customer-lifetime-value": {
+   "text": "Gets more from the customers you already have.",
+   "items": [
+    "Follow-up and win-back emails",
+    "Upsell and renewal offers",
+    "Report on repeat orders"
+   ]
+  },
+  "___focus__custom-technology": {
+   "text": "For goals that need something built for you.",
+   "items": [
+    "Requirements session",
+    "Plan and prototype",
+    "Build, test and handover"
+   ]
+  },
+  "___focus__scale-my-location": {
+   "text": "Brings more people to a physical place, or opens the next one.",
+   "items": [
+    "Local search and map profile",
+    "Local ads",
+    "Reviews routine"
+   ]
+  },
+  "___departments__marketing": {
+   "text": "Your marketing team works with us on messages, content and ads."
+  },
+  "___departments__operations": {
+   "text": "We connect the campaign to how orders and projects are run."
+  },
+  "___departments__sales": {
+   "text": "Leads go to your sales team with the details they need to follow up."
+  },
+  "___departments__finance": {
+   "text": "Finance gets clear budgets, costs and invoices for the campaign."
+  },
+  "___departments__hr-x2f-people": {
+   "text": "For hiring campaigns, onboarding and messages to your own team."
+  },
+  "___departments__product": {
+   "text": "Your product team shares the roadmap and checks what we say about the product."
+  },
+  "___departments__engineering": {
+   "text": "Your engineers help with access, tracking and integrations."
+  },
+  "___departments__customer-success": {
+   "text": "We use what customers ask and plan the messages they get after they buy."
+  },
+  "___sectors__investor": {
+   "text": "You are backing or advising the business. We add a short summary that is easy to share."
+  },
+  "___sectors__board-member": {
+   "text": "You report to a board. We add a one-page plan and progress updates."
+  },
+  "___sectors__gift-to-friend": {
+   "text": "You are buying this for someone else. We agree with you how and when they hear about it."
+  },
+  "___timeline__2-4-weeks": {
+   "text": "A fast start with a small scope. Quick answers from your side keep it on track."
+  },
+  "___timeline__4-6-weeks": {
+   "text": "The usual pace for one or two solutions, with time for a round of changes."
+  },
+  "___timeline__6-8-weeks": {
+   "text": "For several solutions that depend on each other."
+  },
+  "___timeline__8x2b-weeks": {
+   "text": "For large campaigns. We split the work into stages so you see results before the end."
+  },
+  "___budget__x245k-x2410k": {
+   "text": "Fits one or two solutions, or one ready-made campaign."
+  },
+  "___budget__x2410k-x2425k": {
+   "text": "Fits a full campaign with custom work and a test phase."
+  },
+  "___budget__x2425k-x2450k": {
+   "text": "Fits several solutions run together over a few months."
+  },
+  "___budget__x2450kx2b": {
+   "text": "Fits a long program with your own team at our side. We plan the stages with you."
+  },
+  "___mode__revenue-gen": {
+   "text": "Built to bring in sales. Every piece leads to a purchase or a booked call.",
+   "items": [
+    "Offer-led messages",
+    "Clear call to action",
+    "Sales tracking"
+   ]
+  },
+  "___mode__brand-awareness": {
+   "text": "Built to be seen and remembered by the right people.",
+   "items": [
+    "Reach-focused content",
+    "One consistent look",
+    "Report on reach and recall"
+   ]
+  },
+  "___mode__lead-gen": {
+   "text": "Built to collect contacts you can follow up.",
+   "items": [
+    "Lead form or landing page",
+    "Qualifying questions",
+    "Leads sent to your inbox or CRM"
+   ]
+  },
+  "___mode__engagement": {
+   "text": "Built to get replies, comments and shares.",
+   "items": [
+    "Interactive content",
+    "Reply routine",
+    "Report on engagement"
+   ]
+  },
+  "___mode__awareness": {
+   "text": "Puts your name in front of new people.",
+   "items": [
+    "Content made to be shared",
+    "Audience research",
+    "Report on reach"
+   ]
+  },
+  "___mode__conversion": {
+   "text": "Turns followers and visitors into customers.",
+   "items": [
+    "Offers and proof",
+    "Links to your sales page",
+    "Report on clicks and sales"
+   ]
+  },
+  "___mode__community": {
+   "text": "Builds a group that comes back and talks to each other.",
+   "items": [
+    "Content rhythm",
+    "Reply and moderation routine",
+    "Member highlights"
+   ]
+  },
+  "___mode__local-seo": {
+   "text": "Helps nearby customers find you on the map and in local results.",
+   "items": [
+    "Map profile",
+    "Local pages",
+    "Reviews routine"
+   ],
+   "best": [
+    "Shops and offices",
+    "Service areas"
+   ]
+  },
+  "___mode__national-seo": {
+   "text": "Helps you rank across the country for the searches that matter.",
+   "items": [
+    "Keyword plan",
+    "Content plan",
+    "Links from other sites"
+   ],
+   "best": [
+    "Companies that sell nationwide"
+   ]
+  },
+  "___mode__e-commerce-seo": {
+   "text": "Helps your product and category pages get found.",
+   "items": [
+    "Product page structure",
+    "Category texts",
+    "Technical checks"
+   ],
+   "best": [
+    "Online shops"
+   ]
+  },
+  "___mode__enterprise-seo": {
+   "text": "For large sites with many pages or teams.",
+   "items": [
+    "Technical review",
+    "Templates and rules for your team",
+    "Priority list"
+   ],
+   "best": [
+    "Large sites and groups"
+   ]
+  },
+  "___mode__e-commerce": {
+   "text": "Set up around products, carts and repeat orders.",
+   "items": [
+    "Product-led structure",
+    "Cart follow-up",
+    "Sales tracking"
+   ],
+   "best": [
+    "Online shops"
+   ]
+  },
+  "___mode__retargeting": {
+   "text": "Brings back people who visited and did not buy.",
+   "items": [
+    "Audience setup",
+    "Reminder ads",
+    "Limits so nobody sees them too often"
+   ]
+  },
+  "___mode__nurture": {
+   "text": "A series of useful emails that builds trust before you sell.",
+   "items": [
+    "Welcome series",
+    "Educational emails",
+    "Hand-over to sales"
+   ]
+  },
+  "___mode__sales": {
+   "text": "Focused on closing.",
+   "items": [
+    "Offer messages",
+    "Follow-up steps",
+    "Sales report"
+   ]
+  },
+  "___mode__retention": {
+   "text": "Keeps customers buying and informed.",
+   "items": [
+    "After-purchase emails",
+    "Loyalty offers",
+    "Renewal reminders"
+   ]
+  },
+  "___mode__winback": {
+   "text": "Reaches customers who stopped buying.",
+   "items": [
+    "List of inactive customers",
+    "Win-back offers",
+    "Clean-up of dead addresses"
+   ]
+  },
+  "___mode__marketing": {
+   "text": "Automates repeated marketing work.",
+   "items": [
+    "Lead capture",
+    "Follow-up",
+    "Campaign reports"
+   ]
+  },
+  "___mode__operations": {
+   "text": "Automates the work behind the scenes.",
+   "items": [
+    "Task hand-overs",
+    "Alerts",
+    "Data kept in one place"
+   ]
+  },
+  "___mode__customer-service": {
+   "text": "Automates the first steps of support.",
+   "items": [
+    "Request sorting",
+    "Standard answers",
+    "Hand-over to a person"
+   ]
+  },
+  "___mode__support": {
+   "text": "Agents answer common questions and pass on the hard ones.",
+   "items": [
+    "Answers from your own documents",
+    "Hand-over to a person",
+    "Weekly summary"
+   ]
+  },
+  "___mode__analytics": {
+   "text": "Agents watch your numbers and explain what changed.",
+   "items": [
+    "Connected data",
+    "Regular report",
+    "Alerts for unusual changes"
+   ]
+  },
+  "___mode__content": {
+   "text": "Agents draft content in your voice for you to approve.",
+   "items": [
+    "Voice guide",
+    "Drafts for review",
+    "Content calendar"
+   ]
+  },
+  "___mode__corporate": {
+   "text": "A company site that explains who you are and what you do.",
+   "items": [
+    "Company and service pages",
+    "Team and careers",
+    "Contact routes"
+   ]
+  },
+  "___mode__portfolio": {
+   "text": "Shows your work first.",
+   "items": [
+    "Project pages",
+    "Large pictures",
+    "Enquiry form"
+   ],
+   "best": [
+    "Designers, builders and studios"
+   ]
+  },
+  "___mode__landing-pages": {
+   "text": "Focused pages for ads and offers.",
+   "items": [
+    "One goal per page",
+    "Lead form",
+    "Test versions"
+   ]
+  },
+  "___mode__blog": {
+   "text": "Written articles that answer what your customers search for.",
+   "items": [
+    "Topic plan",
+    "Written and edited articles",
+    "Pictures and links"
+   ]
+  },
+  "___mode__video": {
+   "text": "Short or long videos for your channels.",
+   "items": [
+    "Script",
+    "Editing",
+    "Versions for each channel"
+   ]
+  },
+  "___mode__podcast": {
+   "text": "Episodes from the plan to publishing.",
+   "items": [
+    "Episode plan",
+    "Audio editing",
+    "Show notes and clips"
+   ]
+  },
+  "___mode__social": {
+   "text": "Posts and stories made for each platform.",
+   "items": [
+    "Post plan",
+    "Designs and captions",
+    "Scheduling"
+   ]
+  },
+  "___mode__standard": {
+   "text": "The usual setup. Right for most projects."
+  },
+  "___mode__premium": {
+   "text": "More custom work and a closer review with you."
+  },
+  "___mode__enterprise": {
+   "text": "For larger teams with more people to involve and approve."
+  },
+  "___mode__custom": {
+   "text": "We agree the details with you before the work starts."
+  },
+  "___var__logos": {
+   "text": "How many versions of your logo you get, such as full, short, one-colour and icon only."
+  },
+  "___var__collateral": {
+   "text": "How many branded items we design, such as cards, letterheads, slides or signs."
+  },
+  "___var__guide": {
+   "text": "The document that explains how to use your brand."
+  },
+  "___var__platforms": {
+   "text": "How many platforms we work on for you, such as Instagram, LinkedIn or Google."
+  },
+  "___var__duration": {
+   "text": "How long the campaign runs."
+  },
+  "___var__creatives": {
+   "text": "How many different ads we design and write. More versions mean more to test."
+  },
+  "___var__posts": {
+   "text": "How many posts we make and publish each month."
+  },
+  "___var__stories": {
+   "text": "How many stories we make each week."
+  },
+  "___var__keywords": {
+   "text": "How many searches we work on. More searches need more pages and more time."
+  },
+  "___var__pages": {
+   "text": "How many pages we design or improve."
+  },
+  "___var__backlinks": {
+   "text": "How many links from other websites we aim to earn each month."
+  },
+  "___var__budget": {
+   "text": "What you plan to spend on ads each month. It is paid to the ad platform and is not part of this price."
+  },
+  "___var__sequences": {
+   "text": "How many automatic email series we set up, such as welcome or follow-up."
+  },
+  "___var__templates": {
+   "text": "How many email designs you get to reuse."
+  },
+  "___var__segments": {
+   "text": "How many groups we split your list into, so each one gets messages that fit."
+  },
+  "___var__workflows": {
+   "text": "How many automatic processes we build."
+  },
+  "___var__integrations": {
+   "text": "How many of your tools we connect."
+  },
+  "___var__triggers": {
+   "text": "How many events can start an automation, such as a new order or a filled-in form."
+  },
+  "___var__agents": {
+   "text": "How many AI agents we set up. Each one has its own job."
+  },
+  "___var__training": {
+   "text": "The hours we spend teaching the agents your documents, rules and tone."
+  },
+  "___var__revisions": {
+   "text": "How many rounds of changes are included."
+  },
+  "___var__animations": {
+   "text": "How much movement the site has."
+  },
+  "___var__pieces": {
+   "text": "How many finished pieces you get."
+  },
+  "___var__length": {
+   "text": "How long or detailed each piece is."
+  },
+  "___var__research": {
+   "text": "The hours we spend on research before we write or record."
+  },
+  "___var__scope": {
+   "text": "How large the project is."
+  },
+  "___var__support": {
+   "text": "The hours of help you can use after delivery."
+  },
+  "___var-guide__basic": {
+   "text": "Logo, colours and fonts on a few pages."
+  },
+  "___var-guide__standard": {
+   "text": "Adds spacing, picture style and examples."
+  },
+  "___var-guide__premium": {
+   "text": "A full guide with templates and rules for every channel."
+  },
+  "___var-duration__1-month": {
+   "text": "A short test. Good to learn what works."
+  },
+  "___var-duration__3-months": {
+   "text": "Enough time to test, learn and improve."
+  },
+  "___var-duration__6-months": {
+   "text": "Room for seasonal changes and steady growth."
+  },
+  "___var-duration__12-months": {
+   "text": "A full year with regular reviews."
+  },
+  "___var-budget__x242k-5k": {
+   "text": "One platform and a small number of ads."
+  },
+  "___var-budget__x245k-10k": {
+   "text": "Room to test several ads and audiences."
+  },
+  "___var-budget__x2410k-25k": {
+   "text": "Several platforms and faster learning."
+  },
+  "___var-budget__x2425kx2b": {
+   "text": "Full coverage. We plan the split with you."
+  },
+  "___var-animations__basic": {
+   "text": "Simple fades and hover effects."
+  },
+  "___var-animations__standard": {
+   "text": "Sections move in as people scroll."
+  },
+  "___var-animations__advanced": {
+   "text": "Linked movement across the page."
+  },
+  "___var-animations__custom": {
+   "text": "Motion designed for your brand."
+  },
+  "___var-length__short": {
+   "text": "Quick to read or watch."
+  },
+  "___var-length__medium": {
+   "text": "Covers one topic properly."
+  },
+  "___var-length__long-form": {
+   "text": "A deep piece that people save and share."
+  },
+  "___var-length__premium": {
+   "text": "Long-form with original research or interviews."
+  },
+  "___var-scope__basic": {
+   "text": "The core of the solution, without extras."
+  },
+  "___var-scope__standard": {
+   "text": "The full solution as described."
+  },
+  "___var-scope__advanced": {
+   "text": "Adds custom parts and more testing."
+  },
+  "___var-scope__custom": {
+   "text": "We agree the scope with you first."
+  },
+  "___skills__research": {
+   "text": "Looks up companies, people and topics and gives you a summary with sources."
+  },
+  "___skills__outreach": {
+   "text": "Writes first messages that fit the person they go to."
+  },
+  "___skills__follow-up": {
+   "text": "Notices open conversations and prepares the next message."
+  },
+  "___skills__summarize": {
+   "text": "Turns long threads, calls and documents into short notes."
+  },
+  "___skills__draft-proposals": {
+   "text": "Prepares a proposal from your notes, prices and templates."
+  },
+  "___skills__qualify-leads": {
+   "text": "Checks each lead against your rules and explains the score."
+  },
+  "___skills__schedule": {
+   "text": "Offers free times and books the meeting."
+  },
+  "___skills__report": {
+   "text": "Collects your numbers and writes a regular report."
+  },
+  "___skills__content-drafting": {
+   "text": "Drafts posts, emails and pages in your tone."
+  },
+  "___skills__customer-support": {
+   "text": "Answers common questions and passes on the hard ones."
+  },
+  "___knowledge__your-website": {
+   "text": "The agent reads your public pages, so its answers match what you publish."
+  },
+  "___knowledge__docs-and-sops": {
+   "text": "Your guides and processes. The agent follows them step by step."
+  },
+  "___knowledge__crm-records": {
+   "text": "Customers, deals and notes, with only the access you approve."
+  },
+  "___knowledge__shared-inbox": {
+   "text": "Past conversations, so the agent knows the history and your tone."
+  },
+  "___knowledge__product-and-price-list": {
+   "text": "What you sell and what it costs, so quotes are right."
+  },
+  "___knowledge__calendar": {
+   "text": "Free and busy times, for booking."
+  },
+  "___channels__email": {
+   "text": "The agent reads and drafts emails in the mailbox you choose."
+  },
+  "___channels__website-chat": {
+   "text": "The agent answers visitors on your site."
+  },
+  "___channels__slack": {
+   "text": "Your team talks to the agent in Slack and gets its updates there."
+  },
+  "___channels__crm": {
+   "text": "The agent reads and updates records in your CRM."
+  },
+  "___channels__calendar": {
+   "text": "The agent sees free times and creates events."
+  },
+  "___channels__spreadsheet": {
+   "text": "The agent reads from and writes to a sheet you share."
+  },
+  "___cadence__when-you-ask": {
+   "text": "It starts only when someone on your team asks."
+  },
+  "___cadence__when-something-happens": {
+   "text": "It starts by itself after an event, such as a new lead or message."
+  },
+  "___cadence__every-day": {
+   "text": "It runs once a day at a time you choose."
+  },
+  "___cadence__every-week": {
+   "text": "It runs once a week on a day you choose."
+  },
+  "___cadence__every-month": {
+   "text": "It runs once a month, for example for a report."
+  },
+  "___autonomy__suggest-only": {
+   "text": "It recommends. A person does the work. The safest way to start."
+  },
+  "___autonomy__draft-for-review": {
+   "text": "It prepares the work. A person checks and sends it."
+  },
+  "___autonomy__act-with-approval": {
+   "text": "It acts after a person approves each step."
+  },
+  "___tones__direct": {
+   "text": "Short sentences that get to the point."
+  },
+  "___tones__friendly": {
+   "text": "Warm and personal, like a good colleague."
+  },
+  "___tones__formal": {
+   "text": "Polite and precise, for careful readers."
+  },
+  "___tones__playful": {
+   "text": "Light and fun, for brands with humor."
+  }
+ },
+ "sections": [
+  {
+   "title": "After you order",
+   "text": "",
+   "items": [
+    "We check your choices and contact you before the work starts",
+    "You follow each step in your account",
+    "You approve each step or ask for a change"
+   ]
+  }
+ ],
  "agents": {
   "base": 1500,
   "skills": [
