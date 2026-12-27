@@ -73,7 +73,7 @@
   B.wall = function () {
     if (Platform.settings) B.walled = Platform.settings.wall !== false && !Platform.read('cryptic_token', '');
     root.classList.toggle('cs-wall', B.walled);
-    if (B.walled) { text('Log in to CrypticSavants', 'Log in or create a free account to see solutions, campaigns and builders'); if (!$('csPop') && !$('loginView').contains(document.activeElement)) $($('signupForm').classList.contains('active') ? 'signupName' : 'loginEmail').focus(); }
+    if (B.walled) { text($('signupForm').classList.contains('active') ? 'Create Your Account' : 'Log in to CrypticSavants', 'Log in or create a free account to see solutions, campaigns and builders'); if (!$('csPop') && !$('loginView').contains(document.activeElement)) $($('signupForm').classList.contains('active') ? 'signupName' : 'loginEmail').focus(); }
   };
   function text(h, p) { document.querySelector('.login-header h2').textContent = h; document.querySelector('.login-header p').textContent = p; }
   after('updateAuthUI', B.wall);

@@ -56,17 +56,26 @@
   window.switchLoginTab = function (tab) {
     all('.login-tab').forEach(function (t, i) { t.classList.toggle('active', (i === 0) === (tab === 'login')); });
     $('loginForm').classList.toggle('active', tab === 'login'); $('signupForm').classList.toggle('active', tab === 'signup');
-    one('.login-header h2').textContent = tab === 'login' ? 'Welcome Back' : 'Create Your Account'; loginError('');
+    one('.login-header h2').textContent = tab === 'signup' ? 'Create Your Account' : B.walled ? 'Log in to CrypticSavants' : 'Welcome Back'; loginError('');
   };
   one('.login-body').insertAdjacentHTML('beforeend', '<p class="cs-pop-err" id="loginError" role="alert"></p><button type="button" class="cs-link" onclick="Bridge.forgot()">Forgot your password?</button> <a class="cs-link" href="welcome.html">See what we do</a>');
   function loginError(t) { text('loginError', t); }
   [['loginEmail', 'email'], ['loginPassword', 'current-password'], ['signupName', 'name'], ['signupEmail', 'email'], ['signupPhone', 'tel'], ['signupPassword', 'new-password'], ['checkFirstName', 'given-name'], ['checkLastName', 'family-name'], ['checkEmail', 'email'], ['checkPhone', 'tel'], ['checkCompany', 'organization']].forEach(function (x) { $(x[0]).autocomplete = x[1]; });
   all('.form-group,.form-group-premium').forEach(function (g) { var l = g.querySelector('label'), i = g.querySelector('input[id],select[id],textarea[id]'); if (l && i && !l.htmlFor) l.htmlFor = i.id; });
+  one('label[for=signupPhone]').textContent = 'Phone (optional)'; $('signupPassword').placeholder = 'At least 8 characters';
+  ['loginPassword', 'signupPassword'].forEach(function (id) {
+    $(id).insertAdjacentHTML('afterend', '<button type="button" class="cs-link" aria-pressed="false">Show password</button>');
+    $(id).nextElementSibling.onclick = function () { var on = $(id).type === 'password'; $(id).type = on ? 'text' : 'password'; this.textContent = on ? 'Hide password' : 'Show password'; this.setAttribute('aria-pressed', on); };
+  });
   $('loginView').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') $('signupForm').classList.contains('active') ? doSignup() : doLogin(); });
+  var pendingGoogle = null; // a Google login that waits for the password of the same account
   async function enter(action, body, btn) {
     loginError(''); B.busy(btn, true);
-    try { var r = await Platform.api(action, body); Platform.signedIn(r); $('loginPassword').value = $('signupPassword').value = ''; signed(); }
-    catch (e) { loginError(e.message); if (e.status === 409) { $('loginEmail').value = body.email || ''; switchLoginTab('login'); loginError(e.message); } }
+    try {
+      var r = await Platform.api(action, body); Platform.signedIn(r);
+      if (action === 'login' && pendingGoogle) { await Platform.api('googleLink', { credential: pendingGoogle }).then(function () { showToast('Google is connected. Next time one click is enough.'); }, function () { /* the password login still counts */ }); }
+      pendingGoogle = null; $('loginPassword').value = $('signupPassword').value = ''; signed(); }
+    catch (e) { loginError(e.message); if (e.status === 409) { if (action === 'google') pendingGoogle = body.credential; $('loginEmail').value = body.email || (e.body && e.body.email) || ''; switchLoginTab('login'); loginError(e.message); } }
     finally { B.busy(btn, false); }
   }
   window.doLogin = window.handleLogin = function (e) {
@@ -521,6 +530,9 @@
   all('.builder-slide').forEach(function (s) { if (/Guaranteed/.test(s.textContent)) { s.querySelector('.builder-slide-title').textContent = 'Results You Can Measure'; s.querySelector('.builder-slide-text').textContent = 'You see the numbers behind every solution'; } });
   var copy = one('.footer-copy'); copy.textContent = copy.textContent.replace(/20\d\d/, new Date().getFullYear());
 
+  function toSignup() { if (Platform.user) return; if (!B.walled) showLogin(); switchLoginTab('signup'); $('signupName').focus(); }
+  window.addEventListener('hashchange', function () { if (location.hash === '#signup') { history.replaceState(history.state, '', location.pathname); toSignup(); } });
+
   // ---- start: login, reset links and people coming back from the payment page ----
   B.onStart = async function () {
     putBack(); drawActivity(); drawAssess(); $('bookingStep0').classList.remove('active'); $('bookingStep1').classList.add('active');
@@ -529,7 +541,7 @@
     if (reset || ref || want || join) history.replaceState(history.state, '', location.pathname);
     if (reset) B.pop({ title: 'Set a new password', html: B.field('New password', 'password', { type: 'password', required: true, auto: 'new-password', hint: 'At least 10 characters' }), ok: 'Save password', onOk: async function (w, d) { Platform.signedIn(await Platform.api('reset', { token: reset[1], password: d.password })); await signed(true); if (B.isAdmin()) location.assign('admin.html'); else showAccount(); } });
     else if (ref) { var o = await B.viewOrder(ref, q.get('t')); if (o && o.status !== 'pending_payment') { state.cart = []; updateCartUI(); triggerConfetti(); } else if (o) $('csPop').querySelector('.cs-pop-body').insertAdjacentHTML('afterbegin', '<p>This order is not paid yet. Your cart is still here.</p>'); }
-    else if (join) { if (!Platform.user) { if (!B.walled) showLogin(); switchLoginTab('signup'); $('signupName').focus(); } }
+    else if (join) toSignup();
     else if (want) ({ checkout: function () { if (state.cart.length) goToCheckout(); else toggleCart(); }, 360: open360BuilderPage, campaign: function () { openCampaignBuilder(); }, account: function () { showAccount(); } }[want[1]] || function () { B.goTab(want[1]); })();
   };
 })();
