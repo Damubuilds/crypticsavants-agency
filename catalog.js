@@ -2649,6 +2649,127 @@ globalThis.CS_CATALOG = {
   }
  ],
  "os": {
+  "playbooks": [
+   {
+    "id": "first-leads",
+    "name": "First 10 leads",
+    "about": "From an offer to people who answer.",
+    "dept": "growth",
+    "start": "Read the business profile. Then write a landing page for the main offer and a list of 10 places where my buyers already are.",
+    "tasks": [
+     "Fill in the business profile",
+     "Read the landing page and publish it",
+     "Contact five people I already know"
+    ],
+    "notes": [
+     {
+      "title": "Who we want as a client",
+      "body": "Business type:\nSize:\nProblem they have now:\nWhy they would buy this month:"
+     }
+    ],
+    "routines": [
+     {
+      "name": "Follow-up list",
+      "department": "sales",
+      "every": "weekday",
+      "hour": 8,
+      "prompt": "Look at the leads. List who should hear from me today and why. Write a short follow-up for each of them that I can send."
+     }
+    ]
+   },
+   {
+    "id": "client-onboarding",
+    "name": "New client onboarding",
+    "about": "The first two weeks with a new client.",
+    "dept": "clients",
+    "start": "Read the business profile. Then write a welcome email and the agenda of the first call. Ask me for what is missing.",
+    "tasks": [
+     "Send the welcome email",
+     "Collect logins, logo and brand colours",
+     "Hold the first call",
+     "Agree on goals and how we measure them"
+    ],
+    "notes": [
+     {
+      "title": "Goals we agreed on",
+      "body": "Goal:\nHow we measure it:\nDate:"
+     }
+    ],
+    "routines": [
+     {
+      "name": "Weekly client update",
+      "department": "clients",
+      "every": "week",
+      "hour": 9,
+      "prompt": "Write a short update for the client from the tasks that are done, in progress and late. Only use what is in the workspace. Save it as a note."
+     }
+    ]
+   },
+   {
+    "id": "content-week",
+    "name": "Content every week",
+    "about": "A plan and drafts, ready each Monday.",
+    "dept": "content",
+    "start": "Read the business profile and the notes. Then propose five topics for this week and write the first post in full.",
+    "tasks": [
+     "Write down how we sound in the business profile",
+     "Choose where we post"
+    ],
+    "notes": [
+     {
+      "title": "Topics we can speak about",
+      "body": ""
+     }
+    ],
+    "routines": [
+     {
+      "name": "Week of posts",
+      "department": "content",
+      "every": "week",
+      "hour": 7,
+      "prompt": "Read the business profile and the notes. Write five posts for this week, each in full, and save them as one note."
+     }
+    ]
+   },
+   {
+    "id": "morning-brief",
+    "name": "Morning brief",
+    "about": "What needs you today, before you start.",
+    "dept": "command",
+    "start": "What needs me today?",
+    "tasks": [],
+    "notes": [],
+    "routines": [
+     {
+      "name": "Morning brief",
+      "department": "command",
+      "every": "weekday",
+      "hour": 7,
+      "prompt": "Look at the workspace, tasks and leads. Tell me the three things that matter most today, what is late, and what waits for my approval. Keep it under 150 words."
+     }
+    ]
+   },
+   {
+    "id": "market-watch",
+    "name": "Market watch",
+    "about": "What competitors changed this month.",
+    "dept": "research",
+    "start": "Find my three closest competitors. Compare their offer and public prices with mine and give the sources.",
+    "tasks": [
+     "Write my competitors in a note"
+    ],
+    "notes": [],
+    "routines": [
+     {
+      "name": "Competitor check",
+      "department": "research",
+      "every": "month",
+      "hour": 6,
+      "prompt": "Read the notes about competitors. Search the web for what changed in their offers and prices. Give the source for each change and save the result as a note."
+     }
+    ]
+   }
+  ],
   "plans": [
    {
     "id": "starter",
@@ -2656,9 +2777,12 @@ globalThis.CS_CATALOG = {
     "price": 0,
     "calls": 100,
     "keys": 1,
-    "about": "Try it with one AI app.",
+    "credits": 25,
+    "clients": 1,
+    "about": "Meet the crew with your own business.",
     "items": [
-     "Workspace with tasks, notes and orders"
+     "All 8 departments",
+     "Leads, pages, routines, tasks and notes"
     ]
    },
    {
@@ -2667,9 +2791,12 @@ globalThis.CS_CATALOG = {
     "price": 49,
     "calls": 5000,
     "keys": 5,
-    "about": "For daily work with your AI apps.",
+    "credits": 1500,
+    "clients": 5,
+    "about": "For daily work with the crew.",
     "items": [
-     "Workspace with tasks, notes and orders"
+     "All 8 departments",
+     "Leads, pages, routines, tasks and notes"
     ]
    },
    {
@@ -2678,9 +2805,12 @@ globalThis.CS_CATALOG = {
     "price": 149,
     "calls": 50000,
     "keys": 20,
-    "about": "For a team with agents that run all day.",
+    "credits": 5000,
+    "clients": 50,
+    "about": "For agencies that run many clients.",
     "items": [
-     "Workspace with tasks, notes and orders"
+     "All 8 departments",
+     "Leads, pages, routines, tasks and notes"
     ]
    }
   ]

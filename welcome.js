@@ -157,3 +157,26 @@
   // The built-in catalog is on screen already; the live one replaces it when it arrives.
   Platform.load().then(s => { draw(); if (/^[^\s@]+@[^\s@]+$/.test(s.email || '')) $('mail').href = 'mailto:' + s.email; }).catch(() => {});
 })();
+
+// The Business OS: one example for each department. They show how it works and are marked as examples.
+(function () {
+  'use strict';
+  const D = [['Command', 'Plan my next 30 days', ['Reads your goal, tasks and leads', 'Splits the plan into tasks with dates', 'Hands the landing page to Growth'], 'Add 9 tasks to your list'],
+    ['Research', 'Who are my closest competitors?', ['Searches the web', 'Compares offers and public prices', 'Lists the source of every fact'], 'Save the comparison as a note'],
+    ['Brand', 'Sharpen my offer', ['Reads who you sell to', 'Writes three versions of the promise'], 'Change the offer in your profile'],
+    ['Growth', 'Build a landing page for my offer', ['Reads your offer', 'Writes the page and its form', 'Shows you the draft'], 'Publish the landing page'],
+    ['Sales', 'Who should I follow up with?', ['Reads your pipeline and notes', 'Writes a message for each person'], 'Move two leads to Contacted'],
+    ['Content', 'Plan a week of posts', ['Reads how you sound', 'Writes five posts in full'], 'Save the posts as a note'],
+    ['Client care', 'Is any order waiting for me?', ['Looks at your open orders', 'Finds a step that is ready'], 'Approve the logo step'],
+    ['Operations', 'Turn my weekly work into routines', ['Reads your repeated tasks', 'Writes a routine for Monday at 8'], 'Add the Monday routine']];
+  const names = document.getElementById('depts'), demo = document.getElementById('demo');
+  names.innerHTML = D.map((d, i) => `<button type="button" aria-pressed="false" data-dept="${i}">${d[0]}</button>`).join('');
+  function show(i, answer) {
+    const [name, ask, did, wait] = D[i];
+    names.querySelectorAll('button').forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+    demo.innerHTML = `<p class="muted">Example, ${name}</p><p class="you-say">${ask}</p><ul>${did.map(x => `<li>✓ ${x}</li>`).join('')}</ul><div class="wait"><strong>${wait}</strong>${answer ? `<p>${answer === 'yes' ? 'Done. You said yes, so it happened.' : 'Nothing was changed. You said no.'}</p><div class="actions"><button type="button" class="btn small" data-again>Show it again</button></div>` : '<div class="actions"><button type="button" class="btn small" data-answer="no">No</button><button type="button" class="btn small main" data-answer="yes">Approve</button></div>'}</div>`;
+  }
+  let now = 3; show(now);
+  names.addEventListener('click', e => { const b = e.target.closest('[data-dept]'); if (b) show(now = +b.dataset.dept); });
+  demo.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; show(now, b.dataset.answer); demo.querySelector('button').focus(); });
+})();

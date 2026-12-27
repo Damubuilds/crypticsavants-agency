@@ -114,4 +114,47 @@ html[data-theme=light] .part code,html[data-theme=light] dialog pre{border:1px s
 @media(max-width:1024px){
 html[data-theme=light] .side .team{border:1px solid var(--line)}
 }
-html[data-theme=light] .hero :is(h1,p){color:#fff}
+html[data-theme=light] .shell[data-page=os] .team .member:not([aria-pressed=true]){background:none}
+html[data-theme=light] .member em{background:var(--red);color:#fff}
+html[data-theme=light] .who span{color:var(--silver)}
+html[data-theme=light] .watch{border-left:1px solid var(--line);background:rgba(90,90,110,0.03)}
+html[data-theme=light] .unit{border:1px solid var(--border);background:rgba(90,90,110,0.02)}
+html[data-theme=light] .unit:hover{border-color:var(--red)}
+html[data-theme=light] .unit small{color:var(--silver)}
+html[data-theme=light] .unit:not([aria-pressed=true]) .ico{background:linear-gradient(135deg,#c2c2c8,#dddde3)}
+html[data-theme=light] .unit[aria-pressed=true]{border-color:var(--red);background:linear-gradient(135deg,rgba(255,0,51,.16),rgba(255,0,51,.05));box-shadow:inset 0 -3px 0 var(--red)}
+html[data-theme=light] .pulse{background:var(--red);color:#fff}
+html[data-theme=light] .say{border:1px solid rgba(60,60,80,0.49);background:#f7f7fd}
+html[data-theme=light] .say:focus-within{border-color:var(--red)}
+html[data-theme=light] .say textarea{border:none;outline:none;background:none;color:var(--white)}
+html[data-theme=light] .notice{border:1px solid rgba(255,0,51,.35);background:rgba(255,0,51,.07)}
+html[data-theme=light] .row.chat{border-color:var(--line);background:none}
+html[data-theme=light] .talk>header{border-bottom:1px solid var(--line)}
+html[data-theme=light] .talk>header small{color:var(--silver)}
+html[data-theme=light] .me-says{background:linear-gradient(135deg,var(--red),#990000);color:#fff}
+html[data-theme=light] .says hr{border:none;border-top:1px solid var(--line)}
+html[data-theme=light] .from summary{color:var(--silver)}
+html[data-theme=light] .did{color:var(--silver)}
+html[data-theme=light] .did b{color:var(--light)}
+html[data-theme=light] .did i:not(.pulse){background:rgba(90,90,110,0.18)}
+html[data-theme=light] .did.bad i{background:var(--red);color:#fff}
+html[data-theme=light] .ask{border:1px solid rgba(255,0,51,.4);background:linear-gradient(180deg,rgba(255,0,51,.08),rgba(255,0,51,.02))}
+html[data-theme=light] .ask:not([data-state=waiting]){border-color:var(--line);background:none}
+html[data-theme=light] .ask small{color:var(--silver)}
+html[data-theme=light] .board section{border:1px solid var(--line);background:rgba(90,90,110,0.04)}
+html[data-theme=light] .board .over{border-color:var(--red);background:rgba(255,0,51,.07)}
+html[data-theme=light] .card{border:1px solid var(--border);background:var(--card)}
+html[data-theme=light] .card:hover{border-color:var(--red)}
+html[data-theme=light] .card small{color:var(--silver)}
+html[data-theme=light] .board [data-stage=won] .card{box-shadow:inset 3px 0 0 var(--red)}
+html[data-theme=light] .shot{background:color-mix(in srgb,var(--a) 78%,#f0f0f6);color:#18181e}
+html[data-theme=light] .shot i{background:rgba(90,90,110,0.45)}
+@media(max-width:1320px){
+html[data-theme=light] .watch{border-left:none;border-top:1px solid var(--line)}
+}
+@media(max-width:1024px){
+html[data-theme=light] .shell[data-page=os] .side .team{background:#f9f9ff}
+html[data-theme=light] .shell[data-page=os] .team .member[aria-pressed=true]{box-shadow:inset 0 3px 0 var(--red)}
+html[data-theme=light] .shell[data-page=os] .team.open{box-shadow:0 -20px 60px rgba(20,20,40,0.132)}
+}
+html[data-theme=light] .hero :is(h1,p){color:#fff}html[data-theme=light] [data-page=os] .solution{background:#fff}
