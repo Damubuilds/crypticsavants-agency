@@ -58,7 +58,7 @@
     $('loginForm').classList.toggle('active', tab === 'login'); $('signupForm').classList.toggle('active', tab === 'signup');
     one('.login-header h2').textContent = tab === 'login' ? 'Welcome Back' : 'Create Your Account'; loginError('');
   };
-  one('.login-body').insertAdjacentHTML('beforeend', '<p class="cs-pop-err" id="loginError" role="alert"></p><button type="button" class="cs-link" onclick="Bridge.forgot()">Forgot your password?</button>');
+  one('.login-body').insertAdjacentHTML('beforeend', '<p class="cs-pop-err" id="loginError" role="alert"></p><button type="button" class="cs-link" onclick="Bridge.forgot()">Forgot your password?</button> <a class="cs-link" href="welcome.html">See what we do</a>');
   function loginError(t) { text('loginError', t); }
   [['loginEmail', 'email'], ['loginPassword', 'current-password'], ['signupName', 'name'], ['signupEmail', 'email'], ['signupPhone', 'tel'], ['signupPassword', 'new-password'], ['checkFirstName', 'given-name'], ['checkLastName', 'family-name'], ['checkEmail', 'email'], ['checkPhone', 'tel'], ['checkCompany', 'organization']].forEach(function (x) { $(x[0]).autocomplete = x[1]; });
   all('.form-group,.form-group-premium').forEach(function (g) { var l = g.querySelector('label'), i = g.querySelector('input[id],select[id],textarea[id]'); if (l && i && !l.htmlFor) l.htmlFor = i.id; });
@@ -512,10 +512,11 @@
   B.onStart = async function () {
     putBack(); drawActivity(); drawAssess(); $('bookingStep0').classList.remove('active'); $('bookingStep1').classList.add('active');
     if (await Platform.me()) signed(true); updateAuthUI();
-    var reset = location.hash.match(/^#reset=([\w-]+)$/), q = new URLSearchParams(location.search), ref = q.get('order'), want = location.hash.match(/^#(account|messages|booking|proposals|files|360|campaign|checkout)$/);
-    if (reset || ref || want) history.replaceState(history.state, '', location.pathname);
+    var reset = location.hash.match(/^#reset=([\w-]+)$/), q = new URLSearchParams(location.search), ref = q.get('order'), want = location.hash.match(/^#(account|messages|booking|proposals|files|360|campaign|checkout)$/), join = location.hash === '#signup';
+    if (reset || ref || want || join) history.replaceState(history.state, '', location.pathname);
     if (reset) B.pop({ title: 'Set a new password', html: B.field('New password', 'password', { type: 'password', required: true, auto: 'new-password', hint: 'At least 10 characters' }), ok: 'Save password', onOk: async function (w, d) { Platform.signedIn(await Platform.api('reset', { token: reset[1], password: d.password })); await signed(true); if (B.isAdmin()) location.assign('admin.html'); else showAccount(); } });
     else if (ref) { var o = await B.viewOrder(ref, q.get('t')); if (o && o.status !== 'pending_payment') { state.cart = []; updateCartUI(); triggerConfetti(); } else if (o) $('csPop').querySelector('.cs-pop-body').insertAdjacentHTML('afterbegin', '<p>This order is not paid yet. Your cart is still here.</p>'); }
+    else if (join) { if (!Platform.user) { if (!B.walled) showLogin(); switchLoginTab('signup'); $('signupName').focus(); } }
     else if (want) ({ checkout: function () { if (state.cart.length) goToCheckout(); else toggleCart(); }, 360: open360BuilderPage, campaign: function () { openCampaignBuilder(); }, account: function () { showAccount(); } }[want[1]] || function () { B.goTab(want[1]); })();
   };
 })();

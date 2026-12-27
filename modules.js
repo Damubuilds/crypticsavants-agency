@@ -46,8 +46,9 @@
     const blank = () => ({ name: 'New agent', icon: '🤖', role: '', tone: a.tones[0], purpose: '', outcome: '', metric: '', skills: [], knowledge: [], links: '', channels: [], cadence: Pricing.opt(a.cadence[0]).name, autonomy: Pricing.opt(a.autonomy[0]).name, never: '', handoff: '', tasks: [] });
     let T = builder.state || read(KEY, null);
     if (!builder.state) {
-      const team = a.teams[q.get('team')], role = a.roles.find(r => r.id === q.get('role'));
+      const team = a.teams[q.get('team')], role = a.roles.find(r => r.id === q.get('role')), picked = (q.get('roles') || '').split('.').map(id => a.roles.find(r => r.id === id)).filter(Boolean);
       if (team) T = { name: team.name, team: team.roles.map(id => a.roles.find(r => r.id === id)).filter(Boolean).map(from) };
+      else if (picked.length) T = { name: 'My agent team', team: picked.map(from) };
       else if (role) T = T && T.team.length && q.has('add') ? { ...T, team: [...T.team, from(role)] } : { name: role.name, team: [from(role)] };
       if (location.search) history.replaceState(null, '', location.pathname);
       if (!T || !T.team) T = { name: 'My agent team', team: [] };

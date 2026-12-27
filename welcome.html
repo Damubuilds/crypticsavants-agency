@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI agents for growing companies | CrypticSavants</title>
+<meta name="description" content="We build AI agents that find leads, answer customers and prepare your reports. A person on your team approves the work.">
+<link rel="stylesheet" href="modules.css"><link rel="stylesheet" href="welcome.css"><link rel="stylesheet" href="modules-light.css"><link rel="stylesheet" href="welcome-light.css"><script src="theme.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<nav class="top" aria-label="Main">
+<a class="brand" href="welcome.html">CRYPTICSAVANTS</a>
+<a class="wide" href="#how">How it works</a><a class="wide" href="#team">Agents</a><a class="wide" href="#hours">Your hours</a><a class="wide" href="#solutions">Solutions</a>
+<a data-login href="./">Log in</a>
+<button type="button" class="btn small" data-theme-toggle></button>
+</nav>
+<main id="main">
+
+<section class="hero band">
+<div class="intro">
+<h1>Hand the busywork to AI agents. Keep the decisions.</h1>
+<div>
+<p class="lead">We build agents that find leads, answer customers and prepare your reports inside the tools you already use. Nothing goes out until a person says yes.</p>
+<div class="actions"><a class="btn main" href="#team">Pick your agents</a><a class="btn" data-signup href="./#signup">Create a free account</a></div>
+</div>
+</div>
+<div class="run" id="run">
+<div class="tabs" id="tabs" role="group" aria-label="Choose a task to run"></div>
+<svg id="board" role="img" aria-label="A request moves from its source through two agents, stops for your approval and is then delivered"></svg>
+<div class="gate">
+<p class="now" id="now" role="status"></p>
+<div class="draft" id="draft" hidden>
+<p id="draftText"></p>
+<div class="actions"><button type="button" class="btn main" id="yes">Approve</button><button type="button" class="btn" id="no">Ask for a change</button></div>
+</div>
+<button type="button" class="btn" id="again" hidden>Run it again</button>
+</div>
+<p class="note">Sample run with an invented request.</p>
+</div>
+</section>
+
+<section class="how" id="how" aria-labelledby="howTitle">
+<div class="stage">
+<div class="words band">
+<h2 id="howTitle">Your tools stay. The gaps between them close.</h2>
+<ol id="phases"></ol>
+</div>
+<div class="scene" id="scene" aria-hidden="true"><svg id="wires"></svg><div class="scan" id="scan"></div><div class="core" id="core"><b>Your agents</b></div></div>
+</div>
+</section>
+
+<section class="team band" id="team" aria-labelledby="teamTitle">
+<div class="head"><h2 id="teamTitle">Who would you hire first?</h2><p class="lead">Tap an agent to put it on your team. The price is the real one.</p></div>
+<div class="pick" id="pick"></div>
+<div class="chart">
+<div class="presets" id="presets" role="group" aria-label="Ready-made teams"></div>
+<div class="tree"><div class="you">You approve</div><ul id="tree"></ul></div>
+<div class="total"><p><strong id="price"></strong><span id="priceNote"></span></p><a class="btn main" id="build" href="agent-builder.html">Set up this team</a></div>
+</div>
+</section>
+
+<section class="hours band" id="hours" aria-labelledby="hoursTitle">
+<div>
+<h2 id="hoursTitle">What does one repeated task really take?</h2>
+<p class="lead">Think of one: copying leads, chasing replies, writing the Monday report.</p>
+<div class="dials" id="dials">
+<label for="people"><span>People who do it</span><output for="people"></output><input type="range" id="people" min="1" max="30" value="4"></label>
+<label for="times"><span>Times a week, each</span><output for="times"></output><input type="range" id="times" min="1" max="50" value="10"></label>
+<label for="minutes"><span>Minutes each time</span><output for="minutes"></output><input type="range" id="minutes" min="5" max="120" step="5" value="25"></label>
+</div>
+</div>
+<div class="answer">
+<p class="big"><strong id="hoursOut"></strong> hours a month</p>
+<div class="days" id="days" aria-hidden="true"></div>
+<p id="daysNote"></p>
+<p class="muted">Not every minute can be handed over. Ask us, and we go through the task with you.</p>
+</div>
+</section>
+
+<section class="solutions band" id="solutions" aria-labelledby="solTitle">
+<div class="side"><h2 id="solTitle">Agents are one part. The rest is here too.</h2><div class="show" id="show" aria-live="polite"></div></div>
+<div class="names" id="names"></div>
+</section>
+
+<section class="last band">
+<h2>Bring one task you are tired of doing.</h2>
+<p>Create a free account, set up your agents and see the full price before you order.</p>
+<div class="actions"><a class="btn solid" data-signup href="./#signup">Create a free account</a><a class="btn ghost" id="mail" href="mailto:hello@crypticsavants.com">Email us</a></div>
+</section>
+</main>
+<footer class="band"><span>CrypticSavants</span><a href="agents.html">Agent teams</a><a href="data.html">Prospect data</a><a data-login href="./">Log in</a></footer>
+<script src="config.js"></script><script src="catalog.js"></script><script src="pricing.js"></script><script src="core.js"></script><script src="welcome.js"></script>
+</body>
+</html>
