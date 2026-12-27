@@ -9,7 +9,7 @@
   const dirty = () => JSON.stringify(S.cat) !== S.live;
 
   let timer;
-  function say(t, bad) { $('say').textContent = t; $('say').className = bad ? 'bad' : ''; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, bad ? 9000 : 4000); }
+  function say(t, bad) { const inside = bad && box.open && box.querySelector('[role=alert]'); if (inside) { inside.textContent = t; return; } $('say').textContent = t; $('say').className = bad ? 'bad' : ''; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, bad ? 9000 : 4000); }
   const run = fn => async (...a) => { try { return await fn(...a); } catch (e) { say(e.message, true); } };
 
   // ---- fields bound to a path such as cat.services.3.price ----
@@ -112,7 +112,7 @@
         ${y.source ? field('Update the site by itself, about every 10 minutes', 'set.sync.auto', 'check') : ''}</div>
         ${y.source && y.auto ? '<p class="note"><br>While this is on, the tables win: changes you publish in this admin are replaced at the next update.</p>' : ''}
         <h2></h2><div class="head">${btn('Save', 'saveset', 'main')}${y.source ? btn('Check for changes', 'check') : ''}${y.source === 'airtable' ? btn('Send catalog to Airtable', 'push') : ''}</div>
-        ${y.source === 'airtable' ? `<p class="note">${S.secrets.airtable ? 'Your Airtable token is saved.' : 'Add your Airtable token under Settings first.'}</p>` : ''}
+        ${y.source === 'airtable' ? `<p class="note">${S.secrets.airtable ? 'Your Airtable token is saved.' : 'Connect Airtable under Accounts first.'}</p>` : ''}
         ${log ? `<p class="note">Last automatic update: ${day(log.at)}, ${esc(log.note)}</p>` : ''}
         <h2>Excel or Google Sheets file</h2><p class="note">Download the live catalog, edit it in Excel or upload it to Google Drive, then load it back here or link the sheet above.</p>
         <div class="head">${btn('Download catalog.xlsx', 'export')}<label class="f"><span>Load a file</span><input type="file" id="sheetFile" accept=".xlsx"></label></div>`;
@@ -146,11 +146,23 @@
         + step('Payments', S.secrets.stripe ? 'Cards on' : 'Cards off', `<p class="note">Buyers only see the ways you fill in here.</p><div class="grid">${field('PayPal link', s + 'paypalLink', 'text', { placeholder: 'https://paypal.me/...' })}${field('Wave link', s + 'waveLink')}${field('Bank name', s + 'bank.bankName')}${field('Account name', s + 'bank.accountName')}${field('Account number', s + 'bank.accountNumber')}${field('Routing number', s + 'bank.routingNumber')}</div>`)
         + step('Google login', S.set.googleClientId ? 'On' : 'Off', `<div class="grid">${field('Google client ID', s + 'googleClientId', 'text', { wide: true, placeholder: '...apps.googleusercontent.com', hint: 'Make a web client at console.cloud.google.com under Credentials. Add the address of this site as an authorized JavaScript origin.' })}</div>`)
         + step('Calls', S.set.slots.length + ' times a day', `<div class="grid">${field('Time zone', s + 'timezone', 'select', { options: zones })}${field('Open times, one per line', s + 'slots', 'lines', { hint: 'Written like 9:30 AM. Monday to Friday.' })}${field('Closed dates, one per line', s + 'closedDates', 'lines', { hint: 'Written like 2027-01-01.' })}</div>`)
-        + step('Email and partners', S.secrets.resend ? 'Email on' : 'Email off', `<div class="grid">${field('Send email from', s + 'mailFrom', 'text', { placeholder: 'CrypticSavants <hello@your-domain.com>', hint: 'The domain must be verified at Resend.' })}${field('Highest partner markup, percent', s + 'partnerMax', 'num')}</div>`)
-        + step('AI crew', S.secrets.claude ? 'On' : 'Off', `<div class="grid">${field('Credits for all free accounts together, a month', s + 'freeCredits', 'num', { hint: 'One credit is one cent of model cost. 5000 credits can cost you $50. Paid plans are not part of this.' })}</div><p class="note">The crew starts when you add a Claude API key below.</p>`)
-    + step('Keys', Object.values(S.secrets).filter(Boolean).length + ' of 5 saved', '<p class="note">Saved on the server. They are never shown again, here or on the site.</p>' + [['stripe', 'Stripe secret key', 'Card payments'], ['apify', 'Apify token', 'Runs the data pulls'], ['resend', 'Resend key', 'Sends email'], ['claude', 'Claude API key', 'Runs the AI crew of the Business OS. Make one at platform.claude.com. Each account can only use the credits of its plan.'], ['airtable', 'Airtable token', 'Needs data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write.']].map(([k, t, why]) => `<div class="item"><div><b>${t}</b><small>${why}</small></div><span class="state ${S.secrets[k] ? 'ok' : ''}">${S.secrets[k] ? 'Saved' : 'Not set'}</span>${btn(S.secrets[k] ? 'Replace' : 'Add', 'key|' + k + '|' + t)}</div>`).join(''));
+        + step('Email and partners', S.secrets.resend || S.secrets.gmail ? 'Email on' : 'Email off', `<div class="grid">${field('Send email from', s + 'mailFrom', 'text', { placeholder: 'CrypticSavants <hello@your-domain.com>', hint: 'Only for Resend. The domain must be verified there. Without it, emails go out from the connected Gmail.' })}${field('Highest partner markup, percent', s + 'partnerMax', 'num')}</div>`)
+        + step('AI crew', S.secrets.claude ? 'On' : 'Off', `<div class="grid">${field('Credits for all free accounts together, a month', s + 'freeCredits', 'num', { hint: 'One credit is one cent of model cost. 5000 credits can cost you $50. Paid plans are not part of this.' })}</div><p class="note">The crew starts when you connect Claude under Accounts.</p>`);
     }
   };
+  // ---- accounts the platform works with; each opens its own window ----
+  const ACCOUNTS = {
+    gmail: ['Gmail', 'Sends emails from your own Gmail address. No domain needed.'],
+    stripe: ['Stripe', 'Card payments', 'Secret key', 'https://dashboard.stripe.com/apikeys', 'Copy the secret key. It starts with sk_live_, or sk_test_ to try things out.'],
+    claude: ['Claude', 'Runs the AI crew of the Business OS', 'API key', 'https://platform.claude.com/settings/keys', 'You pay Claude for what the crew uses. Each account can only use the credits of its plan.'],
+    apify: ['Apify', 'Runs the data pulls', 'API token', 'https://console.apify.com/settings/integrations', 'Copy your personal API token.'],
+    airtable: ['Airtable', 'Keeps the catalog in a table', 'Personal access token', 'https://airtable.com/create/tokens', 'Give it data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write. Then add your base to it.'],
+    resend: ['Resend', 'Sends emails from your own domain', 'API key', 'https://resend.com/api-keys', 'You need a domain that is verified at Resend. Then fill in "Send email from" under Settings.']
+  };
+  pages.accounts = () => head('Accounts')
+    + '<p class="note">Keys are checked with the provider, then stored on the server. They are never shown again.</p>'
+    + `<div class="item"><div><b>Contact email</b><small>${esc(S.set.email)}</small></div>${btn('Change', 'contact')}</div>`
+    + Object.entries(ACCOUNTS).map(([k, [t, why]]) => `<div class="item"><div><b>${t}</b><small>${esc(S.secrets[k] && S.accounts[k] || why)}</small></div><span class="state ${S.secrets[k] ? 'ok' : ''}">${S.secrets[k] ? 'Connected' : 'Not connected'}</span>${btn(S.secrets[k] ? 'Manage' : 'Connect', 'connect|' + k).replace('<button', `<button aria-label="${S.secrets[k] ? 'Manage' : 'Connect'} ${t}"`)}</div>`).join('');
   const STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' }, STEPS = ['queued', 'in progress', 'in review', 'approved', 'delivered'];
   const head = (t, right = '') => `<div class="head"><h1>${esc(t)}</h1>${right}</div>`;
 
@@ -194,14 +206,14 @@
   }
 
   // ---- drawing ----
-  const MENU = [['solutions', 'Solutions'], ['campaigns', 'Campaigns'], ['shared', 'Shared options'], ['agents', 'Agents'], ['data', 'Data pulls'], ['os', 'Business OS'], ['sync', 'Airtable, Sheets'], 0, ['orders', 'Orders'], ['inbox', 'Inbox'], ['people', 'People'], ['links', 'Resale links'], 0, ['settings', 'Settings']];
+  const MENU = [['solutions', 'Solutions'], ['campaigns', 'Campaigns'], ['shared', 'Shared options'], ['agents', 'Agents'], ['data', 'Data pulls'], ['os', 'Business OS'], ['sync', 'Airtable, Sheets'], 0, ['orders', 'Orders'], ['inbox', 'Inbox'], ['people', 'People'], ['links', 'Resale links'], 0, ['accounts', 'Accounts'], ['settings', 'Settings']];
   function draw() {
     const waiting = S.inbox.filter(m => m.status === 'new').length;
     $('nav').innerHTML = '<strong>CRYPTICSAVANTS</strong>' + MENU.map(m => (m ? `<button data-do="go|${m[0]}" class="${m[0] === S.page ? 'on' : ''}"${m[0] === S.page ? ' aria-current="page"' : ''}>${m[1]}${m[0] === 'inbox' && waiting ? `<span>${waiting}</span>` : ''}</button>` : '<hr>')).join('') + '<hr>' + Theme.button() + '<a href="./">Open the site</a><button data-do="logout">Log out</button>'; Theme.paint();
     main.innerHTML = pages[S.page](); bar(); if (S.win) S.win();
   }
   const bar = () => { $('bar').hidden = !dirty(); };
-  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.syncLog = r.syncLog; }
+  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.accounts = r.accounts; S.syncLog = r.syncLog; }
   async function go(page) {
     S.page = page; S.at = null; S.filter = ''; open.clear(); open.add('1'); draw(); scrollTo(0, 0); history.replaceState(null, '', '#' + page);
     const load = { orders: ['adminOrders'], inbox: ['adminInbox'], people: ['adminUsers'], os: ['osPages'], links: ['adminQuotes'] }[page];
@@ -240,6 +252,8 @@
   function save(name, body, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
   box.addEventListener('close', () => { if (S.win) { S.win = null; draw(); } });
+  function linked(k, r) { S.secrets[k] = r.set; S.accounts[k] = r.label; draw(); say(ACCOUNTS[k][0] + (r.set ? ' is connected' : ' is disconnected')); }
+  let gsi; const googleReady = () => gsi = gsi || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { gsi = null; no(new Error('Google did not load. Check your internet or ad blocker.')); }; document.head.append(s); });
   const words = t => t.split('\n').map(x => x.trim()).filter(Boolean);
   const acts = {
     detail(at, group, path) {
@@ -300,7 +314,24 @@
     async export() { const r = await api('sheetExport'); save('catalog.xlsx', Uint8Array.from(atob(r.file), c => c.charCodeAt(0)), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); },
     async pageblock(id, on) { S.osPages = (await api('osPageBlock', { id, blocked: !!on })).pages; draw(); say(on ? 'The page is offline' : 'The owner can publish it again'); },
     osgive(id) { const u = S.users.find(x => x.id === id), l = S.cat.os.plans.filter(p => p.price > 0); show(`<h1>Give ${esc(u.name)} a plan</h1><br><div class="grid"><label class="f"><span>Plan</span>${pick('plan', l.map(p => [p.id, p.name]), '', 'Plan')}</label><label class="f"><span>Months</span><input name="months" type="number" min="1" max="24" value="1" required></label></div><p class="hint">Free of charge. If they already have an equal or larger plan, this starts when that one ends.</p>`, async d => { S.users = (await api('osGive', { id, ...d })).users; draw(); say('Plan given'); }, 'Give plan'); },
-    key(name, title) { show(`<h1>${esc(title)}</h1><br><label class="f"><span>Paste the key</span><input name="value" type="password" autocomplete="off"></label><p class="hint">Leave it empty to remove the saved key.</p>`, async d => { S.secrets[name] = (await api('setSecret', { name, value: d.value })).set; draw(); say(S.secrets[name] ? 'Key saved' : 'Key removed'); }); },
+    contact() { show(`<h1>Contact email</h1><p class="note">Visitors see this address. Orders and messages go there too.</p><label class="f"><span>Email</span><input name="email" type="email" required value="${esc(S.set.email)}"></label>`, async d => { S.set = (await api('saveSettings', { settings: { ...S.set, email: d.email.trim() } })).settings; draw(); say('The site uses ' + S.set.email + ' now'); }); },
+    connect(k) {
+      const [title, , label, url, help] = ACCOUNTS[k], on = S.secrets[k], off = on ? btn('Disconnect', 'unlink|' + k) : '';
+      if (k !== 'gmail') return show(`<h1>${title}</h1><p class="note">${on ? 'Connected' + (S.accounts[k] ? ': ' + esc(S.accounts[k]) : '') + '. Paste a new key to replace it.' : esc(help)}</p><label class="f"><span>${label}</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open ${title} to copy it</a> ${off}</p>`, async d => { linked(k, await api('setSecret', { name: k, value: d.value })); }, on ? 'Replace' : 'Connect');
+      if (on) return show(`<h1>Gmail</h1><p class="note">Emails go out from ${esc(S.accounts.gmail)}.</p><p class="tools">${btn('Send a test to ' + esc(S.set.email), 'mailtest')} ${btn('Use another account', 'google')} ${off}</p>`);
+      if (!S.set.googleClientId) return show('<h1>Gmail</h1><p class="note">Fill in the Google client ID under Settings, Google login first.</p>');
+      if (!S.secrets.google) return show(`<h1>Gmail</h1><p class="note">Needed once: open your web client at Google, add a client secret and paste it here. After that you connect with a normal Google login.</p><label class="f"><span>Client secret</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="https://console.cloud.google.com/auth/clients/${esc(S.set.googleClientId)}" target="_blank" rel="noopener">Open Google to copy it</a></p>`, async d => { S.secrets.google = (await api('setSecret', { name: 'google', value: d.value })).set; setTimeout(() => acts.connect('gmail')); }, 'Next');
+      show(`<h1>Gmail</h1><p class="note">Log in with the Google account that should send your emails and allow sending. CrypticSavants cannot read your mail. Google may say the app is not verified: choose Advanced, then go on.</p><p class="tools">${btn('Continue with Google', 'google', 'main')} ${btn('Change client secret', 'newsecret')}</p>`);
+      googleReady().catch(e => say(e.message, true)); // loaded early, so the click can open the window
+    },
+    newsecret() { S.secrets.google = false; acts.connect('gmail'); },
+    async google() {
+      await googleReady();
+      window.google.accounts.oauth2.initCodeClient({ client_id: S.set.googleClientId, scope: 'openid email https://www.googleapis.com/auth/gmail.send', ux_mode: 'popup', select_account: true,
+        callback: run(async r => { if (r.error) return say('Google login was cancelled.', true); linked('gmail', await api('gmailConnect', { code: r.code })); box.close(); }), error_callback: e => say(e.type === 'popup_failed_to_open' ? 'Your browser blocked the Google window. Allow pop-ups for this site.' : 'Google login was cancelled.', true) }).requestCode();
+    },
+    async unlink(k) { linked(k, k === 'gmail' ? await api('gmailDrop') : await api('setSecret', { name: k, value: '' })); box.close(); },
+    async mailtest() { const r = await api('mailTest'); box.close(); say('Test email sent to ' + r.to); },
     async logout() { await Platform.signOut(); location.reload(); },
 
     order(i) {
@@ -322,7 +353,7 @@
     mail(id) {
       const m = S.inbox.find(x => x.id === id), { teamNotes, link, recording, ...d } = m.data, call = m.kind === 'booking';
       show(`<h1>${esc(m.name || m.email)}</h1><p class="note">${esc(m.kind)} • ${esc(m.email)} • ${day(m.created)}</p>${kv(d)}${m.replies.map(r => `<div class="talk ${r.from}"><small class="hint">${r.from === 'team' ? 'Us' : 'Client'}, ${day(r.at)}</small>\n${esc(r.text)}</div>`).join('')}
-        <h2>Reply</h2><textarea name="text" aria-label="Reply"></textarea><p class="hint">${m.user_id ? 'Shows in their account' : 'This person has no account'}${S.secrets.resend ? ' and goes out by email.' : m.user_id ? '. Email is off.' : ' and email is off, so write to them yourself.'}</p>
+        <h2>Reply</h2><textarea name="text" aria-label="Reply"></textarea><p class="hint">${m.user_id ? 'Shows in their account' : 'This person has no account'}${S.secrets.resend || S.secrets.gmail ? ' and goes out by email.' : m.user_id ? '. Email is off.' : ' and email is off, so write to them yourself.'}</p>
         <h2>Status</h2>${pick('status', (call ? ['confirmed', 'done', 'cancelled'] : ['new', 'answered', 'closed']).map(x => [x]), m.status, 'Status')}
         ${call ? `<h2>Call</h2><div class="grid"><label class="f"><span>Meeting link</span><input name="link" type="url" value="${esc(link || '')}"></label><label class="f"><span>Recording link</span><input name="recording" type="url" value="${esc(recording || '')}"></label><label class="f wide"><span>Notes the client can read</span><textarea name="notes">${esc(teamNotes || '')}</textarea></label></div>` : ''}`,
       async f => { const r = await api('inboxUpdate', { id, ...f, status: !call && f.text && f.status === m.status ? '' : f.status }); S.inbox = r.inbox; draw(); say(f.text ? (r.mailed ? 'Reply sent by email' : 'Reply saved') : 'Saved'); });
@@ -340,7 +371,7 @@
       }, 'Search');
     },
     testdata(i) {
-      const p = S.cat.data.products[i]; if (dirty()) return say('Publish your changes first.', true); if (!S.secrets.apify) return say('Add your Apify token under Settings first.', true);
+      const p = S.cat.data.products[i]; if (dirty()) return say('Publish your changes first.', true); if (!S.secrets.apify) return say('Connect Apify under Accounts first.', true);
       show(`<h1>Test ${esc(p.name)}</h1><p class="note">Runs on your Apify account and uses your credit. It asks for the fewest results (${p.min}).</p>${p.fields.filter(f => f.required || f.visible).map(f => `<label class="f"><span>${esc(f.label)}</span>${/list|urls|lines/.test(f.type) ? `<textarea name="${esc(f.key)}"></textarea>` : `<input name="${esc(f.key)}" value="${esc(f.default ?? '')}">`}<small class="hint">${esc(f.help)}</small></label><br>`).join('')}`,
         async d => { const input = {}; p.fields.forEach(f => { if (d[f.key]) input[f.key] = /list|urls|lines/.test(f.type) ? d[f.key].split('\n').map(x => x.trim()).filter(Boolean) : d[f.key]; }); const r = await api('teamRun', { id: p.id, input, limit: p.min }); await go('orders'); Object.assign(S, r); draw(); say('Started. It shows under Data pulls.'); }, 'Run');
     }
