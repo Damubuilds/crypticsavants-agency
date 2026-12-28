@@ -2833,6 +2833,201 @@ globalThis.CS_CATALOG = {
       "prompt": "Read the notes about competitors. Search the web for what changed in their offers and prices. Give the source for each change and save the result as a note."
      }
     ]
+   },
+   {
+    "id": "gtm-engine",
+    "name": "Go-to-market engine",
+    "about": "Research, plan, pages, outreach and follow-up as one system.",
+    "price": 0,
+    "dept": "research",
+    "start": "Interview me about my offer, one question at a time, up to six questions. Then write my go-to-market plan as a note: who buys, why now, the offer, three channels, the first 30 days and what we measure. Mark every guess as a guess.",
+    "tasks": [
+     "Answer the interview",
+     "Read the go-to-market plan and change what is wrong",
+     "Connect the app you send email from"
+    ],
+    "notes": [],
+    "apps": [
+     "gohighlevel",
+     "zapier",
+     "calendly"
+    ],
+    "skills": [
+     {
+      "title": "Research a company before contact",
+      "app": "Outreach",
+      "about": "When you prepare a first message to a company or person",
+      "body": "Open their own website first, then one or two independent sources.\n\nWrite down, each with its link:\n1. What they sell and to whom.\n2. One thing that changed in the last six months.\n3. One problem our offer solves that can be seen from outside.\n4. The person who decides, only when a public page names them.\n\nNever guess. When something cannot be found, write ”not found”.\nDone when the first sentence of an email could only be sent to this one company."
+     },
+     {
+      "title": "Write a first email",
+      "app": "Outreach",
+      "about": "When you write to somebody for the first time",
+      "body": "Under 90 words. Plain text.\n\n1. One sentence about them that shows you looked. Use the research.\n2. One sentence about the problem it points to.\n3. One sentence about what we do, in the words of the business profile.\n4. One easy question that can be answered with yes or no.\n\nNo praise, no ”I hope this finds you well”, no numbers or results that are not in the workspace.\nAlways show the text to the person before it goes out."
+     },
+     {
+      "title": "Write a landing page that gets inquiries",
+      "app": "Pages",
+      "about": "When you make or change a landing page",
+      "body": "Headline: the result for the buyer, up to 90 characters.\nBelow it: for whom, and how it works, in two sentences.\nReasons: three to five, each one a short title and one sentence.\nForm: at most three questions. Ask only what changes the answer you give.\n\nOne page, one offer, one action. Never invent reviews, logos or results."
+     },
+     {
+      "title": "Follow up without being a pest",
+      "app": "Outreach",
+      "about": "When a lead has not answered",
+      "body": "Wait three working days, then a week, then two weeks. Stop after three messages.\nEach message brings something new: an answer to a likely question, an example, a simpler offer.\nThe last one says that it is the last one.\nWhen somebody says no or asks to stop, set the lead to lost and write no more."
+     }
+    ],
+    "routines": [
+     {
+      "name": "New lead: research, draft, ask, follow up",
+      "department": "operations",
+      "every": "lead",
+      "steps": [
+       {
+        "do": "agent",
+        "name": "Research the lead",
+        "who": "research",
+        "prompt": "A new lead came in: {{input}}\nUse the skill ”Research a company before contact”. Give the findings with their links."
+       },
+       {
+        "do": "agent",
+        "name": "Write the first email",
+        "who": "sales",
+        "prompt": "Lead: {{input}}\nResearch: {{step 1}}\nUse the skill ”Write a first email”. Give only the subject and the text."
+       },
+       {
+        "do": "ask",
+        "name": "Send this email?",
+        "text": "Send this to {{input.email}}. Say yes after you sent it, so the lead moves on."
+       },
+       {
+        "do": "agent",
+        "name": "Plan the follow-up",
+        "who": "sales",
+        "prompt": "The first email went out to this lead: {{input}}\nSet the lead to contacted, add the email as a note on the lead, and add a task to follow up in three working days."
+       }
+      ]
+     },
+     {
+      "name": "Every Monday: what to do for growth",
+      "department": "growth",
+      "every": "week",
+      "day": 1,
+      "hour": 7,
+      "prompt": "Read the go-to-market plan, the leads and the pages. Say what worked last week from the numbers in this workspace, what did not, and the three things to do this week. Add those three as tasks."
+     }
+    ],
+    "lessons": [
+     {
+      "title": "1. How our outreach works",
+      "course": "Outreach",
+      "body": "We write to few people, and we know why we write to each one.\n\n# The order\n1. Research the company.\n2. Write a short email about them, not about us.\n3. A person reads it before it goes out.\n4. Follow up three times at most.\n\n# Example\nWeak: ”We help businesses grow.”\nBetter: ”Your booking page asks for a phone call. People who look at night cannot book.”",
+      "questions": [
+       "What comes before the email? | Research about the company | A list of our services | A discount",
+       "How many follow-ups do we send at most? | Three | Ten | As many as it takes",
+       "Who reads the email before it goes out? | A person | Nobody | The lead"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "team-training",
+    "name": "Team training",
+    "about": "Turns your SOPs, files and videos into courses with questions.",
+    "price": 0,
+    "dept": "operations",
+    "start": "Read the SOPs and files. Tell me which three courses my team needs most and why. Then ask me which one to write first.",
+    "tasks": [
+     "Upload the documents your team works with",
+     "Invite one person and let them do the first lesson"
+    ],
+    "notes": [],
+    "apps": [],
+    "skills": [
+     {
+      "title": "Write a lesson people finish",
+      "app": "Training",
+      "about": "When you write a lesson with save_lesson",
+      "body": "One lesson teaches one thing and takes under five minutes.\n\n1. What you can do afterwards, in one sentence.\n2. The steps, as you do them in the real tool.\n3. One example with real words, and one common mistake.\n4. Three to five questions about doing it, not about remembering words. Wrong answers are mistakes that people really make.\n\nTake facts only from the files, SOPs and studies of this workspace."
+     }
+    ],
+    "routines": [
+     {
+      "name": "Lesson from a video or page",
+      "department": "operations",
+      "every": "hand",
+      "steps": [
+       {
+        "do": "agent",
+        "name": "Read the link",
+        "who": "research",
+        "prompt": "Learn from this link with learn_from, then read it: {{input}}\nGive the ten most useful points in your own words, and where each one comes from."
+       },
+       {
+        "do": "agent",
+        "name": "Write the lesson",
+        "who": "operations",
+        "prompt": "Write one lesson with save_lesson from these points. Use the skill ”Write a lesson people finish”.\n{{last}}"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "deep-study",
+    "name": "Deep study",
+    "about": "An interview first, then research with sources you can check.",
+    "price": 0,
+    "dept": "research",
+    "start": "I want an in-depth study. Ask me first what I want to decide with it, what I know already and what it must not miss. Then search, read and save it with save_study.",
+    "tasks": [],
+    "notes": [],
+    "apps": [
+     "exa",
+     "semrush"
+    ],
+    "skills": [
+     {
+      "title": "Read the first page of a search",
+      "app": "Research",
+      "about": "When you study who ranks for a search and why",
+      "body": "Search the exact words a buyer would use. For each of the first ten results write: who it is, what kind of page it is, what it promises, and what it leaves out.\nThen say what all ten have in common, what only one does, and which question of the buyer nobody answers. That gap is the result.\nGive every link. Results differ by place and day, so write down the date."
+     },
+     {
+      "title": "Learn from a creator",
+      "app": "Research",
+      "about": "When you study a channel or a social profile",
+      "body": "Read their latest posts with learn_from. Compare the ones people reacted to most with the rest: topic, first sentence, length, what they ask for.\nWrite down the patterns, each with two examples and links. Say how many posts you looked at.\nWe learn how it is built. We never copy their words, pictures or claims."
+     }
+    ],
+    "routines": [
+     {
+      "name": "Study a topic, then act on it",
+      "department": "research",
+      "every": "hand",
+      "steps": [
+       {
+        "do": "agent",
+        "name": "Study it",
+        "who": "research",
+        "prompt": "Study this in depth and save it with save_study: {{input}}",
+        "goal": "The question is answered with at least eight sources that were opened, each claim has its link, and the study is saved."
+       },
+       {
+        "do": "ask",
+        "name": "Go on with these findings?",
+        "text": "Should I turn this study into tasks and a skill?"
+       },
+       {
+        "do": "agent",
+        "name": "Make it usable",
+        "who": "operations",
+        "prompt": "From this study, add up to five tasks and write one skill:\n{{step 1}}"
+       }
+      ]
+     }
+    ]
    }
   ],
   "apps": [

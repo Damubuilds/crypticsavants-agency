@@ -306,3 +306,19 @@ body.studio{display:flex;flex-direction:column;height:100vh;height:100dvh;min-he
 body.studio .top{flex:none}
 .top.tools-row{padding-block:4px}
 body.studio iframe{flex:1;min-height:0;width:100%;border:0;background:#0a0a0e}
+
+/* Bulk email */
+.mail-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:16px;align-items:start}
+#mail .view{margin:24px 0 16px}
+#mail .part{border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:12px 0}
+.way{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;overflow-wrap:anywhere}
+.way:has(:checked){border-color:var(--red);background:rgba(255,0,51,.08)}
+.way:has(:disabled){cursor:default}.way:has(:disabled) b{color:var(--silver)}
+.way:has(:focus-visible){outline:2px solid var(--white);outline-offset:2px}
+.way input{flex:none;width:18px;height:18px;margin-top:2px;accent-color:var(--red)}
+.way b,.way small{display:block}.way small{color:var(--silver);font-size:13px}
+#mail .row small.warn{color:var(--white);font-weight:600}
+#mail .actions{margin-top:0}#mail .actions .btn{flex:1 1 150px}
+@media(max-width:900px){.mail-grid{grid-template-columns:minmax(0,1fr)}#mail .row{flex-wrap:wrap}#mail .row .acts{justify-content:flex-start}}
+#mail input[type=checkbox],#mail input[type=radio]{accent-color:var(--red)}

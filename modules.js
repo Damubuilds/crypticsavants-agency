@@ -3,7 +3,7 @@
   'use strict';
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
   const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
-  const now = page.split('-')[0], building = page === 'agents-build', TITLE = { agents: 'Agent teams', data: 'Prospect data', studio: 'Studio', os: 'Business OS' };
+  const now = page.split('-')[0], building = page === 'agents-build', TITLE = { agents: 'Agent teams', data: 'Prospect data', studio: 'Studio', os: 'Business OS', mail: 'Bulk email' };
   $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}${CSNav(now).replace('</div>', `<a href="./#360">${Icon('flow')}360 builder <i class="n360"></i></a></div>`)}`;
   $('top').innerHTML = `<button type="button" class="menu" aria-label="Menu" aria-expanded="false">${Icon('menu')}</button>${building ? `<a class="back" href="agents.html">${Icon('back')}Agents</a>` : ''}<strong class="here">${building ? 'Team builder' : TITLE[now]}</strong><div class="tools">${building ? `<button type="button" data-act="save">${Icon('folder')}Save</button>` : ''}<a href="./#360" aria-label="360 builder">${Icon('target')}<span>360 builder</span><i class="n360"></i></a><a href="./#checkout" aria-label="Bag">${Icon('bag')}<i id="bag"></i></a><a href="./#account" aria-label="Account">${Icon('user')}</a></div>`;
   Theme.paint();
@@ -30,7 +30,7 @@
     dialog(`<h2 style="margin:0">Added to your bag</h2><div class="kv"><span>${esc(r.name)}</span><strong>${money(r.price)}</strong></div>`, 'Go to checkout', () => { location.href = './#checkout'; });
   }
   bag();
-  const draw = { agents, 'agents-build': builder, data, studio: () => {}, os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
+  const draw = { agents, 'agents-build': builder, data, studio: () => {}, mail: () => MailPage({ $, api, esc, money, dialog, say }), os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
   draw(); // built-in catalog first, live prices as soon as they arrive
   await Promise.all([Platform.load().then(() => 1).catch(() => say('Live prices could not be loaded. You can keep building.')), Platform.me()]);
   if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace(page === 'os' && read('cs_brand', null) ? 'join.html?c=' + encodeURIComponent(read('cs_brand').space) : './');

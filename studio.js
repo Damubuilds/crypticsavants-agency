@@ -1,7 +1,7 @@
 // The five copied Mastermind pages run in a frame (uno/index.html). This keeps the address, the title and the tabs in step.
 (function () {
   'use strict';
-  const TOOLS = [['/build-a-biz', 'Build a Biz'], ['/campaign-builder', '360 Programs'], ['/agency/brand', 'Brand'], ['/client-portal', 'Client Portal'], ['/meetings/overview', 'Meetings']];
+  const TOOLS = [['/build-a-biz', 'Build a Biz'], ['/campaign-builder', '360 Programs'], ['/agency/brand', 'Brand'], ['/client-portal', 'Client Portal'], ['/inbox', 'Inbox'], ['/meetings/overview', 'Meetings'], ['/mail.html', 'Bulk email']];
   const at = () => { const p = new URLSearchParams(location.search).get('p') || ''; return /^\/(?!\/)/.test(p) ? p : TOOLS[0][0]; };
   // Each tool has its own address, like /meetings/overview. Links on this page still start at the root.
   const home = location.pathname.replace(/[^/]*$/, ''), base = document.createElement('base'); base.href = home; document.head.prepend(base);
