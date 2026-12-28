@@ -567,7 +567,7 @@
     var bad = Object.keys(CHECK).filter(function (id) { return !checkField(id); });
     if (bad.length) { $(bad[0]).focus(); return text('orderError', 'Check the fields marked in red.'); }
     if ($('paymentLoading')) return;
-    var body = { lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: cartTotal(), back: new URL('./', location.href).href };
+    var by = Platform.read('cs_by', null), body = { by: by && Date.now() - by.at < 2592e6 ? by.code : undefined, lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: cartTotal(), back: new URL('./', location.href).href };
     // The same order sent again keeps its number, so a lost answer or a second click cannot order twice.
     var same = JSON.stringify(body), once = Platform.read('cs_once', null);
     if (!once || once.of !== same) { once = { of: same, id: Array.from(crypto.getRandomValues(new Uint8Array(18)), function (x) { return x.toString(16).padStart(2, '0'); }).join('') }; Platform.write('cs_once', once); }

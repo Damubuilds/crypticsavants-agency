@@ -74,6 +74,7 @@
     try {
       var r = await Platform.api(action, body); Platform.signedIn(r);
       if (action === 'login' && pendingGoogle) { await Platform.api('googleLink', { credential: pendingGoogle }).then(function () { showToast('Google is connected. Next time one click is enough.'); }, function () { /* the password login still counts */ }); }
+      if (r.joined) showToast('Google now opens this account. Your old password no longer works. You can set a new one in your account.');
       pendingGoogle = null; $('loginPassword').value = $('signupPassword').value = ''; signed(); }
     catch (e) { loginError(e.message); if (e.status === 409) { if (action === 'google') pendingGoogle = body.credential; $('loginEmail').value = body.email || (e.body && e.body.email) || ''; switchLoginTab('login'); loginError(e.message); } }
     finally { B.busy(btn, false); }
@@ -112,7 +113,10 @@
     document.head.appendChild(s);
   }
   
-  B.forgot = function () { var m = $('loginEmail').value; closeLogin(); B.ask({ title: 'Reset your password', intro: 'Our team checks your request and sends you a link to set a new password.', kind: 'live', ok: 'Ask for a link', data: { topic: 'Password reset' } }); $('pop_email').value = m; };
+  B.forgot = async function () {
+    var m = $('loginEmail').value.trim(); if (!m) { $('loginEmail').focus(); return loginError('Enter your email above first.'); }
+    try { if ((await Platform.api('forgot', { email: m })).sent) return loginError('If ' + m + ' has an account, a link for a new password is on its way. Look in your spam folder too.'); } catch (e) { return loginError(e.message); }
+    closeLogin(); B.ask({ title: 'Reset your password', intro: 'Our team checks your request and sends you a link to set a new password.', kind: 'live', ok: 'Ask for a link', data: { topic: 'Password reset' } }); $('pop_email').value = m; };
   B.logout = async function () {
     await push(); await Platform.signOut(); clearInterval(poll);
     KEEP.forEach(function (k) { localStorage.removeItem(k); }); // the next person on this device starts clean
@@ -465,8 +469,23 @@
     try { await Platform.api('send', { kind: 'proposal', data: { subject: v('proposalSubject'), intent: proposalIntent, message: v('proposalMessage'), phone: v('proposalPhone'), business: v('proposalBusiness'), website: v('proposalWebsite'), times: v('proposalTimes'), budget: v('proposalBudget') } }); resetProposalFlow(); addActivity('📨', 'Sent a proposal'); triggerConfetti(); showToast('Proposal sent. We reply here and by email.'); await refresh(); } catch (e) { fail(e); } finally { B.busy(btn, false); }
   };
   window.loadPastProposals = function () {
-    var p = kind('proposal'); $('pastProposals').style.display = p.length || acc.quotes.length ? 'block' : 'none';
-    $('proposalsList').innerHTML = p.map(function (m) { return row(m.data.subject || 'Proposal', day(m.created) + ' • ' + m.status, "Bridge.thread('" + m.id + "')"); }).join('') + (acc.quotes.length ? '<h4>Your client links</h4>' + acc.quotes.map(function (q) { return row(q.data.name, 'Client pays ' + money(q.data.price) + ' • you earn ' + money(q.data.take) + ' • ' + q.status, "window.open('quote.html?t=" + q.token + "','_blank','noopener')", q.status === 'open' ? '<button type="button" class="cs-pop-btn" onclick="Bridge.closeLink(\'' + q.token + '\')">Close link</button>' : ''); }).join('') : '');
+    var p = kind('proposal'); $('pastProposals').style.display = 'block';
+    $('proposalsList').innerHTML = p.map(function (m) { return row(m.data.subject || 'Proposal', day(m.created) + ' • ' + m.status, "Bridge.thread('" + m.id + "')"); }).join('') + (acc.quotes.length ? '<h4>Your client links</h4>' + acc.quotes.map(function (q) { return row(q.data.name, 'Client pays ' + money(q.data.price) + ' • you earn ' + money(q.data.take) + ' • ' + q.status, "window.open('quote.html?t=" + q.token + "','_blank','noopener')", q.status === 'open' ? '<button type="button" class="cs-pop-btn" onclick="Bridge.closeLink(\'' + q.token + '\')">Close link</button>' : ''); }).join('') : '') + shares();
+  };
+  // ---- a lasting link per listing ----
+  var goUrl = function (code) { return new URL('go.html?r=' + code, location.href).href; };
+  function shares() {
+    var all = CS_CATALOG.services.map(function (s) { return ['solution-' + s.id, s.name]; }).concat(CS_CATALOG.campaigns.map(function (c) { return ['campaign-' + c.id, c.name]; }), [['agents', 'Agent teams']]), pct = (Platform.settings || {}).refPct;
+    return '<h4>My listing links</h4><p class="cs-note">Each listing has a link that is only yours. ' + (pct ? 'You earn ' + pct + '% on services people order within 30 days of opening it. We pay you after they pay.' : 'It counts visits and orders.') + '</p><div class="cs-two">' + B.field('Listing', 'shareItem', { options: all }) + '<div class="cs-field"><button type="button" class="cs-pop-btn main" onclick="Bridge.share(this.closest(\'.cs-two\').querySelector(\'select\').value)">Get my link</button></div></div>' +
+      (acc.refs || []).map(function (r) { return row(r.name, r.visits + (r.visits === 1 ? ' visit • ' : ' visits • ') + r.orders + (r.orders === 1 ? ' order' : ' orders') + ' • earned ' + money(r.earned) + (r.waiting ? ' • ' + money(r.waiting) + ' waiting for payment' : ''), "Bridge.share('" + r.item + "')"); }).join('');
+  }
+  B.share = async function (item) {
+    if (!Platform.user) { showToast('Log in to get your link'); return B.needLogin(function () { B.share(item); }); }
+    try {
+      var r = await Platform.api('refLink', { item: item }), url = goUrl(r.code);
+      B.pop({ title: 'Your link', html: '<p>' + (r.pct ? 'You earn <strong>' + r.pct + '%</strong> on services people order within 30 days of opening it.' : 'It counts visits and orders.') + ' You see the numbers in your account under Proposals.</p>' + B.field('Link', 'link', { value: url }), ok: 'Copy link', onOk: async function (w) { var i = w.querySelector('input'); i.select(); await navigator.clipboard.writeText(url).catch(function () { document.execCommand('copy'); }); showToast('Link copied'); return false; } });
+      refresh();
+    } catch (e) { fail(e); }
   };
   B.closeLink = function (t) { B.pop({ title: 'Close this client link?', html: '<p>Your client can no longer order with it.</p>', cancel: 'Keep it open', ok: 'Close link', onOk: async function () { await Platform.api('closeQuote', { token: t }); await refresh(); } }); };
 
@@ -513,6 +532,14 @@
 
   // ---- links to the two new modules, inside the menus V6 already has ----
   one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', CSNav('', null, ['home', 'campaigns']));
+  CSSide($('sidebar'), 'Filters');
+  // Each group of filters opens and closes. The first is open, and a group with a choice in it is marked.
+  all('.sidebar .filter-section').forEach(function (s, i) {
+    var h = s.querySelector('h3'), b = document.createElement('button'), shut = (Platform.read('cs_filters', {}) || {})[i]; if (!h) return;
+    b.type = 'button'; b.innerHTML = '<span></span>' + Icon('down'); b.firstChild.textContent = h.textContent; h.replaceChildren(b);
+    var set = function (on) { s.classList.toggle('shut', !on); b.setAttribute('aria-expanded', on); }; set(shut === undefined ? i === 0 : !shut);
+    b.onclick = function () { var on = s.classList.contains('shut'), all = Platform.read('cs_filters', {}) || {}; set(on); all[i] = !on; Platform.write('cs_filters', all); };
+  });
   all('.cfn-dropdown').forEach(function (d) { var t = d.querySelector('.cfn-btn').textContent, l = /SUPREME AI/.test(t) ? ['agents.html', '🤖', 'Build an agent team'] : /AUTOMATION/.test(t) ? ['os.html', '🧠', 'Open your Business OS'] : /DATA/.test(t) ? ['data.html', '📊', 'Order prospect data'] : null; if (l) d.querySelector('.cfn-menu').insertAdjacentHTML('afterbegin', '<a class="cfn-menu-item" href="' + l[0] + '"><span class="mi">' + l[1] + '</span>' + l[2] + '</a>'); });
 
   // ---- contact links from the admin settings ----

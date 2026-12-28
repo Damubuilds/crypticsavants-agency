@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automation Godz | CrypticSavants</title><!-- The interface of Automation Godz in the colors of this platform. Its calls go through server/godz.js. -->
+<script src="theme.js" data-wall="module"></script><script src="config.js"></script><script src="core.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" integrity="sha384-tMH8h3BGESGckSAVGZ82T9n90ztNXxvdwvdM6UoR56cYcf+0iGXBliJ29D+wZ/x8" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" integrity="sha384-bm7MnzvK++ykSwVJ2tynSE5TRdN+xL418osEVF2DE/L/gfWHj91J2Sphe582B1Bh" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js" integrity="sha384-ku9eM40vVDsFUiERorrdlHlF0LIhdfn716M7TntM72Uo98T7LWiogD3hNenPx8Q0" crossorigin="anonymous"></script>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A0A0E;--bg2:#101016;--bg3:#16161D;--bg4:#1C1C25;--bg5:#262631;--bgi:#0B0B10;--bd:#24242E;--bdh:#34343F;--bda:#F0002F22;--t1:#E8ECF4;--t2:#8B95AD;--t3:#7C87A0;--ac:#F0002F;--ac2:#FF8A9B;--ac3:#FFC2CB;--acg:rgba(240,0,47,.15);--acs:rgba(240,0,47,.08);--ok:#10B981;--okg:rgba(16,185,129,.12);--wn:#F59E0B;--wng:rgba(245,158,11,.12);--er:#EF4444;--erg:rgba(239,68,68,.12);--in:#3B82F6;--ing:rgba(59,130,246,.12);--cy:#06B6D4;--sw:240px;--r:10px;--r2:14px;--tr:all .2s cubic-bezier(.4,0,.2,1)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--t1);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--bdh);border-radius:4px}::-webkit-scrollbar-thumb:hover{background:var(--t3)}
+::selection{background:var(--ac);color:#fff}
+/* LAYOUT */
+.app{display:flex;min-height:100vh}
+.sidebar{width:var(--sw);background:var(--bg2);border-right:1px solid var(--bd);position:fixed;top:0;left:0;bottom:0;z-index:100;display:flex;flex-direction:column;transition:transform .3s cubic-bezier(.4,0,.2,1)}
+.sidebar.closed{transform:translateX(-100%)}
+.sidebar.open{transform:translateX(0)}
+.s-logo{padding:18px 14px 16px;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;gap:2px}
+.halo-logo{position:relative;width:56px;height:56px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.halo-ring{position:absolute;inset:-6px;border-radius:50%;border:2.5px solid transparent;background:conic-gradient(from 180deg,#F0002F,#990000,#F59E0B,#10B981,#3B82F6,#F0002F) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:haloSpin 6s linear infinite;filter:blur(.5px)}
+@keyframes haloSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.halo-glow{position:absolute;inset:-12px;border-radius:50%;background:conic-gradient(from 180deg,rgba(240,0,47,.25),rgba(153,0,0,.2),rgba(245,158,11,.15),rgba(16,185,129,.2),rgba(59,130,246,.2),rgba(240,0,47,.25));filter:blur(10px);animation:haloSpin 6s linear infinite;opacity:.7}
+.halo-inner{width:48px;height:48px;background:linear-gradient(135deg,#2A0610 0%,#101016 100%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-weight:900;font-size:16px;color:#fff;position:relative;z-index:2;box-shadow:0 0 20px rgba(240,0,47,.2),inset 0 1px 0 rgba(255,255,255,.08);text-shadow:0 0 12px rgba(240,0,47,.6)}
+.s-brand{font-weight:900;font-size:15.5px;letter-spacing:-.3px;background:linear-gradient(135deg,#FFFFFF 0%,#FFC2CB 40%,#990000 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.2}
+.s-sub{font-size:8px;color:var(--t3);letter-spacing:1.8px;text-transform:uppercase;margin-top:3px;font-weight:500;text-align:center;line-height:1.4}
+.s-sub span{color:var(--ac2);font-weight:700}
+.s-nav{padding:16px 10px;flex:1;overflow-y:auto}
+.s-sec{font-size:8.5px;text-transform:uppercase;letter-spacing:2px;color:var(--t3);padding:16px 14px 7px;font-weight:700}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;color:var(--t2);font-size:13px;font-weight:500;transition:var(--tr);margin-bottom:2px;position:relative;user-select:none}
+.nav-item:hover{background:var(--bg4);color:var(--t1)}
+.nav-item.active{background:var(--acs);color:var(--ac2);font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--ac);border-radius:0 4px 4px 0}
+.nav-badge{margin-left:auto;background:var(--ac);color:#fff;font-size:9px;font-weight:700;padding:2px 7px;border-radius:10px;font-family:'JetBrains Mono',monospace}
+.nav-icon{font-size:16px;width:22px;text-align:center;flex-shrink:0}
+.s-foot{padding:16px;border-top:1px solid var(--bd)}
+.s-user{display:flex;align-items:center;gap:10px;padding:8px}
+.avatar{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#F0002F,#990000);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;color:#fff;flex-shrink:0}
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;min-height:100vh;transition:margin-left .3s}
+.main.full{margin-left:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 28px;border-bottom:1px solid var(--bd);background:rgba(6,8,16,.88);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:sticky;top:0;z-index:50}
+.tb-left{display:flex;align-items:center;gap:16px}
+.tb-title{font-size:17px;font-weight:700;letter-spacing:-.3px}
+.tb-sub{font-size:11px;color:var(--t3);margin-top:2px}
+.hamburger{display:none;background:0;border:0;color:var(--t2);cursor:pointer;padding:4px;font-size:20px;line-height:1}
+.tb-right{display:flex;align-items:center;gap:10px}
+.tb-search{display:flex;align-items:center;gap:8px;background:var(--bgi);border:1px solid var(--bd);border-radius:8px;padding:8px 14px;width:260px;transition:var(--tr)}
+.tb-search:focus-within{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+.tb-search input{background:0;border:0;color:var(--t1);font-family:inherit;font-size:12.5px;outline:0;width:100%;font-weight:400}
+.tb-search input::placeholder{color:var(--t3)}
+.tb-btn{background:var(--bg4);border:1px solid var(--bd);border-radius:8px;padding:8px;color:var(--t2);cursor:pointer;display:flex;align-items:center;transition:var(--tr);position:relative;font-size:15px}
+.tb-btn:hover{background:var(--bg5);color:var(--t1);border-color:var(--bdh)}
+.notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--er);border-radius:50%;border:1.5px solid var(--bg2)}
+/* PAGE */
+.page{padding:28px;animation:pageIn .25s ease}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;transition:var(--tr)}
+.card:hover{border-color:var(--bdh)}
+.card-h{padding:16px 20px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.card-t{font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+.card-b{padding:20px}
+/* STAT CARDS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-bottom:22px}
+.stat-card{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r2);padding:18px;position:relative;overflow:hidden;transition:var(--tr)}
+.stat-card:hover{border-color:var(--bdh);transform:translateY(-1px)}
+.stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--ac),transparent);opacity:0;transition:opacity .3s}
+.stat-card:hover::after{opacity:.5}
+.stat-label{font-size:10.5px;color:var(--t3);text-transform:uppercase;letter-spacing:1px;font-weight:600;margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-1.5px;line-height:1.1}
+.stat-change{font-size:10.5px;margin-top:5px;display:flex;align-items:center;gap:4px;font-weight:500}
+.stat-up{color:var(--ok)}.stat-dn{color:var(--er)}
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:22px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;margin-bottom:22px}
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:10px 16px;font-size:9.5px;text-transform:uppercase;letter-spacing:1px;color:var(--t3);font-weight:700;border-bottom:1px solid var(--bd);white-space:nowrap}
+td{padding:10px 16px;font-size:12px;border-bottom:1px solid var(--bd);color:var(--t2);transition:background .1s}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:rgba(255,255,255,.015)}
+.td-mono{font-family:'JetBrains Mono',monospace;font-size:11px}
+.td-bold{font-weight:600;color:var(--t1)}
+/* BADGE */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:6px;font-size:10px;font-weight:600;text-transform:capitalize;letter-spacing:.2px}
+.badge::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+.b-active,.b-completed,.b-published,.b-success{background:var(--okg);color:var(--ok)}
+.b-paused,.b-pending,.b-draft,.b-queued{background:var(--wng);color:var(--wn)}
+.b-error,.b-failed,.b-blocked{background:var(--erg);color:var(--er)}
+.b-running,.b-scheduled,.b-extracting{background:var(--ing);color:var(--in)}
+/* PLATFORM ICON */
+.pi{display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:#fff;flex-shrink:0;font-weight:800;letter-spacing:-.5px}
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid transparent;transition:var(--tr);user-select:none;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ac);color:#fff;box-shadow:0 2px 12px var(--acg)}.btn-primary:hover{background:#C40027;box-shadow:0 4px 20px rgba(240,0,47,.3)}
+.btn-ghost{background:0;color:var(--t2);border-color:var(--bd)}.btn-ghost:hover{background:var(--bg4);color:var(--t1);border-color:var(--bdh)}
+.btn-sm{padding:5px 10px;font-size:11px;border-radius:6px}
+.btn-danger{background:var(--erg);color:var(--er);border-color:rgba(239,68,68,.15)}.btn-danger:hover{background:rgba(239,68,68,.18)}
+.btn-warning{background:rgba(245,158,11,.1);color:#F59E0B;border-color:rgba(245,158,11,.15)}.btn-warning:hover{background:rgba(245,158,11,.18)}
+.btn-success{background:var(--okg);color:var(--ok);border-color:rgba(16,185,129,.15)}.btn-success:hover{background:rgba(16,185,129,.18)}
+.btn-warn{background:var(--wng);color:var(--wn);border-color:rgba(245,158,11,.15)}.btn-warn:hover{background:rgba(245,158,11,.18)}
+.btn-info{background:var(--ing);color:var(--in);border-color:rgba(59,130,246,.15)}.btn-info:hover{background:rgba(59,130,246,.18)}
+.btn-icon{padding:6px;min-width:30px;justify-content:center}
+/* FORM */
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:10px;font-weight:700;color:var(--t2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.8px}
+.fi,.fsel,.ftx{width:100%;background:var(--bgi);border:1px solid var(--bd);border-radius:8px;padding:10px 14px;font-family:inherit;font-size:12.5px;color:var(--t1);outline:0;transition:var(--tr)}
+.fi:focus,.fsel:focus,.ftx:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acg)}
+.fsel{cursor:pointer;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L5 5L9 1' stroke='%23505A72' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+.ftx{resize:vertical;min-height:80px}
+/* TOGGLE */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bd)}
+.toggle-row:last-child{border-bottom:0}
+.toggle-label{font-size:12.5px;font-weight:500;color:var(--t1)}
+.toggle-desc{font-size:10.5px;color:var(--t3);margin-top:2px}
+.toggle{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0}
+.toggle input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.toggle-track{position:absolute;inset:0;background:var(--bdh);border-radius:12px;transition:var(--tr)}
+.toggle input:checked+.toggle-track{background:var(--ac)}
+.toggle-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;background:#fff;border-radius:50%;transition:var(--tr);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.toggle input:checked~.toggle-knob{transform:translateX(18px)}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:200;animation:fadeIn .15s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--bg2);border:1px solid var(--bd);border-radius:16px;width:94%;max-width:600px;max-height:88vh;overflow-y:auto;animation:slideUp .2s ease}
+@keyframes slideUp{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:16px;font-weight:700}
+.modal-close{background:var(--bg4);border:1px solid var(--bd);border-radius:7px;padding:6px 10px;cursor:pointer;color:var(--t3);font-size:12px;font-family:inherit;font-weight:600;transition:var(--tr)}.modal-close:hover{color:var(--t1);background:var(--bg5)}
+.modal-body{padding:24px}
+.modal-foot{padding:16px 24px;border-top:1px solid var(--bd);display:flex;gap:8px;justify-content:flex-end}
+/* PLATFORM GRID */
+.plat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:18px}
+.plat-chip{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--bd);border-radius:8px;cursor:pointer;transition:var(--tr);font-size:12px;font-weight:500;background:var(--bgi)}
+.plat-chip:hover{border-color:var(--bdh);background:var(--bg3)}
+.plat-chip.selected{border-color:var(--ac);background:var(--acs);box-shadow:0 0 0 1px var(--ac)}
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--bd);margin-bottom:20px}
+.tab{padding:10px 18px;font-size:12.5px;font-weight:500;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:var(--tr)}
+.tab:hover{color:var(--t2)}
+.tab.active{color:var(--ac2);border-bottom-color:var(--ac);font-weight:600}
+/* CATEGORY BADGE */
+.cat-badge{display:inline-flex;padding:3px 8px;border-radius:5px;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+/* SPINTAX PREVIEW */
+.spintax-preview{background:var(--acs);border:1px solid var(--bda);border-radius:8px;padding:10px 14px;font-size:11.5px;color:var(--ac2);margin-top:8px;font-style:italic;line-height:1.5}
+/* FEATURE CARD */
+.feat-item{padding:14px 0;border-bottom:1px solid var(--bd)}
+.feat-item:last-child{border-bottom:0}
+.feat-expanded{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:12px;padding:12px;background:var(--bgi);border-radius:8px;border:1px solid var(--bd)}
+.feat-expanded .fg{margin-bottom:0}
+/* BROWSER FRAME */
+.browser{background:var(--bg);border:1px solid var(--bd);border-radius:10px;overflow:hidden}
+.browser-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--bg4);border-bottom:1px solid var(--bd)}
+.browser-dots{display:flex;gap:6px}
+.browser-dot{width:11px;height:11px;border-radius:50%}
+.browser-url{flex:1;background:var(--bgi);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;font-size:11px;color:var(--t2);font-family:'JetBrains Mono',monospace;outline:0;transition:var(--tr)}
+.browser-url:focus{border-color:var(--ac);box-shadow:0 0 0 2px var(--acg)}
+.browser-body{height:280px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px}
+/* BROWSER TABS */
+.btabs{display:flex;gap:0;padding:0 10px;background:var(--bg3);border-bottom:1px solid var(--bd)}
+.btab{display:flex;align-items:center;gap:6px;padding:7px 14px;font-size:10.5px;color:var(--t3);cursor:pointer;border-bottom:2px solid transparent;transition:var(--tr);max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.btab:hover{color:var(--t2);background:var(--bg4)}
+.btab.active{color:var(--t1);background:var(--bg);border-bottom-color:var(--ac);border-radius:6px 6px 0 0}
+.btab-close{font-size:11px;opacity:0;transition:opacity .15s;padding:2px;border-radius:3px;margin-left:4px}
+.btab:hover .btab-close{opacity:1}
+.btab-close:hover{background:var(--bg5);color:var(--er)}
+.btab-new{padding:7px 10px;color:var(--t3);cursor:pointer;font-size:14px;transition:var(--tr)}
+.btab-new:hover{color:var(--t1)}
+/* BROWSER NAVIGATION */
+.bnav{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg4);border-bottom:1px solid var(--bd)}
+.bnav-btn{background:var(--bgi);border:1px solid var(--bd);border-radius:5px;padding:4px 8px;cursor:pointer;color:var(--t3);font-size:12px;transition:var(--tr);line-height:1}
+.bnav-btn:hover{color:var(--t1);background:var(--bg5);border-color:var(--bdh)}
+.bnav-btn:disabled{opacity:.3;cursor:default}
+/* BROWSER RENDERED PAGE */
+.bpage{min-height:400px;background:#fafafa;overflow-y:auto;position:relative}
+.bpage-dark{background:var(--bg)}
+/* MOCK LOGIN PAGE */
+.mock-login{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:400px;padding:40px 20px;background:linear-gradient(135deg,#fafafa 0%,#f0f2f5 100%)}
+.mock-login-card{background:#fff;border-radius:12px;padding:32px 40px;box-shadow:0 2px 20px rgba(0,0,0,.08);max-width:380px;width:100%;text-align:center}
+.mock-login-logo{font-size:28px;font-weight:800;margin-bottom:4px}
+.mock-login-sub{font-size:12px;color:#65676B;margin-bottom:24px}
+.mock-input{width:100%;padding:12px 14px;border:1px solid #dddfe2;border-radius:8px;font-size:13px;margin-bottom:10px;outline:0;box-sizing:border-box;font-family:inherit}
+.mock-input:focus{border-color:#1877F2;box-shadow:0 0 0 2px rgba(24,119,242,.15)}
+.mock-btn{width:100%;padding:12px;border:0;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:6px;color:#fff;transition:filter .15s}
+.mock-btn:hover{filter:brightness(1.1)}
+.mock-divider{display:flex;align-items:center;gap:12px;margin:18px 0;color:#96999e;font-size:11px}
+.mock-divider::before,.mock-divider::after{content:'';flex:1;height:1px;background:#dadde1}
+.mock-google{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:11px;border:1px solid #dadce0;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;background:#fff;color:#3c4043;transition:background .15s}
+.mock-google:hover{background:#f7f8f8}
+.mock-google img,.mock-google svg{width:18px;height:18px}
+/* ACTION BUILDER */
+.act-list{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow-y:auto}
+.act-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bgi);border:1px solid var(--bd);border-radius:6px;font-size:10.5px}
+.act-item .act-num{background:var(--ac);color:#fff;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0}
+.act-item .act-type{font-weight:600;color:var(--ac2);text-transform:uppercase;font-size:9px;min-width:50px}
+.act-item .act-val{color:var(--t2);flex:1}
+.act-remove{color:var(--t3);cursor:pointer;font-size:12px;padding:2px}
+.act-remove:hover{color:var(--er)}
+/* CHART */
+.chart-area{width:100%;height:180px;display:flex;align-items:flex-end;gap:5px;padding:10px 0}
+.chart-group{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
+.chart-bars{display:flex;gap:2px;align-items:flex-end;height:140px;width:100%}
+.chart-bar{flex:1;border-radius:3px 3px 0 0;transition:height .5s cubic-bezier(.4,0,.2,1);cursor:pointer;min-width:4px;position:relative}
+.chart-bar:hover{filter:brightness(1.3)}
+.chart-label{font-size:10px;color:var(--t3);font-weight:600}
+.chart-legend{display:flex;gap:16px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:10.5px;color:var(--t3);font-weight:500}
+.legend-dot{width:8px;height:8px;border-radius:3px}
+/* SEARCH ADVANCED */
+.adv-search{background:var(--bg3);border:1px solid var(--bd);border-radius:var(--r2);padding:18px;margin-bottom:20px}
+.adv-search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.adv-search-row .fg{margin-bottom:0;flex:1;min-width:140px}
+.filter-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.filter-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:10.5px;font-weight:600;background:var(--acs);color:var(--ac2);border:1px solid var(--bda);cursor:pointer;transition:var(--tr)}
+.filter-chip:hover{background:var(--acg)}
+.filter-chip .chip-x{font-size:12px;opacity:.6;cursor:pointer}.filter-chip .chip-x:hover{opacity:1}
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px;color:var(--t3)}
+.empty-icon{font-size:40px;margin-bottom:12px;opacity:.4}
+.empty-text{font-size:13px;font-weight:500}
+.empty-sub{font-size:11.5px;color:var(--t3);margin-top:6px}
+/* ERROR BOUNDARY */
+.error-boundary{background:var(--erg);border:1px solid rgba(239,68,68,.2);border-radius:var(--r2);padding:24px;margin:20px;text-align:center}
+.error-boundary h3{color:var(--er);margin-bottom:8px;font-size:14px}
+.error-boundary p{color:var(--t2);font-size:12px;margin-bottom:12px}
+/* PROGRESS BAR */
+.progress-bar{width:100%;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+/* TERMINAL */
+.term{background:#0a0c10;border:1px solid #1a2030;border-radius:10px;overflow:hidden;font-family:'JetBrains Mono',monospace}
+.term-bar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#111520;border-bottom:1px solid #1a2030}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.term-title{font-size:10px;color:#4a5568;flex:1;text-align:center;letter-spacing:1px;text-transform:uppercase}
+.term-body{padding:14px;max-height:350px;overflow-y:auto;font-size:11px;line-height:1.85}
+.term-line{display:flex;gap:6px;align-items:flex-start;opacity:0;animation:termFade .3s forwards}
+@keyframes termFade{to{opacity:1}}
+.term-prompt{color:#F0002F;font-weight:700;flex-shrink:0}
+.term-text{color:#8892AD}
+.term-ok{color:#10B981}.term-warn{color:#F59E0B}.term-err{color:#EF4444}.term-info{color:#3B82F6}.term-dim{color:#3a4258}.term-hl{color:#FFC2CB;font-weight:600}.term-cyan{color:#06B6D4}
+.term-cursor{display:inline-block;width:7px;height:14px;background:#F0002F;animation:blink 1s step-end infinite;vertical-align:text-bottom;margin-left:2px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+/* GHOST BADGE */
+.ghost-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;background:rgba(240,0,47,.08);color:#FF8A9B;border:1px solid rgba(240,0,47,.15)}
+.ghost-badge::before{content:'👻';font-size:11px}
+.ghost-pulse{animation:ghostPulse 2s ease-in-out infinite}
+@keyframes ghostPulse{0%,100%{opacity:1}50%{opacity:.5}}
+/* PROCESS CARD */
+.proc-card{background:var(--bg3);border:1px solid var(--bd);border-radius:10px;padding:14px;margin-bottom:10px;transition:var(--tr)}
+.proc-card:hover{border-color:var(--bdh)}
+.proc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.proc-status{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:600}
+.proc-dot{width:7px;height:7px;border-radius:50%}
+.proc-dot.running{background:#10B981;box-shadow:0 0 8px rgba(16,185,129,.5);animation:ghostPulse 1.5s infinite}
+.proc-dot.idle{background:#4a5568}
+.proc-dot.error{background:#EF4444;box-shadow:0 0 8px rgba(239,68,68,.4)}
+.proc-dot.complete{background:#3B82F6}
+/* SESSION GRID */
+.sess-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.sess-card{background:var(--bgi);border:1px solid var(--bd);border-radius:8px;padding:12px;transition:var(--tr);position:relative;overflow:hidden}
+.sess-card.active{border-color:rgba(16,185,129,.3)}
+.sess-card.active::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#10B981,#06B6D4)}
+.sess-card.logging-in{border-color:rgba(245,158,11,.3)}
+.sess-card.logging-in::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#F59E0B,#EF4444);animation:sessLoad 1.5s ease infinite}
+@keyframes sessLoad{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+/* RESPONSIVE */
+@media(max-width:1100px){.g2,.g3{grid-template-columns:1fr}.stats-grid{grid-template-columns:repeat(2,1fr)}.feat-expanded{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.main{margin-left:0!important}.hamburger{display:flex!important}.tb-search{width:180px}.stats-grid{grid-template-columns:1fr}.plat-grid{grid-template-columns:repeat(2,1fr)}.feat-expanded{grid-template-columns:1fr}.adv-search-row{flex-direction:column}.adv-search-row .fg{min-width:auto}}
+@media(max-width:480px){.tb-search{display:none}.page{padding:16px}}
+/* ADDED FOR THE LIVE BUILD */
+.b-empty,.b-no_match,.b-stopped,.b-stopping,.b-retrying{background:var(--wng);color:var(--wn)}
+button:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.toggle input:focus-visible+.toggle-track{outline:2px solid var(--ac2);outline-offset:2px}
+.main{min-width:0}
+.stats-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.stat-change{color:var(--t3)}.stat-val{overflow-wrap:anywhere}
+.g2>*{min-width:0}.g2.scr{grid-template-columns:minmax(300px,2fr) 3fr}.g2.side{grid-template-columns:220px 1fr}
+select option{background:var(--bg2);color:var(--t1)}
+thead th{position:sticky;top:0;background:var(--bg2);z-index:1}
+@media(max-width:1100px){.g2.scr,.g2.side{grid-template-columns:1fr}}
+@media(max-width:768px){.stats-grid{grid-template-columns:1fr 1fr}.topbar{padding:14px 16px}.tb-title{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Light theme, and small touches so it sits in the platform. */
+html[data-theme=light]{--bg:#f2f2f8;--bg2:#fff;--bg3:#f6f6fb;--bg4:#ececf3;--bg5:#e2e2ec;--bgi:#fff;--bd:#dcdce6;--bdh:#bdbdca;--t1:#15151d;--t2:#4c4c5a;--t3:#5e5e6c;--ac2:#b30026;--ac3:#8c001e;--ok:#0b7a55;--wn:#8f5a00;--er:#b42318;--in:#1d5bbf}
+html[data-theme=light] .topbar{background:rgba(255,255,255,.92)}
+html[data-theme=light] .s-brand{background:linear-gradient(135deg,#15151d,#c40027);-webkit-background-clip:text}
+.g3 .btn-ghost{color:var(--t2)}
+@media(max-width:640px){.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useCallback,useMemo,useRef,Component,createContext,useContext}=React;
+
+// ═══════ ERROR BOUNDARY ═══════
+class ErrorBoundary extends Component{
+  constructor(p){super(p);this.state={error:null}}
+  static getDerivedStateFromError(e){return{error:e}}
+  componentDidCatch(e,i){console.error('Page error:',e,i)}
+  render(){return this.state.error?<div className="error-boundary"><h3>⚠️ This page hit an error</h3><p>{this.state.error.message}</p><button className="btn btn-ghost" onClick={()=>this.setState({error:null})}>🔄 Retry</button></div>:this.props.children}
+}
+
+// ═══════ UTILITIES ═══════
+const fmt=n=>n==null?'—':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?(n/1e3).toFixed(1)+'K':Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
+const fmtFull=d=>d?new Date(d).toLocaleString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const money=m=>m==null?'—':(m<0?'-$':'$')+(Math.abs(m)/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:Math.abs(m)<1e5&&m?4:2});
+const usd=n=>money((n||0)*1e6);
+const dur=j=>{if(!j.started)return'—';const s=Math.max(0,Math.round(((j.finished?new Date(j.finished):new Date())-new Date(j.started))/1000));return s<90?s+'s':s<5400?Math.round(s/60)+'m':(s/3600).toFixed(1)+'h'};
+const lines=t=>t.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+const qs=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null&&v!==false)).toString();
+const API=window.CS_API+'/godz/',AUTH=()=>{const t=Platform.read('cryptic_token','');return t?{Authorization:'Bearer '+t}:{}};
+const download=async path=>{const r=await fetch(API+path,{headers:AUTH()});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||'The file could not be made');const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=(/filename="([^"]+)"/.exec(r.headers.get('content-disposition')||'')||[])[1]||'data.'+(/format=json/.test(path)?'json':'csv');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};
+const api=async(method,path,body)=>{
+  let r;try{r=await fetch(API+path,{method,headers:{...AUTH(),...(body?{'Content-Type':'application/json'}:{})},body:body&&JSON.stringify(body)})}catch(e){throw new Error('The app is not reachable. Check that it is running.')}
+  const j=await r.json().catch(()=>({error:'Unreadable answer from the app'}));
+  if(r.status===401&&!/^(login|state)/.test(path))window.dispatchEvent(new Event('signed-out'));
+  if(!r.ok)throw new Error(j.error||'Request failed');return j;
+};
+const get=p=>api('GET',p),send=(p,b)=>api('POST',p,b||{});
+// Lets a styled div be used from the keyboard like a button
+const act=fn=>({role:'button',tabIndex:0,onClick:fn,onKeyDown:e=>{if(e.target===e.currentTarget&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fn(e)}}});
+const Toasts=createContext(()=>{});
+/** Runs an action, shows its error, and reports whether it is still running. */
+const useAction=()=>{const toast=useContext(Toasts);const [busy,setBusy]=useState(false);return[busy,async(fn,ok)=>{setBusy(true);try{const r=await fn();if(ok)toast(typeof ok==='function'?ok(r):ok);return r}catch(e){toast(e.message,'err')}finally{setBusy(false)}}]};
+const useData=(path,dep)=>{const [d,setD]=useState(null);const toast=useContext(Toasts);const load=useCallback(()=>get(path).then(setD).catch(e=>toast(e.message,'err')),[path]);useEffect(()=>{load()},[load,dep]);return[d,load]};
+
+// ═══════ PLATFORMS ═══════ (methods: Socinator's extraction functions, offered as things to connect)
+const PLATFORMS={
+  facebook:{name:'Facebook',color:'#1877F2',icon:'f',methods:['group members','page likers','page followers','event attendees','groups by niche','pages by niche','post commenters','marketplace','ad library']},
+  instagram:{name:'Instagram',color:'#E4405F',icon:'IG',methods:['followers','following','likers','commenters','hashtag users','reel engagers','profiles','posts','media download']},
+  twitter:{name:'Twitter / X',color:'#14171A',icon:'𝕏',methods:['followers','following','retweeters','reply users','list members','hashtag users','tweet data','trending']},
+  youtube:{name:'YouTube',color:'#FF0000',icon:'▶',methods:['search channels','channel data','video comments','playlist data','shorts','transcripts']},
+  pinterest:{name:'Pinterest',color:'#E60023',icon:'P',methods:['followers','pinners','board data','keyword pins']},
+  reddit:{name:'Reddit',color:'#FF4500',icon:'r/',methods:['subreddit posts','post commenters','user data','community search']},
+  quora:{name:'Quora',color:'#B92B27',icon:'Q',methods:['answers','user profiles','topic questions']},
+  tumblr:{name:'Tumblr',color:'#36465D',icon:'t',methods:['blog posts','tag users','followers']},
+  linkedin:{name:'LinkedIn',color:'#0A66C2',icon:'in',methods:['profiles','email finder','phone finder','company data','people search','jobs','post commenters']},
+  tiktok:{name:'TikTok',color:'#111111',icon:'♪',methods:['profiles','followers','hashtag videos','video comments']},
+  googlemaps:{name:'Google Maps',color:'#34A853',icon:'📍',methods:['places search','business emails','reviews']},
+  google:{name:'Google',color:'#4285F4',icon:'G'},threads:{name:'Threads',color:'#222222',icon:'@'},amazon:{name:'Amazon',color:'#B86E00',icon:'a'},ebay:{name:'eBay',color:'#0064D2',icon:'e'},
+  telegram:{name:'Telegram',color:'#1C8ABF',icon:'✈'},discord:{name:'Discord',color:'#5865F2',icon:'D'},airbnb:{name:'Airbnb',color:'#D9333F',icon:'A'},yelp:{name:'Yelp',color:'#C41200',icon:'y'},
+  zillow:{name:'Zillow / Realtor',color:'#006AFF',icon:'Z'},indeed:{name:'Job boards',color:'#2557A7',icon:'J'},apollo:{name:'Apollo / Crunchbase',color:'#4B45C6',icon:'Ap'},github:{name:'GitHub',color:'#333A44',icon:'GH'},
+  email:{name:'Email tools',color:'#0E8F68',icon:'@'},web:{name:'Any website',color:'#4B5B7A',icon:'W'},other:{name:'Other',color:'#4a5568',icon:'•'},
+};
+const pf=k=>PLATFORMS[k]||{name:k[0].toUpperCase()+k.slice(1),color:'#4B5B7A',icon:k[0].toUpperCase()};
+
+// ═══════ SMALL COMPONENTS ═══════
+const PI=({p,sz=20})=>{const pl=pf(p||'other');return <div className="pi" aria-hidden="true" style={{background:pl.color,width:sz,height:sz,fontSize:sz*.42,lineHeight:sz+'px'}}>{pl.icon}</div>};
+const Plat=({p,sz=16})=><div style={{display:'flex',alignItems:'center',gap:6,whiteSpace:'nowrap'}}><PI p={p} sz={sz}/>{pf(p||'other').name}</div>;
+const STATUS={empty:'no data',no_match:'not found'};
+const Badge=({s})=><span className={`badge b-${s}`}>{STATUS[s]||s}</span>;
+const Toggle=({on,onChange,label,desc})=>(<label className="toggle-row" style={{cursor:'pointer'}}><div style={{flex:1}}><div className="toggle-label">{label}</div>{desc&&<div className="toggle-desc">{desc}</div>}</div><Switch on={on} onChange={onChange} span/></label>);
+const Switch=({on,onChange,label,span})=>{const T=span?'span':'label';return <T className="toggle"><input type="checkbox" checked={!!on} onChange={onChange} aria-label={label}/><div className="toggle-track"/><div className="toggle-knob"/></T>};
+const Modal=({open,onClose,title,children,footer,wide})=>{
+  const ref=useRef(),close=useRef(onClose);close.current=onClose;
+  useEffect(()=>{if(!open)return;const last=document.activeElement;ref.current.focus();const k=e=>{if(e.key==='Escape')close.current()};window.addEventListener('keydown',k);return()=>{window.removeEventListener('keydown',k);last&&last.focus&&last.focus()}},[open]);
+  if(!open)return null;
+  return(<div className="modal-overlay" onMouseDown={e=>e.target===e.currentTarget&&onClose()}><div className="modal" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref} style={{outline:0,...(wide?{maxWidth:wide===true?750:wide}:{})}}>
+    <div className="modal-head"><div className="modal-title">{title}</div><button className="modal-close" onClick={onClose}>✕ Close</button></div><div className="modal-body">{children}</div>{footer&&<div className="modal-foot">{footer}</div>}</div></div>);
+};
+const F=({l,children,hint,style})=><label className="fg" style={{display:'block',...style}}><span className="fl">{l}</span>{children}{hint&&<span className="toggle-desc" style={{display:'block'}}>{hint}</span>}</label>;
+const Head=({t,s,children})=><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:20,flexWrap:'wrap',gap:10}}><div><div style={{fontSize:15,fontWeight:700}}>{t}</div><div style={{fontSize:11.5,color:'var(--t3)',marginTop:3}}>{s}</div></div><div style={{display:'flex',gap:8,flexWrap:'wrap'}}>{children}</div></div>;
+const Empty=({icon,text,sub,children})=><div className="empty"><div className="empty-icon">{icon}</div><div className="empty-text">{text}</div>{sub&&<div className="empty-sub">{sub}</div>}{children&&<div style={{marginTop:16}}>{children}</div>}</div>;
+const Card=({t,right,children,pad=true,style})=><div className="card" style={{marginBottom:16,...style}}><div className="card-h"><div className="card-t">{t}</div>{right}</div>{pad?<div className="card-b">{children}</div>:children}</div>;
+const Stats=({items})=><div className="stats-grid">{items.map(s=>(<div className="stat-card" key={s.l}><div className="stat-label">{s.l}</div><div className="stat-val" style={{color:s.c}}>{s.v}</div>{s.ch&&<div className={`stat-change ${s.cls||''}`}>{s.ch}</div>}</div>))}</div>;
+const Chart=({data})=>{
+  const bars=[{key:'records',color:'#F0002F',label:'Records'},{key:'emails',color:'#10B981',label:'Emails'},{key:'phones',color:'#3B82F6',label:'Phones'}];
+  const mx=Math.max(1,...data.map(d=>d.records));
+  if(!data.some(d=>d.records))return <Empty icon="📊" text="No data collected in the last 7 days"/>;
+  return(<div><div className="chart-area">{data.map(d=>(<div className="chart-group" key={d.date}><div className="chart-bars">{bars.map(b=>(<div key={b.key} className="chart-bar" style={{height:`${d[b.key]/mx*100}%`,background:b.color}} title={`${d.date}: ${d[b.key].toLocaleString()} ${b.label.toLowerCase()}`}/>))}</div><span className="chart-label">{d.day}</span></div>))}</div>
+    <div className="chart-legend">{bars.map(b=>(<span className="legend-item" key={b.key}><span className="legend-dot" style={{background:b.color}}/>{b.label} {fmt(data.reduce((s,d)=>s+d[b.key],0))}</span>))}</div></div>);
+};
+const JobTable=({jobs,owner,multi,onOpen,onStop})=>(
+  <div className="table-wrap"><table><thead><tr><th>Platform</th><th>Source</th>{multi&&<th>Account</th>}<th>Target</th><th>Status</th><th>Records</th><th>{owner?'Cost / Revenue':'Charged'}</th><th>Time taken</th><th>Details</th><th>Started</th><th/></tr></thead>
+    <tbody>{jobs.map(j=>(<tr key={j.id}><td><Plat p={j.platform}/></td><td className="td-bold" style={{minWidth:170}}>{j.label}</td>{multi&&<td style={{minWidth:110}}>{j.org}</td>}<td className="td-mono" title={j.targets.join('\n')} style={{maxWidth:180,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{j.targets.length?j.targets[0]+(j.targets.length>1?` +${j.targets.length-1}`:''):j.origin==='apify'?'Run in Apify':'—'}</td><td><Badge s={j.status}/></td><td className="td-mono">{fmt(j.records)}{j.notices?<span style={{color:'var(--wn)'}} title="Rows the actor returned as errors or notices. Not stored, not billed."> +{j.notices} notices</span>:''}</td><td className="td-mono" style={{whiteSpace:'nowrap'}}>{owner?`${j.cost==null?'—':usd(j.cost)} / ${money(j.revenue)}`:money(j.charged)}</td><td className="td-mono">{dur(j)}</td><td style={{maxWidth:240,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}} title={j.message||''}>{j.message||'—'}</td><td className="td-mono" style={{whiteSpace:'nowrap'}}>{fmtFull(j.started||j.created)}</td>
+      <td><div style={{display:'flex',gap:4}}>{j.records>0&&<button className="btn btn-sm btn-ghost" onClick={()=>onOpen(j)}>Open data</button>}{['queued','running'].includes(j.status)&&j.origin!=='apify'&&<button className="btn btn-sm btn-danger" onClick={()=>onStop(j)}>Stop</button>}</div></td></tr>))}</tbody></table></div>);
+
+// ═══════ PAGE: DASHBOARD ═══════
+function DashboardPage({st,stats,jobs,sources,go,openJob,stopJob}){
+  if(!stats)return <div className="page"><Empty icon="⏳" text="Loading…"/></div>;
+  const owner=st.org.kind==='owner',b=stats.byStatus,ended=(b.completed||0)+(b.empty||0)+(b.failed||0),rate=ended?Math.round((b.completed||0)/ended*100):null,t=stats.totals,live=(b.running||0)+(b.queued||0)+(b.starting||0)+(b.stopping||0);
+  return(<div className="page">
+    {owner&&!st.connected&&<div className="card" style={{marginBottom:18,borderColor:'var(--ac)'}}><div className="card-b" style={{display:'flex',alignItems:'center',gap:14,flexWrap:'wrap'}}><div style={{fontSize:26}}>🔌</div><div style={{flex:1,minWidth:220}}><div style={{fontWeight:700}}>Connect your Apify account</div><div className="toggle-desc">Every run in your account is then imported and kept in sync. Nothing on this dashboard is sample data, so it stays empty until then.</div></div><button className="btn btn-primary" onClick={()=>go('settings')}>Connect Apify</button></div></div>}
+    <Stats items={[{l:'Records',v:fmt(t.records),c:'#FF8A9B',ch:fmt(t.distinctRecords)+' different people, companies and posts'},{l:'Emails',v:fmt(t.emails),c:'#10B981',ch:t.records?Math.round(t.emails/t.records*100)+'% of records':''},{l:'Phones',v:fmt(t.phones),c:'#3B82F6',ch:t.records?Math.round(t.phones/t.records*100)+'% of records':''},{l:'Running now',v:live,c:'#F59E0B',ch:ended+' finished in total'},{l:'Runs with data',v:rate==null?'—':rate+'%',c:rate==null||rate>70?'#10B981':'#F59E0B',ch:`${b.empty||0} empty · ${b.failed||0} failed`},
+      owner?{l:'Revenue / Cost',v:usd(stats.money.revenue/1e6),c:'#06B6D4',ch:'Apify cost '+usd(stats.money.spend)}:{l:'Credit',v:money(st.org.balance),c:'#06B6D4',ch:'Available to spend'}]}/>
+    <div className="g2"><Card t="📊 Last 7 days" style={{marginBottom:0}}><Chart data={stats.week}/></Card>
+      <Card t="🌐 Data sources" right={owner&&<button className="btn btn-sm btn-ghost" onClick={()=>go('sources')}>Manage</button>} style={{marginBottom:0}}><div style={{maxHeight:260,overflowY:'auto'}}>{sources.length?sources.map(s=>(<div key={s.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:10,padding:'9px 0',borderBottom:'1px solid var(--bd)'}}><div style={{display:'flex',alignItems:'center',gap:10,minWidth:0}}><PI p={s.platform} sz={24}/><div style={{minWidth:0}}><div style={{fontSize:12.5,fontWeight:600}}>{s.label}</div><div style={{fontSize:11,color:'var(--t3)'}}>{pf(s.platform).name}{owner&&' · '+s.actor}</div></div></div><div className="td-mono" style={{whiteSpace:'nowrap'}}>{s.price==null?<span style={{color:'var(--t3)'}}>not for sale</span>:money(s.price)+' /1k'}</div></div>)):<Empty icon="🧩" text={owner?'No sources yet':'No sources are available yet'}/>}</div></Card></div>
+    <Card t="⚡ Live run feed" pad={false} right={<span style={{fontSize:11,color:'var(--t3)'}}>Updates by itself</span>}>{jobs.length?<JobTable jobs={jobs.slice(0,25)} owner={owner} multi={st.org.kind!=='client'} onOpen={openJob} onStop={stopJob}/>:<Empty icon="⚡" text="No runs yet"><button className="btn btn-primary" onClick={()=>go('scraper')}>Start an extraction</button></Empty>}</Card>
+  </div>);
+}
+
+// ═══════ PAGE: DATA EXTRACTION ═══════
+const COL_ORDER=['userName','fullName','emailId','contactNumber','jobTitle','companyName','title','text','followers','following','posts','likes','comments','views','shares','price','rating','reviews','isVerified','isPrivate','location','country','category','website','profileUrl','url','publishedAt','sources'];
+const blankFilters={q:'',type:'',platform:'',gender:'',private:'',verified:'',fmin:'',fmax:'',email:false,phone:false,site:false,merged:false};
+const Cell=({k,v,t})=>v==null?<span style={{color:'var(--t3)'}}>—</span>:t==='url'?<a href={v} target="_blank" rel="noopener noreferrer" style={{color:'var(--in)',textDecoration:'none'}}>{v.replace(/^https?:\/\/(www\.)?/,'').slice(0,32)}</a>:t==='num'?fmt(v):t==='bool'?(v==='TRUE'?'Yes':'No'):k==='publishedAt'&&!isNaN(new Date(v))?fmtFull(v):String(v).slice(0,70);
+function ScraperPage({st,sources,jobs,focus,setFocus,go,find,stopJob}){
+  const owner=st.org.kind==='owner',fields=st.fields;
+  const mine=sources.filter(s=>s.enabled),known=Object.keys(PLATFORMS).filter(k=>PLATFORMS[k].methods);
+  const plats=[...new Set([...mine.map(s=>s.platform),...(owner?known:[])])];
+  const [plat,setPlat]=useState('');const cur=plats.includes(plat)?plat:plats[0]||'';
+  const list=mine.filter(s=>s.platform===cur);const [sid,setSid]=useState('');const src=list.find(s=>s.id===sid)||list[0];
+  const [targets,setTargets]=useState('');const [max,setMax]=useState(100);
+  const [f,setF]=useState({...blankFilters,q:focus.q||''});const u=(k,v)=>{setF(p=>({...p,[k]:v}));setPage(0)};
+  const [page,setPage]=useState(0);const [sort,setSort]=useState(['','desc']);const [view,setView]=useState('table');
+  const [data,setData]=useState(null);const [sel,setSel]=useState(new Set());const [row,setRow]=useState(null);const [raw,setRaw]=useState(null);const [showF,setShowF]=useState(false);const [camp,setCamp]=useState(false);
+  const [busy,run]=useAction();const toast=useContext(Toasts);
+  const job=jobs.find(j=>j.id===focus.job);const org=job?job.org_id:st.org.id;
+  const query=useMemo(()=>({...Object.fromEntries(Object.entries(f).map(([k,v])=>[k,v===true?'1':v])),job:focus.job||'',org}),[f,focus.job,org]);
+  useEffect(()=>{if(focus.q!=null)u('q',focus.q)},[focus.q,focus.n]);
+  useEffect(()=>{setSel(new Set());setPage(0)},[focus.job]);
+  const seq=useRef(0);
+  useEffect(()=>{const n=++seq.current;const t=setTimeout(()=>get('records?'+qs({...query,page,sort:sort[0],dir:sort[1]})).then(d=>n===seq.current&&setData(d)).catch(e=>toast(e.message,'err')),150);return()=>clearTimeout(t)},[query,page,sort,job&&job.records,job&&job.status,!focus.job&&jobs.reduce((s,j)=>s+j.records,0)]);
+  const rows=data?data.records:[];const cols=COL_ORDER.filter(k=>rows.some(r=>r[k]!=null));
+  const picked=lines(targets),est=src&&src.price!=null&&!owner?Math.ceil(src.price*max/1000):null;
+  const start=()=>run(async()=>{const j=await send('jobs',{source:src.id,targets:picked,max:+max});setFocus({job:j.id});},'Run started');
+  const exp=format=>{download('export?'+qs({...query,format,ids:sel.size?[...sel].join(','):''})).catch(e=>toast(e.message,'err'))};
+  const chosen=sel.size||(data?data.total:0),running=job&&['queued','running','stopping'].includes(job.status);
+  const chip=(on,label,fn)=><button className={`btn btn-sm ${on?'btn-primary':'btn-ghost'}`} aria-pressed={on} onClick={fn}>{label}</button>;
+  return(<div className="page">
+    <Head t="Data Extraction" s="Platform → Source → Target → Live results in one format → Export, campaign or delivery">{chip(view==='table','📊 Table',()=>setView('table'))}{chip(view==='cards','📇 Cards',()=>setView('cards'))}</Head>
+    <Card t="① Choose Platform" style={{marginBottom:12}}>{plats.length?<div className="plat-grid" style={{marginBottom:0}}>{plats.map(k=>{const n=mine.filter(s=>s.platform===k).length;return(<div key={k} className={`plat-chip ${cur===k?'selected':''}`} aria-pressed={cur===k} style={{opacity:n?1:.6}} {...act(()=>{setPlat(k);setSid('')})}><PI p={k} sz={18}/><span style={{flex:1}}>{pf(k).name}</span>{n>0&&<span className="nav-badge">{n}</span>}</div>)})}</div>:<Empty icon="🧩" text="No data sources are available yet" sub="Your provider has not switched any on."/>}</Card>
+    <div className="g2 scr">
+      <div>
+        <Card t="② Extraction Source" style={{marginBottom:12}}>
+          <div style={{display:'flex',gap:5,flexWrap:'wrap'}}>{list.map(s=><React.Fragment key={s.id}>{chip(src&&src.id===s.id,s.label,()=>setSid(s.id))}</React.Fragment>)}</div>
+          {owner&&cur&&<div style={{marginTop:list.length?14:0}}><div className="toggle-desc" style={{marginBottom:7}}>{list.length?'Add another function for ':'Nothing is connected for '}{pf(cur).name}. Pick one to find live actors for it:</div><div style={{display:'flex',gap:5,flexWrap:'wrap'}}>{(pf(cur).methods||['scraper']).map(m=>(<button key={m} className="btn btn-sm btn-ghost" style={{borderStyle:'dashed'}} onClick={()=>find(pf(cur).name.split(' /')[0]+' '+m)}>＋ {m}</button>))}</div></div>}
+        </Card>
+        {src&&<Card t="③ Target & Count" style={{marginBottom:12}}>
+          {owner&&<div className="toggle-desc" style={{marginBottom:12}}>{src.actor} · {src.pricing.label||'price unknown'} · stops at {usd(src.max_cost)} per run</div>}
+          {src.needsTarget&&<F l="Targets, one per line" hint="Usernames, profile links, keywords or hashtags, as this source expects."><textarea className="ftx" rows={4} placeholder={'username\nhttps://…'} value={targets} onChange={e=>setTargets(e.target.value)}/></F>}
+          <F l={owner?'Number of results (0 = no limit)':'Number of results'}><input className="fi" type="number" min={owner?0:1} value={max} onChange={e=>setMax(e.target.value)} style={{fontSize:14,fontWeight:700}}/></F>
+          {est!=null&&<div className="spintax-preview" style={{margin:'0 0 14px',fontStyle:'normal'}}>Up to <b>{money(est)}</b> ({money(src.price)} per 1,000). You pay only for different records delivered; the rest is returned to your credit.</div>}
+          <button className="btn btn-primary" style={{width:'100%',justifyContent:'center',padding:'11px 16px',fontSize:13}} disabled={busy||max===''||(src.needsTarget&&!picked.length)} onClick={start}>{busy?'Starting…':`🚀 Extract ${+max?Number(max).toLocaleString():'all'} results`}</button>
+        </Card>}
+        <div className="card" style={{marginBottom:12}}><div className="card-h" style={{cursor:'pointer'}} aria-expanded={showF} {...act(()=>setShowF(!showF))}><div className="card-t">④ Advanced Filters {showF?'▾':'▸'}</div><div style={{fontSize:11,color:'var(--t3)'}}>{data?data.total.toLocaleString():0} match</div></div>
+          {showF&&<div className="card-b"><div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'0 8px'}}>
+            <F l="Kind"><select className="fsel" value={f.type} onChange={e=>u('type',e.target.value)}><option value="">All</option>{['person','company','post','product','page','other'].map(x=><option key={x}>{x}</option>)}</select></F>
+            <F l="Private"><select className="fsel" value={f.private} onChange={e=>u('private',e.target.value)}><option value="">All</option><option value="TRUE">Private</option><option value="FALSE">Public</option></select></F>
+            <F l="Verified"><select className="fsel" value={f.verified} onChange={e=>u('verified',e.target.value)}><option value="">All</option><option value="TRUE">Verified</option><option value="FALSE">Not verified</option></select></F>
+            <F l="Min followers"><input className="fi" type="number" value={f.fmin} onChange={e=>u('fmin',e.target.value)}/></F><F l="Max followers"><input className="fi" type="number" value={f.fmax} onChange={e=>u('fmax',e.target.value)}/></F>
+            <F l="Platform"><select className="fsel" value={f.platform} onChange={e=>u('platform',e.target.value)}><option value="">All</option>{[...new Set(jobs.map(j=>j.platform))].map(k=><option key={k} value={k}>{pf(k).name}</option>)}</select></F></div>
+            <div style={{display:'flex',gap:14,flexWrap:'wrap',alignItems:'center'}}>{[['email','Has email'],['phone','Has phone'],['site','Has website']].map(([k,l])=>(<label key={k} style={{display:'flex',gap:5,fontSize:12,color:'var(--t2)',cursor:'pointer'}}><input type="checkbox" checked={f[k]} onChange={()=>u(k,!f[k])} style={{accentColor:'var(--ac)'}}/>{l}</label>))}<button className="btn btn-sm btn-ghost" onClick={()=>{setF(blankFilters);setPage(0)}}>Clear all</button></div></div>}</div>
+      </div>
+      <div className="card" style={{height:'fit-content'}}>
+        <div className="card-h" style={{flexWrap:'wrap',gap:8}}><div className="card-t">📋 {data?data.total.toLocaleString():'…'} results{sel.size>0&&` · ${sel.size} selected`}</div>
+          <div style={{display:'flex',gap:4,flexWrap:'wrap'}}>{chosen>0&&<><button className="btn btn-sm btn-ghost" onClick={()=>exp('csv')}>📥 CSV</button><button className="btn btn-sm btn-ghost" title="The 19-column Crucial Leads layout" onClick={()=>exp('leads')}>📥 Leads CSV</button><button className="btn btn-sm btn-ghost" onClick={()=>exp('json')}>📦 JSON</button><button className="btn btn-sm btn-success" onClick={()=>setCamp(true)}>📤 Campaign</button></>}</div></div>
+        <div style={{padding:'12px 16px 0',display:'flex',gap:8,flexWrap:'wrap'}}>
+          <select className="fsel" aria-label="Which run to show" style={{flex:1,minWidth:170}} value={focus.job||''} onChange={e=>setFocus({job:e.target.value||null})}><option value="">All data collected</option>{jobs.filter(j=>j.records||j.id===focus.job).map(j=><option key={j.id} value={j.id}>{fmtFull(j.created)} · {j.label} · {j.records}{j.org_id!==st.org.id?' · '+j.org:''}</option>)}</select>
+          <input className="fi" aria-label="Search results" style={{flex:1,minWidth:150}} placeholder="🔍 Search every field…" value={f.q} onChange={e=>u('q',e.target.value)}/>
+        </div>
+        <div style={{padding:'0 16px'}}><Toggle on={f.merged} onChange={()=>u('merged',!f.merged)} label="Merge duplicates" desc="One row per person, company or post, filled in from every source that found them"/></div>
+        {job&&<div style={{padding:'4px 16px 12px'}}><div style={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:8,fontSize:12,color:'var(--t2)'}}><span><Badge s={job.status}/> &nbsp;{job.records.toLocaleString()}{job.max?' of '+job.max.toLocaleString():''} records{!owner&&job.finished?' · charged '+money(job.charged):''}</span>{running&&job.origin!=='apify'&&<button className="btn btn-sm btn-danger" onClick={()=>stopJob(job)}>Stop</button>}</div>{running&&job.max>0&&<div className="progress-bar" style={{marginTop:8}}><div className="progress-fill" style={{width:Math.min(100,job.records/job.max*100)+'%',background:'linear-gradient(90deg,var(--ac),#06B6D4)'}}/></div>}{job.message&&<div style={{fontSize:11.5,color:job.records?'var(--t3)':'var(--wn)',marginTop:6}}>{job.message}</div>}</div>}
+        {!rows.length?<Empty icon="🔍" text={!data?'Loading…':running?'Waiting for the first records…':'No records here'} sub={data&&!running?'Start an extraction, choose another run or clear your filters.':''}/>:
+        view==='table'?<div className="table-wrap" style={{maxHeight:620,overflowY:'auto'}}><table><thead><tr>{!f.merged&&<th style={{width:26}}><input type="checkbox" aria-label="Select this page" checked={rows.every(r=>sel.has(r.id))} onChange={e=>setSel(p=>{const n=new Set(p);rows.forEach(r=>e.target.checked?n.add(r.id):n.delete(r.id));return n})} style={{accentColor:'var(--ac)'}}/></th>}<th/>{cols.map(k=>(<th key={k} style={{cursor:'pointer'}} aria-sort={sort[0]===k?(sort[1]==='asc'?'ascending':'descending'):undefined}><span {...act(()=>{setSort(([c,d])=>[k,c===k&&d==='desc'?'asc':'desc']);setPage(0)})}>{fields[k].l}{sort[0]===k?(sort[1]==='asc'?' ↑':' ↓'):''}</span></th>))}</tr></thead>
+          <tbody>{rows.map(r=>(<tr key={r.id} style={{cursor:'pointer',background:sel.has(r.id)?'var(--acs)':''}} onClick={e=>{if(!/^(INPUT|A)$/.test(e.target.tagName))setRow(r)}}>{!f.merged&&<td><input type="checkbox" aria-label="Select record" checked={sel.has(r.id)} onChange={()=>setSel(p=>{const n=new Set(p);n.has(r.id)?n.delete(r.id):n.add(r.id);return n})} style={{accentColor:'var(--ac)'}}/></td>}<td><button className="btn btn-sm btn-ghost btn-icon" aria-label="Open record" onClick={e=>{e.stopPropagation();setRow(r)}}><PI p={r.platform} sz={14}/></button></td>{cols.map(k=>(<td key={k} className={/userName|fullName/.test(k)?'td-bold':/emailId|contactNumber|Url|url|website/.test(k)?'td-mono':''} style={{whiteSpace:'nowrap',color:k==='emailId'&&r[k]?'var(--ok)':k==='contactNumber'&&r[k]?'var(--in)':undefined}}><Cell k={k} v={r[k]} t={fields[k].t}/>{k==='userName'&&r.seen&&<span title="Runs this was found in" style={{color:'var(--ac2)',fontWeight:400}}> ×{r.seen}</span>}</td>))}</tr>))}</tbody></table></div>:
+        <div className="card-b" style={{maxHeight:620,overflowY:'auto'}}><div className="sess-grid">{rows.map(r=>(<div key={r.id} className="sess-card" style={{cursor:'pointer'}} {...act(()=>setRow(r))}><div style={{display:'flex',gap:7,alignItems:'center',marginBottom:5}}><PI p={r.platform} sz={16}/><span style={{fontSize:12.5,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis'}}>{r.fullName||r.userName||r.companyName||r.title||'Record '+r.id}</span></div><div style={{fontSize:11.5,color:'var(--t3)',lineHeight:1.7,overflowWrap:'anywhere'}}>{r.jobTitle&&<div>{r.jobTitle.slice(0,60)}</div>}{r.companyName&&<div style={{color:'var(--ac2)'}}>💼 {r.companyName}</div>}{r.emailId&&<div style={{color:'var(--ok)'}}>📧 {r.emailId}</div>}{r.contactNumber&&<div style={{color:'var(--in)'}}>📱 {r.contactNumber}</div>}{r.text&&<div>{r.text.slice(0,90)}</div>}{r.followers!=null&&<div>{fmt(r.followers)} followers</div>}</div></div>))}</div></div>}
+        {data&&data.total>data.limit&&<div style={{display:'flex',justifyContent:'space-between',alignItems:'center',padding:'10px 16px',fontSize:12,color:'var(--t3)'}}><span>{(page*data.limit+1).toLocaleString()}–{Math.min(data.total,(page+1)*data.limit).toLocaleString()} of {data.total.toLocaleString()}</span><div style={{display:'flex',gap:5}}><button className="btn btn-sm btn-ghost" disabled={!page} onClick={()=>setPage(page-1)}>← Previous</button><button className="btn btn-sm btn-ghost" disabled={(page+1)*data.limit>=data.total} onClick={()=>setPage(page+1)}>Next →</button></div></div>}
+      </div>
+    </div>
+    <Modal open={!!row} onClose={()=>{setRow(null);setRaw(null)}} title="📋 Record" wide footer={owner&&row&&!raw&&<button className="btn btn-ghost" onClick={()=>run(async()=>setRaw(await get(`records/${row.id}/raw`)))}>Show original data</button>}>
+      {row&&<div><div style={{display:'flex',alignItems:'center',gap:12,marginBottom:16,padding:12,background:'var(--bgi)',borderRadius:10,border:'1px solid var(--bd)'}}><PI p={row.platform} sz={32}/><div style={{flex:1,minWidth:0}}><div style={{fontSize:15,fontWeight:800}}>{row.fullName||row.userName||row.title||row.companyName||'Record '+row.id} {row.isVerified==='TRUE'&&'✅'}</div><div style={{fontSize:12,color:'var(--t3)',marginTop:2}}>{[row.jobTitle,row.location].filter(Boolean).join(' · ')}</div></div>{row.followers!=null&&<div style={{textAlign:'right'}}><div className="td-mono" style={{fontSize:18,fontWeight:800,color:'var(--ac2)'}}>{fmt(row.followers)}</div><div style={{fontSize:11,color:'var(--t3)'}}>followers</div></div>}</div>
+        <div style={{display:'grid',gridTemplateColumns:'1fr',gap:3}}>{Object.keys(fields).filter(k=>row[k]!=null).map(k=>(<div key={k} style={{display:'flex',justifyContent:'space-between',gap:16,padding:'6px 10px',background:'var(--bgi)',borderRadius:4}}><span style={{fontSize:11.5,color:'var(--t3)',fontWeight:600,flexShrink:0}}>{fields[k].l}</span><span className="td-mono" style={{textAlign:'right',overflowWrap:'anywhere'}}>{fields[k].t==='url'?<a href={row[k]} target="_blank" rel="noopener noreferrer" style={{color:'var(--in)'}}>{row[k]}</a>:fields[k].t==='bool'?(row[k]==='TRUE'?'Yes':'No'):String(row[k])}</span></div>))}</div>
+        {raw&&<pre className="term term-body" style={{marginTop:14,color:'#8892AD',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{JSON.stringify(raw,null,2)}</pre>}</div>}</Modal>
+    {camp&&<SendModal st={st} sources={mine} query={{...query,ids:sel.size?[...sel].join(','):''}} count={chosen} rows={rows} onClose={()=>setCamp(false)} done={()=>{setCamp(false);go('campaigns')}}/>}
+  </div>);
+}
+
+const SEND_COLS=[['profileUrl','Profile links'],['emailId','Emails'],['userName','Usernames'],['website','Websites'],['companyName','Company names'],['url','Post / page links'],['contactNumber','Phone numbers'],['fullName','Full names']];
+function SendModal({sources,query,count,rows,onClose,done}){
+  const [list]=useData('campaigns');const usable=sources.filter(s=>s.needsTarget);
+  const [dest,setDest]=useState('new');const [name,setName]=useState('');const [src,setSrc]=useState(usable[0]?usable[0].id:'');const [batch,setBatch]=useState(50);const [per,setPer]=useState(1);
+  const [col,setCol]=useState((SEND_COLS.find(([k])=>rows.some(r=>r[k]!=null))||['profileUrl'])[0]);const [busy,run]=useAction();
+  const go=()=>run(async()=>{const b={query:Object.fromEntries(Object.entries(query).filter(([,v])=>v)),column:col};if(dest==='new')await send('campaigns',{...b,source:src,name,batch,perTarget:per});else await send(`campaigns/${dest}/targets`,b);done()},'Added to campaign');
+  return(<Modal open onClose={onClose} title="📤 Send to Campaign" footer={<><button className="btn btn-ghost" onClick={onClose}>Cancel</button><button className="btn btn-success" disabled={busy||(dest==='new'&&!src)} onClick={go}>📤 Send {count.toLocaleString()} records</button></>}>
+    <div className="toggle-desc" style={{marginBottom:14}}>A campaign feeds these records into another source, batch by batch, to add what is missing. For example: profile links in, emails out.</div>
+    <F l="Destination"><select className="fsel" value={dest} onChange={e=>setDest(e.target.value)}><option value="new">＋ New campaign</option>{(list||[]).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></F>
+    <F l="What to send" hint={`${rows.filter(r=>r[col]!=null).length} of the ${rows.length} records on this page have it`}><select className="fsel" value={col} onChange={e=>setCol(e.target.value)}>{SEND_COLS.map(([k,l])=><option key={k} value={k}>{l}</option>)}</select></F>
+    {dest==='new'&&<><F l="Source to run them through"><select className="fsel" value={src} onChange={e=>setSrc(e.target.value)}>{usable.map(s=><option key={s.id} value={s.id}>{pf(s.platform).name} · {s.label}</option>)}</select></F><F l="Campaign name"><input className="fi" value={name} placeholder="Find emails for May leads" onChange={e=>setName(e.target.value)}/></F>
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><F l="Targets per batch"><input className="fi" type="number" min="1" max="1000" value={batch} onChange={e=>setBatch(e.target.value)}/></F><F l="Results per target"><input className="fi" type="number" min="1" max="1000" value={per} onChange={e=>setPer(e.target.value)}/></F></div></>}
+  </Modal>);
+}
+
+// ═══════ PAGE: CAMPAIGNS ═══════
+const statusColor=s=>({running:'var(--ok)',paused:'var(--wn)',completed:'#06B6D4',stopped:'var(--er)'}[s]||'var(--t3)');
+function CampaignsPage({tick,openJob,go,sources}){
+  const [list,load]=useData('campaigns',tick);const [open,setOpen]=useState(null);const [tab,setTab]=useState('all');const [,run]=useAction();const [modal,setModal]=useState(false);
+  if(!list)return <div className="page"><Empty icon="⏳" text="Loading…"/></div>;
+  const n=s=>s==='all'?list.length:list.filter(c=>c.status===s).length,shown=tab==='all'?list:list.filter(c=>c.status===tab);
+  const doit=(c,a,msg)=>{if(a!=='delete'||confirm(`Delete "${c.name}"? The data it collected stays.`))run(async()=>{await send(`campaigns/${c.id}/${a}`);load()},msg)};
+  return(<div className="page"><Head t="Campaigns & Processes" s="Run a saved list through any source in batches. Every target ends as found, not found or failed."><button className="btn btn-primary" onClick={()=>setModal(true)}>＋ New Campaign</button></Head>
+    <Stats items={[{l:'Total',v:n('all'),c:'var(--t1)'},{l:'Running',v:n('running'),c:'var(--ok)'},{l:'Paused',v:n('paused'),c:'var(--wn)'},{l:'Completed',v:n('completed'),c:'#06B6D4'},{l:'Records found',v:fmt(list.reduce((s,c)=>s+c.records,0)),c:'var(--ac2)'}]}/>
+    <div className="tabs" style={{overflowX:'auto'}}>{['all','running','paused','ready','completed','stopped'].map(t=>(<div key={t} className={`tab ${tab===t?'active':''}`} {...act(()=>setTab(t))}>{t[0].toUpperCase()+t.slice(1)} ({n(t)})</div>))}</div>
+    {!shown.length?<div className="card"><Empty icon="🎯" text={list.length?`No campaigns are ${tab}`:'No campaigns yet'} sub={list.length?'':'Paste a list of targets here, or send records from Data Extraction.'}/></div>:shown.map(c=>{const k=c.counts,total=Object.values(k).reduce((a,b)=>a+b,0),past=(k.done||0)+(k.no_match||0)+(k.failed||0),pct=total?Math.round(past/total*100):0,ex=open===c.id;return(
+      <div key={c.id} className="card" style={{borderLeft:`3px solid ${statusColor(c.status)}`,marginBottom:12}}>
+        <div className="card-h" style={{flexWrap:'wrap',gap:10}}><div style={{display:'flex',alignItems:'center',gap:10,flex:1,minWidth:200,cursor:'pointer'}} aria-expanded={ex} {...act(()=>setOpen(ex?null:c.id))}><PI p={c.platform} sz={22}/><div><div style={{display:'flex',alignItems:'center',gap:8}}><span style={{fontSize:13,fontWeight:700}}>{c.name}</span><span className="cat-badge" style={{color:statusColor(c.status),background:'var(--bg4)'}}>{c.status}</span></div><div style={{fontSize:11,color:'var(--t3)',marginTop:2}}>{c.label} · {total.toLocaleString()} targets · {fmt(c.records)} records {ex?'▾':'▸'}</div></div></div>
+          <div style={{display:'flex',gap:6}}>{c.status==='running'?<><button className="btn btn-sm btn-warning" onClick={()=>doit(c,'pause','Paused. The current batch will finish.')}>⏸ Pause</button><button className="btn btn-sm btn-danger" onClick={()=>doit(c,'stop','Stopped')}>⏹ Stop</button></>:<>{k.queued>0&&<button className="btn btn-sm btn-primary" onClick={()=>doit(c,'start','Campaign started')}>▶ {past?'Resume':'Start'}</button>}{(k.failed>0||k.no_match>0)&&<button className="btn btn-sm btn-ghost" onClick={()=>doit(c,'retry','Trying those again')}>🔄 Retry {(k.failed||0)+(k.no_match||0)}</button>}<button className="btn btn-sm btn-danger" onClick={()=>doit(c,'delete','Deleted')}>🗑 Delete</button></>}</div></div>
+        <div style={{padding:'0 20px 12px'}}><div className="progress-bar"><div className="progress-fill" style={{width:pct+'%',background:statusColor(c.status)}}/></div><div style={{fontSize:11.5,marginTop:6,color:'var(--t3)'}}>{pct}% · {k.done||0} found · {k.no_match||0} not found · {k.failed||0} failed · {(k.queued||0)+(k.running||0)} to go</div>{c.message&&<div style={{color:'var(--wn)',fontSize:12,marginTop:6}}>Paused: {c.message}</div>}</div>
+        {ex&&<div className="card-b" style={{borderTop:'1px solid var(--bd)'}}><div className="g2" style={{marginBottom:0}}><div><div className="fl">Batches</div>{c.jobs.length?c.jobs.map(j=>(<div key={j.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'7px 0',borderBottom:'1px solid var(--bd)',fontSize:12,color:'var(--t2)'}}><span><Badge s={j.status}/> &nbsp;{j.targets.length} targets → {j.records} records</span>{j.records>0&&<button className="btn btn-sm btn-ghost" onClick={()=>openJob(j)}>Open data</button>}</div>)):<div className="toggle-desc">Not started</div>}</div><Targets id={c.id} tick={tick}/></div></div>}
+      </div>)})}
+    {modal&&<NewCampaign sources={sources.filter(s=>s.enabled&&s.needsTarget)} onClose={()=>setModal(false)} done={()=>{setModal(false);load()}}/>}
+  </div>);
+}
+const Targets=({id,tick})=>{const [t]=useData(`campaigns/${id}/targets`,tick);return <div><div className="fl">Targets{t&&t.length===500?' (first 500)':''}</div><div style={{maxHeight:260,overflowY:'auto'}}>{(t||[]).map((x,i)=>(<div key={i} style={{display:'flex',justifyContent:'space-between',gap:10,padding:'6px 0',borderBottom:'1px solid var(--bd)'}}><span className="td-mono" style={{overflowWrap:'anywhere',color:'var(--t2)'}}>{x.value}</span><Badge s={x.status==='done'?'completed':x.status}/></div>))}</div></div>};
+function NewCampaign({sources,onClose,done}){
+  const [b,sB]=useState({name:'',source:sources[0]?sources[0].id:'',t:'',batch:50,perTarget:1});const u=(k,v)=>sB(p=>({...p,[k]:v}));const [busy,run]=useAction();const t=lines(b.t);
+  return(<Modal open onClose={onClose} title="＋ New Campaign" footer={<button className="btn btn-primary" disabled={busy||!t.length||!b.source} onClick={()=>run(async()=>{await send('campaigns',{...b,targets:t});done()},'Campaign created')}>Create with {t.length} targets</button>}>
+    {!sources.length&&<div className="toggle-desc" style={{color:'var(--wn)',marginBottom:12}}>There is no source yet that accepts targets.</div>}
+    <F l="Campaign name"><input className="fi" value={b.name} onChange={e=>u('name',e.target.value)}/></F><F l="Source"><select className="fsel" value={b.source} onChange={e=>u('source',e.target.value)}>{sources.map(s=><option key={s.id} value={s.id}>{pf(s.platform).name} · {s.label}</option>)}</select></F><F l="Targets, one per line"><textarea className="ftx" rows={7} value={b.t} onChange={e=>u('t',e.target.value)}/></F>
+    <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><F l="Targets per batch"><input className="fi" type="number" min="1" max="1000" value={b.batch} onChange={e=>u('batch',e.target.value)}/></F><F l="Results per target"><input className="fi" type="number" min="1" max="1000" value={b.perTarget} onChange={e=>u('perTarget',e.target.value)}/></F></div></Modal>);
+}
+
+// ═══════ PAGE: SOURCES (owner) ═══════
+function SourcesPage({sources,reload,want,clearWant,st,go}){
+  const [plat,setPlat]=useState('all');const [open,setOpen]=useState(null);const [adding,setAdding]=useState(want||null);const [map,setMap]=useState(null);const [,run]=useAction();
+  useEffect(()=>{if(want){setAdding(want);clearWant()}},[want]);
+  const plats=[...new Set(sources.map(s=>s.platform))],shown=plat==='all'?sources:sources.filter(s=>s.platform===plat);
+  const save=(s,b,msg)=>run(async()=>{const r=await send('sources/'+s.id,b);await reload();return r},msg);
+  return(<div className="page"><Head t="Source Manager" s="Put any actor behind your own name and price. Clients see only what you switch on and price."><button className="btn btn-primary" onClick={()=>setAdding(' ')}>＋ Add Source</button></Head>
+    <div className="g2 side"><div className="card" style={{height:'fit-content'}}><div className="card-h"><div className="card-t">Platforms</div></div><div style={{padding:6}}>{['all',...plats].map(k=>(<div key={k} className={`nav-item ${plat===k?'active':''}`} {...act(()=>setPlat(k))}>{k!=='all'&&<PI p={k} sz={18}/>}<span style={{flex:1}}>{k==='all'?'All platforms':pf(k).name}</span><span className="td-mono">{k==='all'?sources.length:sources.filter(s=>s.platform===k).length}</span></div>))}</div></div>
+      <div className="card"><div className="card-h"><div className="card-t">{shown.filter(s=>s.enabled&&s.price!=null).length} for sale · {shown.length} connected</div></div><div className="card-b" style={{paddingTop:4}}>
+        {!shown.length&&<Empty icon="🧩" text="No sources connected" sub={st.connected?'Add one from the live Apify Store. Actors you have already run are added by themselves.':'Browse and add actors now. Connect Apify in Settings to run them.'}><button className="btn btn-primary" onClick={()=>setAdding(' ')}>Find an actor</button></Empty>}
+        {shown.map(s=>(<div className="feat-item" key={s.id}><div style={{display:'flex',alignItems:'center',gap:12}}><PI p={s.platform} sz={26}/><div style={{flex:1,minWidth:0,cursor:'pointer'}} aria-expanded={open===s.id} {...act(()=>setOpen(open===s.id?null:s.id))}><div style={{display:'flex',alignItems:'center',gap:8,flexWrap:'wrap'}}><span style={{fontSize:13,fontWeight:600}}>{s.label}</span><span className="cat-badge" style={{background:s.price==null?'var(--wng)':'var(--okg)',color:s.price==null?'var(--wn)':'var(--ok)'}}>{s.price==null?'Only you · no price':money(s.price)+' per 1k'}</span></div><div style={{fontSize:11.5,color:'var(--t3)',marginTop:3}}>{s.actor} · you pay {s.pricing.label||'?'} {open===s.id?'▾':'▸'}</div></div><Switch on={s.enabled} label={'Switch '+s.label+' on or off'} onChange={()=>save(s,{enabled:!s.enabled},s.enabled?'Switched off':'Switched on')}/></div>
+          {open===s.id&&<SourceForm key={s.id} s={s} save={save} onMap={()=>setMap(s)}/>}</div>))}
+      </div></div></div>
+    {adding&&<AddSource q={adding.trim()} sources={sources} onClose={()=>setAdding(null)} added={async s=>{setAdding(null);await reload();setPlat('all');setOpen(s.id)}}/>}
+    {map&&<MappingModal s={map} fields={st.fields} onClose={()=>setMap(null)} save={async m=>{const r=await save(map,{mapping:m},r=>`Format saved. ${r.remapped} stored records updated.`);if(r)setMap(null)}}/>}
+  </div>);
+}
+function SourceForm({s,save,onMap}){
+  const [b,sB]=useState({label:s.label,platform:s.platform,price:s.price==null?'':s.price/1e6,max_cost:s.max_cost,target_field:s.target_field||'',limit_field:s.limit_field||'',input:JSON.stringify(s.input,null,2)});const u=(k,v)=>sB(p=>({...p,[k]:v}));const toast=useContext(Toasts);
+  const cost=s.pricing.per1k,margin=b.price!==''&&cost!=null&&+b.price?Math.round((b.price-cost)/b.price*100):null;
+  const go=()=>{let input;try{input=JSON.parse(b.input||'{}')}catch(e){return toast('Fixed inputs are not valid JSON','err')}save(s,{...b,input,price:b.price===''?null:b.price},'Saved')};
+  return(<div style={{marginTop:14,padding:16,background:'var(--bgi)',border:'1px solid var(--bd)',borderRadius:8}}>
+    <div className="feat-expanded" style={{margin:0,padding:0,border:0,rowGap:14}}>
+      <F l="Name clients see"><input className="fi" value={b.label} onChange={e=>u('label',e.target.value)}/></F><F l="Platform"><input className="fi" list="plats" value={b.platform} onChange={e=>u('platform',e.target.value)}/><datalist id="plats">{Object.keys(PLATFORMS).map(k=><option key={k} value={k}/>)}</datalist></F>
+      <F l="Your price per 1,000 ($)" hint={b.price===''?'Empty = only you can use it':margin==null?'Vendor cost depends on usage':margin<0?`Loses money: vendor charges $${+cost.toFixed(2)}`:`About ${margin}% margin over $${+cost.toFixed(2)} vendor cost`}><input className="fi" type="number" min="0" step="0.01" value={b.price} onChange={e=>u('price',e.target.value)}/></F>
+      <F l="Target goes into"><select className="fsel" value={b.target_field} onChange={e=>u('target_field',e.target.value)}><option value="">No target needed</option>{s.inputFields.map(f=><option key={f.key} value={f.key}>{f.key}</option>)}</select></F><F l="Result count goes into"><select className="fsel" value={b.limit_field} onChange={e=>u('limit_field',e.target.value)}><option value="">Not supported</option>{s.inputFields.filter(f=>/integer|number/.test(f.type)).map(f=><option key={f.key} value={f.key}>{f.key}</option>)}</select></F>
+      <F l="Most one run may cost ($)" hint="For pay-per-event actors. Not a cap on usage-billed ones."><input className="fi" type="number" min="0.01" step="0.5" value={b.max_cost} onChange={e=>u('max_cost',e.target.value)}/></F></div>
+    <F l="Fixed inputs sent with every run (JSON)" hint={'This actor accepts: '+(s.inputFields.map(f=>f.key+(f.required?'*':'')).join(', ')||'unknown')} style={{margin:'14px 0'}}><textarea className="ftx" rows={4} spellCheck="false" style={{fontFamily:"'JetBrains Mono'"}} value={b.input} onChange={e=>u('input',e.target.value)}/></F>
+    <div style={{display:'flex',gap:8,flexWrap:'wrap'}}><button className="btn btn-primary" onClick={go}>Save</button><button className="btn btn-ghost" onClick={onMap}>🔀 Output format</button><a className="btn btn-ghost" style={{textDecoration:'none'}} href={'https://apify.com/'+s.actor} target="_blank" rel="noopener noreferrer">Actor page ↗</a></div></div>);
+}
+function AddSource({q:q0,sources,onClose,added}){
+  const [q,setQ]=useState(q0);const [res,setRes]=useState(null);const [busy,run]=useAction();const have=new Set(sources.map(s=>s.actor_id));
+  const look=()=>run(async()=>setRes(await get('market?'+qs({q}))));useEffect(()=>{if(q0)look()},[]);
+  return(<Modal open onClose={onClose} title="＋ Add a source from the live Apify Store" wide={820}>
+    <form style={{display:'flex',gap:8,marginBottom:14}} onSubmit={e=>{e.preventDefault();look()}}><input className="fi" autoFocus aria-label="Search actors" placeholder="Search, or paste an actor link or user/name" value={q} onChange={e=>setQ(e.target.value)}/><button className="btn btn-primary" disabled={busy||!q.trim()}>{busy?'…':'Search'}</button></form>
+    {res&&!res.length&&<Empty icon="🔍" text="No actors found"/>}
+    {(res||[]).map(a=>(<div key={a.actor_id} className="proc-card" style={{display:'flex',gap:12,alignItems:'center'}}><PI p={a.platform} sz={28}/><div style={{flex:1,minWidth:0}}><div style={{fontWeight:600,fontSize:13}}>{a.title}</div><div style={{fontSize:11.5,color:'var(--t3)'}}>{a.actor_name}{a.rating?` · ★ ${(+a.rating).toFixed(1)}`:''}{a.users!=null?` · ${fmt(a.users)} users this month`:''}{a.success!=null?` · ${a.success}% of runs succeed`:''}</div><div style={{fontSize:11.5,color:'var(--t2)',marginTop:4}}>{a.description.slice(0,150)}</div><div className="td-mono" style={{color:'var(--ac2)',marginTop:4}}>{a.pricing.label}</div></div>
+      <button className="btn btn-sm btn-success" disabled={busy} onClick={()=>run(async()=>added(await send('sources',{actor:a.actor_name})),'Source added. Give it a price to sell it.')}>{have.has(a.actor_id)?'＋ Add again':'＋ Add'}</button></div>))}
+  </Modal>);
+}
+function MappingModal({s,fields,onClose,save}){
+  const [d]=useData(`sources/${s.id}/sample`);const [m,setM]=useState(s.mapping);const paths=d?Object.keys(d.paths).sort():[];
+  return(<Modal open onClose={onClose} wide={860} title={`🔀 Output format — ${s.label}`} footer={<><button className="btn btn-ghost" onClick={()=>setM({})}>Back to automatic</button><button className="btn btn-primary" onClick={()=>save(m)}>Save and update stored data</button></>}>
+    {!d?<Empty icon="⏳" text="Loading…"/>:!d.rows?<Empty icon="🔀" text="Run this source once first" sub="The columns are then matched to what the actor really returns."/>:<>
+      <div className="toggle-desc" style={{marginBottom:12}}>Left: your format, the same for every source. Right: where this actor puts it, checked on {d.rows} stored rows. Change any that are wrong or empty.</div>
+      <div className="table-wrap"><table><thead><tr><th>Your column</th><th>Read from</th><th>Example</th><th>Filled</th></tr></thead><tbody>{Object.keys(fields).map(k=>{const v=k in m?m[k]:null,path=v??d.used[k];return(<tr key={k}><td className="td-bold">{fields[k].l}</td><td><select className="fsel" aria-label={fields[k].l} style={{minWidth:210,padding:'6px 30px 6px 10px'}} value={v==null?'auto':v} onChange={e=>setM(p=>{const n={...p};if(e.target.value==='auto')delete n[k];else n[k]=e.target.value;return n})}><option value="auto">Automatic{d.used[k]&&!(k in m)?': '+d.used[k]:''}</option><option value="">Leave empty</option>{paths.map(p=><option key={p} value={p}>{p}</option>)}</select></td><td className="td-mono" style={{maxWidth:220,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{(path&&d.paths[path])||'—'}</td><td className="td-mono" style={{color:d.fill[k]?'var(--ok)':'var(--t3)'}}>{Math.round((d.fill[k]||0)/d.rows*100)}%</td></tr>)})}</tbody></table></div></>}
+  </Modal>);
+}
+
+// ═══════ PAGE: AUTOMATION ENGINE (repeating extractions) ═══════
+function AutomationPage({sources,tick}){
+  const [list,load]=useData('schedules',tick);const [modal,setModal]=useState(false);const [busy,run]=useAction();const usable=sources.filter(s=>s.enabled);
+  const [b,sB]=useState({source:'',t:'',max:100,every:24});const u=(k,v)=>sB(p=>({...p,[k]:v}));const src=usable.find(s=>s.id===b.source)||usable[0];
+  const every=h=>h%168===0?(h===168?'week':h/168+' weeks'):h%24===0?(h===24?'day':h/24+' days'):h===1?'hour':h+' hours';
+  return(<div className="page"><Head t="Automation Engine" s="Extractions that repeat by themselves while the app is running"><button className="btn btn-primary" disabled={!usable.length} onClick={()=>setModal(true)}>＋ New Automation</button></Head>
+    <Card t={`⚡ ${(list||[]).filter(s=>s.enabled).length} active`}>{!list?<Empty icon="⏳" text="Loading…"/>:!list.length?<Empty icon="⚡" text="Nothing is automated yet" sub="Set a source to run every hour, day or week. New data flows to your exports, API and webhooks."/>:list.map(s=>(<div className="feat-item" key={s.id} style={{display:'flex',alignItems:'center',gap:12,flexWrap:'wrap'}}><PI p={s.platform} sz={24}/><div style={{flex:1,minWidth:200}}><div style={{fontSize:13,fontWeight:600}}>{s.label}</div><div style={{fontSize:11.5,color:'var(--t3)',marginTop:3}}>Every {every(s.every_hours)} · up to {s.max_items.toLocaleString()} results · {s.targets.slice(0,3).join(', ')}{s.targets.length>3?` +${s.targets.length-3}`:''}</div><div style={{fontSize:11.5,color:s.message?'var(--wn)':'var(--t2)',marginTop:3}}>{s.message?'Last try failed: '+s.message:s.enabled?'Next: '+fmtFull(s.next_at):'Switched off'}</div></div><Switch on={s.enabled} label={'Automation for '+s.label} onChange={()=>run(async()=>{await send('schedules/'+s.id,{enabled:!s.enabled});load()})}/><button className="btn btn-sm btn-danger btn-icon" aria-label="Delete automation" onClick={()=>confirm('Delete this automation?')&&run(async()=>{await send(`schedules/${s.id}/delete`);load()})}>✕</button></div>))}</Card>
+    <Modal open={modal} onClose={()=>setModal(false)} title="＋ New Automation" footer={<button className="btn btn-primary" disabled={busy||!src||(src.needsTarget&&!lines(b.t).length)} onClick={()=>run(async()=>{await send('schedules',{source:src.id,targets:lines(b.t),max:b.max,every:b.every});setModal(false);load()},'Automation created. The first run starts now.')}>Create and run now</button>}>
+      <F l="Source"><select className="fsel" value={src?src.id:''} onChange={e=>u('source',e.target.value)}>{usable.map(s=><option key={s.id} value={s.id}>{pf(s.platform).name} · {s.label}</option>)}</select></F>{src&&src.needsTarget&&<F l="Targets, one per line"><textarea className="ftx" value={b.t} onChange={e=>u('t',e.target.value)}/></F>}
+      <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}}><F l="Repeat"><select className="fsel" value={b.every} onChange={e=>u('every',+e.target.value)}>{[1,6,12,24,72,168,672].map(h=><option key={h} value={h}>Every {every(h)}</option>)}</select></F><F l="Results per run"><input className="fi" type="number" min="1" value={b.max} onChange={e=>u('max',e.target.value)}/></F></div>
+      {src&&src.price!=null&&<div className="spintax-preview" style={{fontStyle:'normal'}}>Up to {money(Math.ceil(src.price*b.max/1000))} per run at {money(src.price)} per 1,000.</div>}</Modal></div>);
+}
+
+// ═══════ PAGE: CLIENTS ═══════
+function ClientsPage({st,tick}){
+  const owner=st.org.kind==='owner';const [list,load]=useData('clients',tick);const [modal,setModal]=useState(null);const [busy,run]=useAction();
+  const [b,sB]=useState({});const u=(k,v)=>sB(p=>({...p,[k]:v}));const open=(m,o)=>{sB({kind:'client',o});setModal(m)};const done=()=>{setModal(null);load()};
+  return(<div className="page"><Head t={owner?'Clients & Agencies':'Your Clients'} s={owner?'Clients buy from you directly. Agencies resell under their own brand, with their own clients and markup.':`Your clients see your brand and pay your price: wholesale plus ${st.org.markup}%. Change it in Settings.`}><button className="btn btn-primary" onClick={()=>open('add')}>＋ Add {owner?'Account':'Client'}</button></Head>
+    <div className="card">{!list?<Empty icon="⏳" text="Loading…"/>:!list.length?<Empty icon="🏢" text="No accounts yet" sub="Add one, give it credit, and send them the sign-in link."/>:<div className="table-wrap"><table><thead><tr><th>Name</th><th>Type</th>{owner&&<th>Belongs to</th>}<th>Sign-in email</th><th>Credit</th><th>Runs</th><th>Records</th><th>Status</th><th>Actions</th></tr></thead><tbody>{list.map(o=>(<tr key={o.id}><td className="td-bold">{o.name}{o.host&&<div className="toggle-desc">{o.host}</div>}</td><td>{o.kind==='agency'?`Agency · +${o.markup}%`:'Client'}</td>{owner&&<td>{o.parent}</td>}<td className="td-mono">{o.email}</td><td className="td-mono" style={{color:o.balance>0?'var(--ok)':'var(--wn)',fontWeight:700}}>{money(o.balance)}</td><td className="td-mono">{fmt(o.runs)}</td><td className="td-mono">{fmt(o.records)}</td><td><Badge s={o.active?'active':'paused'}/></td><td><div style={{display:'flex',gap:4}}><button className="btn btn-sm btn-success" onClick={()=>open('credit',o)}>＋ Credit</button><button className="btn btn-sm btn-ghost" onClick={()=>open('pass',o)}>Password</button><button className={`btn btn-sm ${o.active?'btn-warn':'btn-success'}`} onClick={()=>(!o.active||confirm(`Pause ${o.name}? They are signed out and cannot run anything.`))&&run(async()=>{await send('clients/'+o.id,{active:!o.active});load()})}>{o.active?'Pause':'Resume'}</button></div></td></tr>))}</tbody></table></div>}</div>
+    <Modal open={modal==='add'} onClose={()=>setModal(null)} title="＋ Add Account" footer={<button className="btn btn-primary" disabled={busy} onClick={()=>run(async()=>{await send('clients',b);done()},'Account created')}>Create</button>}>
+      {owner&&<F l="Type"><select className="fsel" value={b.kind} onChange={e=>u('kind',e.target.value)}><option value="client">Client: an individual or company buying data</option><option value="agency">Agency: resells under its own brand</option></select></F>}
+      <F l="Name"><input className="fi" value={b.name||''} onChange={e=>u('name',e.target.value)}/></F><F l="Sign-in email"><input className="fi" type="email" autoComplete="off" value={b.email||''} onChange={e=>u('email',e.target.value)}/></F><F l="First password" hint="At least 10 characters. Share it privately; they can change it in Settings."><input className="fi" type="password" autoComplete="new-password" value={b.password||''} onChange={e=>u('password',e.target.value)}/></F></Modal>
+    <Modal open={modal==='credit'} onClose={()=>setModal(null)} title={`Credit for ${b.o?b.o.name:''}`} footer={<button className="btn btn-success" disabled={busy||!+b.credit} onClick={()=>run(async()=>{await send('clients/'+b.o.id,{credit:b.credit,note:b.note});done()},'Credit updated')}>Apply</button>}>
+      <div className="toggle-desc" style={{marginBottom:12}}>Records what they paid you, by whatever method you use. No card is charged here. Use a minus to take credit back.</div><F l="Amount ($)"><input className="fi" type="number" step="1" value={b.credit||''} onChange={e=>u('credit',e.target.value)}/></F><F l="Note"><input className="fi" placeholder="Invoice 104" value={b.note||''} onChange={e=>u('note',e.target.value)}/></F></Modal>
+    <Modal open={modal==='pass'} onClose={()=>setModal(null)} title={`New password for ${b.o?b.o.name:''}`} footer={<button className="btn btn-primary" disabled={busy} onClick={()=>run(async()=>{await send('clients/'+b.o.id,{password:b.password});done()},'Password changed. They have been signed out.')}>Change password</button>}><F l="New password"><input className="fi" type="password" autoComplete="new-password" value={b.password||''} onChange={e=>u('password',e.target.value)}/></F></Modal></div>);
+}
+
+// ═══════ PAGE: DATA DELIVERY ═══════
+function DeliveryPage({tick}){
+  const [d,load]=useData('delivery',tick);const [key,setKey]=useState(null);const [name,setName]=useState('');const [url,setUrl]=useState('');const [show,setShow]=useState(null);const [busy,run]=useAction();
+  if(!d)return <div className="page"><Empty icon="⏳" text="Loading…"/></div>;
+  const o=location.origin;
+  return(<div className="page"><Head t="Data Delivery" s="Get the same clean format by download, API or automatic push"/>
+    <div className="g2"><div><Card t="🔑 API keys"><form style={{display:'flex',gap:8,marginBottom:12}} onSubmit={e=>{e.preventDefault();run(async()=>{const r=await send('keys',{name});setKey(r.key);setName('');load()})}}><input className="fi" aria-label="Key name" placeholder="Name, like CRM import" value={name} onChange={e=>setName(e.target.value)}/><button className="btn btn-primary" disabled={busy}>Create key</button></form>
+        {key&&<div className="spintax-preview" style={{fontStyle:'normal',marginBottom:12}}>Copy this now. It is not shown again.<div className="td-mono" style={{marginTop:6,overflowWrap:'anywhere',userSelect:'all'}}>{key}</div></div>}
+        {d.keys.map(k=>(<div key={k.id} style={{display:'flex',alignItems:'center',justifyContent:'space-between',padding:'9px 0',borderBottom:'1px solid var(--bd)'}}><div><div style={{fontSize:12.5,fontWeight:600}}>{k.name} <span className="td-mono" style={{color:'var(--t3)'}}>{k.hint}</span></div><div className="toggle-desc">{k.last_used?'Last used '+fmtFull(k.last_used):'Never used'}</div></div><button className="btn btn-sm btn-danger" onClick={()=>confirm(`Delete "${k.name}"? Anything using it stops working.`)&&run(async()=>{await send(`keys/${k.id}/delete`);load()})}>Delete</button></div>))}</Card>
+      <Card t="📖 Using the API"><pre className="term term-body" style={{color:'#8892AD',whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{`# Header for every call\nAuthorization: Bearer YOUR_KEY\n\n# What you can run\nGET  ${o}/api/sources\n\n# Start a run\nPOST ${o}/api/jobs\n{"source":"ID","targets":["name"],"max":100}\n\n# Follow it, then read or download it\nGET  ${o}/api/jobs/ID\nGET  ${o}/api/records?job=ID&page=0&limit=1000\nGET  ${o}/api/export?job=ID&format=csv\n\n# format: csv, leads, json or ndjson\n# filters: q, platform, type, email=1, phone=1,\n#          fmin, fmax, merged=1`}</pre></Card></div>
+      <div><Card t="🚚 Push to a web address"><div className="toggle-desc" style={{marginBottom:10}}>Every finished run is sent there as JSON, 500 records at a time. Works with Zapier, Make, n8n, a CRM or your own server.</div><form style={{display:'flex',gap:8,marginBottom:12}} onSubmit={e=>{e.preventDefault();run(async()=>{await send('webhooks',{url});setUrl('');load()},'Address added')}}><input className="fi" type="url" aria-label="Webhook address" placeholder="https://…" value={url} onChange={e=>setUrl(e.target.value)}/><button className="btn btn-primary" disabled={busy||!url}>Add</button></form>
+        {d.webhooks.map(w=>(<div key={w.id} style={{padding:'9px 0',borderBottom:'1px solid var(--bd)'}}><div style={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:8}}><span className="td-mono" style={{overflowWrap:'anywhere'}}>{w.url}</span><div style={{display:'flex',gap:4}}><button className="btn btn-sm btn-ghost" onClick={()=>setShow(show===w.id?null:w.id)}>Secret</button><button className="btn btn-sm btn-danger" onClick={()=>confirm('Stop sending to this address?')&&run(async()=>{await send(`webhooks/${w.id}/delete`);load()})}>Delete</button></div></div>{show===w.id&&<div className="toggle-desc" style={{overflowWrap:'anywhere'}}>X-Data-Signature = HMAC-SHA256 of "timestamp.body" with this secret:<br/><span className="td-mono" style={{userSelect:'all'}}>{w.secret}</span></div>}</div>))}</Card>
+        <Card t="📋 Delivery log" pad={false}>{d.log.length?<div className="table-wrap"><table><thead><tr><th>Source</th><th>Status</th><th>Sent</th><th>Details</th><th/></tr></thead><tbody>{d.log.map(l=>(<tr key={l.id}><td className="td-bold">{l.label}</td><td><Badge s={l.status}/></td><td className="td-mono">{l.sent}</td><td>{l.message||fmtFull(l.finished_at)}</td><td>{['failed','retrying'].includes(l.status)&&<button className="btn btn-sm btn-ghost" onClick={()=>run(async()=>{await send(`deliveries/${l.id}/retry`);load()})}>Retry now</button>}</td></tr>))}</tbody></table></div>:<Empty icon="🚚" text="Nothing delivered yet"/>}</Card></div></div></div>);
+}
+
+// ═══════ PAGE: ACTIVITY LOG ═══════
+function ActivityPage({jobs,st,openJob,stopJob}){
+  const [q,setQ]=useState('');const [plat,setPlat]=useState('');const [stat,setStat]=useState('');
+  const shown=jobs.filter(j=>(!plat||j.platform===plat)&&(!stat||j.status===stat)&&(!q||[j.label,j.org,j.message,...j.targets].join(' ').toLowerCase().includes(q.toLowerCase())));
+  return(<div className="page"><Head t="Activity Log" s={`Latest ${jobs.length} runs${st.org.kind==='owner'?', including the ones started in Apify':''}`}/>
+    <Stats items={[['completed','var(--ok)'],['running','var(--in)'],['queued','var(--cy)'],['empty','var(--wn)'],['failed','var(--er)'],['stopped','var(--t2)']].map(([s,c])=>({l:STATUS[s]||s,v:jobs.filter(j=>j.status===s).length,c}))}/>
+    <div className="adv-search"><div className="adv-search-row"><F l="Search" style={{flex:2}}><input className="fi" placeholder="Source, target, account or detail" value={q} onChange={e=>setQ(e.target.value)}/></F><F l="Platform"><select className="fsel" value={plat} onChange={e=>setPlat(e.target.value)}><option value="">All platforms</option>{[...new Set(jobs.map(j=>j.platform))].map(k=><option key={k} value={k}>{pf(k).name}</option>)}</select></F><F l="Status"><select className="fsel" value={stat} onChange={e=>setStat(e.target.value)}><option value="">All</option>{['completed','running','queued','empty','failed','stopped'].map(s=><option key={s} value={s}>{STATUS[s]||s}</option>)}</select></F></div></div>
+    <div className="card">{shown.length?<JobTable jobs={shown} owner={st.org.kind==='owner'} multi={st.org.kind!=='client'} onOpen={openJob} onStop={stopJob}/>:<Empty icon="📋" text={jobs.length?'Nothing matches':'No runs yet'}/>}</div></div>);
+}
+
+// ═══════ PAGE: ANALYTICS ═══════
+function AnalyticsPage({stats,st}){
+  const [led]=useData('ledger');if(!stats)return null;const p=stats.platforms,mx=Math.max(1,...p.map(x=>x.records)),owner=st.org.kind==='owner';
+  return(<div className="page"><Head t="Analytics" s="What was collected, from where, and what it cost"/>
+    <div className="g2"><Card t="📊 Last 7 days" style={{marginBottom:0}}><Chart data={stats.week}/></Card><Card t="📈 Records by platform" style={{marginBottom:0}}>{p.length?p.map(x=>(<div key={x.platform} style={{display:'flex',alignItems:'center',gap:10,marginBottom:10}}><span style={{fontSize:12,width:100,color:'var(--t2)'}}>{pf(x.platform).name}</span><div style={{flex:1,height:20,background:'var(--bgi)',borderRadius:5,overflow:'hidden'}}><div style={{width:x.records/mx*100+'%',height:'100%',background:pf(x.platform).color,borderRadius:5}}/></div><span className="td-mono" style={{width:50,textAlign:'right'}}>{fmt(x.records)}</span></div>)):<Empty icon="📈" text="No runs yet"/>}</Card></div>
+    <Card t="🌐 Platform breakdown" pad={false}><div className="table-wrap"><table><thead><tr><th>Platform</th><th>Runs</th><th>Records</th><th>Runs with data</th>{owner&&<><th>Apify cost</th><th>Cost per 1,000</th></>}</tr></thead><tbody>{p.map(x=>(<tr key={x.platform}><td className="td-bold"><Plat p={x.platform}/></td><td className="td-mono">{x.runs}</td><td className="td-mono">{fmt(x.records)}</td><td style={{color:x.ended&&x.ok/x.ended>.7?'var(--ok)':'var(--wn)',fontWeight:600}}>{x.ended?Math.round(x.ok/x.ended*100)+'%':'—'}</td>{owner&&<><td className="td-mono">{usd(x.cost)}</td><td className="td-mono">{x.records?usd(x.cost/x.records*1000):'—'}</td></>}</tr>))}</tbody></table></div></Card>
+    {!owner&&<Card t="💳 Credit history" pad={false}>{led&&led.length?<div className="table-wrap"><table><thead><tr><th>When</th><th>What</th><th>Amount</th><th>Balance</th><th>Note</th></tr></thead><tbody>{led.map(l=>(<tr key={l.id}><td className="td-mono">{fmtFull(l.at)}</td><td>{({hold:'Reserved for a run',refund:'Unused, returned'})[l.kind]||l.kind}</td><td className="td-mono" style={{color:l.amount>0?'var(--ok)':'var(--t1)'}}>{l.amount>0?'+':''}{money(l.amount)}</td><td className="td-mono">{money(l.balance)}</td><td>{l.note}</td></tr>))}</tbody></table></div>:<Empty icon="💳" text="No credit used yet"/>}</Card>}</div>);
+}
+
+// ═══════ PAGE: SETTINGS ═══════
+function SettingsPage({st,reload}){
+  const kind=st.org.kind,a=st.apify||{};const [busy,run]=useAction();const [token,setToken]=useState('');const [cap,setCap]=useState(a.maxConcurrent);const [sec,setSec]=useState(a.syncSeconds);
+  const [b,sB]=useState({...st.brand,host:st.org.host||'',markup:st.org.markup});const u=(k,v)=>sB(p=>({...p,[k]:v}));const [p,sP]=useState({current:'',password:''});
+  const logo=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>u('logo',r.result);r.readAsDataURL(f)};
+  return(<div className="page"><Head t="Settings" s={kind==='owner'?'Apify connection, your brand and your password':kind==='agency'?'Your brand, markup and password':'Your password'}/>
+    <div className="g2"><div>
+      {kind==='owner'&&<Card t="🔌 Apify connection" right={<Badge s={st.connected?(a.error?'error':'active'):'paused'}/>}>
+        {st.connected?<><div style={{fontSize:13}}>Connected as <b>{a.user&&a.user.username}</b>{a.user&&a.user.plan?` · ${a.user.plan} plan`:''}</div><div className="toggle-desc" style={{margin:'4px 0 12px'}}>Last synced {fmtFull(a.lastSync)}</div>{a.error&&<div style={{color:'var(--er)',fontSize:12,marginBottom:12}}>{a.error}</div>}<div style={{display:'flex',gap:8,marginBottom:18}}><button className="btn btn-primary" onClick={()=>run(()=>send('sync'),'Syncing now')}>🔄 Sync now</button><button className="btn btn-danger" onClick={()=>confirm('Disconnect Apify? Collected data stays, but nothing new can run.')&&run(async()=>{await send('apify',{token:null});reload()})}>Disconnect</button></div></>:<div className="toggle-desc" style={{marginBottom:14}}>In Apify open <a href="https://console.apify.com/settings/integrations" target="_blank" rel="noopener noreferrer" style={{color:'var(--ac2)'}}>Settings → API &amp; Integrations</a>, copy your personal token and paste it here. It is stored on this computer only and never shown again.</div>}
+        <form onSubmit={e=>{e.preventDefault();run(async()=>{await send('apify',{token});setToken('');reload()},'Connected. Importing your runs…')}}><F l={st.connected?'Replace token':'Apify API token'}><input className="fi" type="password" autoComplete="off" placeholder="apify_api_…" value={token} onChange={e=>setToken(e.target.value)}/></F><button className="btn btn-primary" disabled={busy||!token}>{st.connected?'Replace':'Connect'}</button></form>
+        <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12,marginTop:20}}><F l="Runs at the same time"><input className="fi" type="number" min="1" max="50" value={cap} onChange={e=>setCap(e.target.value)}/></F><F l="Account sync every (seconds)"><input className="fi" type="number" min="10" value={sec} onChange={e=>setSec(e.target.value)}/></F></div><button className="btn btn-ghost" onClick={()=>run(async()=>{await send('apify',{maxConcurrent:cap,syncSeconds:sec});reload()},'Saved')}>Save limits</button></Card>}
+      <Card t="🔒 Password"><form onSubmit={e=>{e.preventDefault();run(async()=>{await send('password',p);sP({current:'',password:''})},'Password changed')}}><input type="hidden" autoComplete="username" value={st.email||''}/><F l="Current password"><input className="fi" type="password" autoComplete="current-password" value={p.current} onChange={e=>sP({...p,current:e.target.value})}/></F><F l="New password (10 characters or more)"><input className="fi" type="password" autoComplete="new-password" value={p.password} onChange={e=>sP({...p,password:e.target.value})}/></F><button className="btn btn-primary" disabled={busy||!p.password}>Change password</button></form></Card>
+    </div>{kind!=='client'&&<div><Card t="🎨 White-label brand"><div className="toggle-desc" style={{marginBottom:14}}>{kind==='owner'?'What you and your direct clients see.':'What you and your clients see. Nothing shows where the data comes from.'}</div>
+      <F l="Brand name"><input className="fi" value={b.name} onChange={e=>u('name',e.target.value)}/></F><F l="Tagline"><input className="fi" value={b.tagline} onChange={e=>u('tagline',e.target.value)}/></F>
+      <div style={{display:'grid',gridTemplateColumns:'90px 1fr',gap:12}}><F l="Colour"><input className="fi" type="color" style={{padding:4,height:41}} value={b.color} onChange={e=>u('color',e.target.value)}/></F><F l="Logo (square, PNG, JPG or WebP)"><input className="fi" type="file" accept="image/png,image/jpeg,image/webp" onChange={logo}/></F></div>
+      {b.logo&&<div style={{display:'flex',alignItems:'center',gap:10,marginBottom:16}}><img src={b.logo} alt="Logo preview" style={{width:48,height:48,borderRadius:'50%',objectFit:'cover'}}/><button className="btn btn-sm btn-ghost" onClick={()=>u('logo',null)}>Remove logo</button></div>}
+      <F l="Own domain (optional)" hint="The sign-in page shows this brand on that domain. The domain must first point at this server over https."><input className="fi" placeholder="data.youragency.com" value={b.host} onChange={e=>u('host',e.target.value)}/></F>
+      {kind==='agency'&&<F l="Markup for your clients (%)" hint={`A source that costs you $10 costs them $${(10*(1+(+b.markup||0)/100)).toFixed(2)}`}><input className="fi" type="number" min="0" max="1000" value={b.markup} onChange={e=>u('markup',e.target.value)}/></F>}
+      <button className="btn btn-primary" disabled={busy} onClick={()=>run(async()=>{await send('brand',b);reload()},'Brand saved')}>Save brand</button></Card></div>}</div></div>);
+}
+
+// ═══════ SIGN IN / SETUP ═══════
+const Logo=({b})=>(<><div className="halo-logo"><div className="halo-glow"/><div className="halo-ring"/><div className="halo-inner" style={{overflow:'hidden'}}>{b.logo?<img src={b.logo} alt="" style={{width:'100%',height:'100%',objectFit:'cover'}}/>:b.name.split(/(?=[A-Z])|\s+/).filter(w=>w.trim()).map(w=>w[0]).join('').slice(0,2).toUpperCase()}</div></div><div className="s-brand">{b.name}</div><div className="s-sub">{b.tagline}</div></>);
+function Locked({st}){
+  const buy=p=>{Platform.cart.add({id:'godz-'+p.id,name:'Automation Godz: '+p.name,desc:'$'+p.credit+' of credit to spend on runs',price:p.price,qty:1,image:null,line:{kind:'os',godz:p.id}});location.href='./#checkout'};
+  const T={buy:['Open Automation Godz','Collect public data from social networks, maps, shops and websites, run it on a schedule and send it to your own tools. Buy credit to open your account. You see the price of a run before it starts, and you pay for the results you get.'],connect:['Connect Automation Godz','Open the admin, go to Accounts and connect Automation Godz with your owner login. After that the whole app opens here.'],soon:['Automation Godz opens soon','The team has not switched it on yet.']}[st.locked]||['Please log in',''];
+  return(<div style={{minHeight:'100vh',display:'flex',alignItems:'center',justifyContent:'center',padding:20}}><div className="card" style={{width:'100%',maxWidth:560,padding:30}}><div style={{display:'flex',justifyContent:'center',marginBottom:22}}><Logo b={{name:'AutomationGodz',tagline:'Automation & Data by The Cryptic Savants'}}/></div><h1 style={{fontSize:20,marginBottom:10,textAlign:'center'}}>{T[0]}</h1><p style={{color:'var(--t2)',fontSize:14,lineHeight:1.55,textAlign:'center'}}>{T[1]}</p>
+    {st.locked==='buy'&&<div className="g3" style={{margin:'22px 0 0'}}>{(st.packs||[]).map(p=>(<button key={p.id} className="btn btn-ghost" style={{flexDirection:'column',padding:16}} onClick={()=>buy(p)}><b style={{fontSize:20,color:'var(--t1)'}}>{'$'+p.price}</b><span>{p.name}</span><span style={{fontSize:12}}>{'$'+p.credit+' of credit'}</span></button>))}</div>}
+    <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:22}}>{st.locked==='connect'&&<a className="btn btn-primary" href="admin.html#accounts">Open the admin</a>}<a className="btn btn-ghost" href="./">Back to the marketplace</a></div></div></div>);
+}
+
+// ═══════ MAIN APP ═══════
+function App(){
+  const [toasts,setToasts]=useState([]);const toast=useCallback((m,k='ok')=>{const id=Math.random();setToasts(t=>[...t.slice(-3),{id,m,k}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),k==='err'?8000:4000)},[]);
+  const [st,setSt]=useState(null);const load=useCallback(()=>get('state').then(setSt).catch(e=>toast(e.message,'err')),[]);
+  useEffect(()=>{load();const f=()=>load();window.addEventListener('signed-out',f);return()=>window.removeEventListener('signed-out',f)},[]);
+  const brand=st&&st.brand;
+  useEffect(()=>{if(!brand)return;document.title=brand.name;const s=document.documentElement.style,c=brand.color;['--ac','--ac2','--ac3','--acg','--acs'].forEach(k=>s.removeProperty(k));if(c.toLowerCase()!=='#8b5cf6'){s.setProperty('--ac',c);s.setProperty('--ac2',`color-mix(in srgb,${c} 65%,white)`);s.setProperty('--ac3',`color-mix(in srgb,${c} 40%,white)`);s.setProperty('--acg',`color-mix(in srgb,${c} 15%,transparent)`);s.setProperty('--acs',`color-mix(in srgb,${c} 9%,transparent)`)}},[brand&&brand.name,brand&&brand.color]);
+  return(<Toasts.Provider value={toast}>{st?st.org?<Shell key={st.org.id} st={st} reload={load} toast={toast}/>:<Locked st={st}/>:null}
+    <div role="status" aria-live="polite" style={{position:'fixed',bottom:20,right:20,zIndex:300,display:'flex',flexDirection:'column',gap:8,maxWidth:'min(420px,calc(100vw - 40px))'}}>{toasts.map(t=>(<div key={t.id} style={{background:'var(--bg4)',border:'1px solid var(--bdh)',borderLeft:`3px solid var(--${t.k==='err'?'er':'ok'})`,borderRadius:8,padding:'12px 16px',fontSize:12.5,boxShadow:'0 8px 30px rgba(0,0,0,.5)'}}>{t.m}</div>))}</div></Toasts.Provider>);
+}
+function Shell({st,reload,toast}){
+  const [page,setPage]=useState(()=>location.hash.slice(1)||'dashboard');const [side,setSide]=useState(false);const [sources,setSources]=useState([]);const [jobs,setJobs]=useState([]);const [stats,setStats]=useState(null);const [tick,setTick]=useState(0);
+  const [focus,setFocus]=useState({job:null});const [want,setWant]=useState(null);const [q,setQ]=useState('');const kind=st.org.kind,owner=kind==='owner';
+  const busy=useRef(false);const loadSources=useCallback(()=>get('sources').then(setSources),[]);
+  const refresh=useCallback(()=>Promise.all([get('jobs?scope=all').then(setJobs),get('stats').then(setStats),loadSources(),reload()]).catch(e=>toast(e.message,'err')),[]);
+  useEffect(()=>{refresh();let n=0;const es=setInterval(()=>{n++;if(!document.hidden&&(busy.current||n%6===0)){refresh();setTick(t=>t+1)}},10000);const h=()=>setPage(location.hash.slice(1)||'dashboard');window.addEventListener('hashchange',h);return()=>{clearInterval(es);window.removeEventListener('hashchange',h)}},[]);
+  const go=p=>{location.hash=p;setSide(false);window.scrollTo(0,0)};
+  const openJob=j=>{setFocus({job:j.id});go('scraper')};const stopJob=j=>send(`jobs/${j.id}/stop`).then(()=>toast('Stopping. You keep what was collected.')).catch(e=>toast(e.message,'err'));
+  const live=jobs.filter(j=>['running','queued','stopping'].includes(j.status)).length;busy.current=live>0;
+  const nav=[{s:'Overview',i:[['dashboard','Dashboard','📊']]},{s:'Data',i:[['scraper','Data Extraction','🔍'],['campaigns','Campaigns','🎯'],['automation','Automation Engine','⚡'],['delivery','Data Delivery','🚚']]},...(kind!=='client'?[{s:'Business',i:[...(owner?[['sources','Source Manager','🧩']]:[]),['clients',owner?'Clients & Agencies':'Clients','🏢']]}]:[]),{s:'Intelligence',i:[['activity','Activity Log','📋',live],['analytics','Analytics','📈']]},{s:'System',i:[['settings','Settings','⚙️']]}];
+  const all=nav.flatMap(s=>s.i),cur=all.find(i=>i[0]===page)||all[0],id=cur[0];
+  const shared={st,sources,jobs,stats,go,openJob,stopJob,tick};
+  return(<div className="app">
+    {side&&<div style={{position:'fixed',inset:0,background:'rgba(0,0,0,.5)',zIndex:99}} onClick={()=>setSide(false)}/>}
+    <aside className={`sidebar ${side?'open':''}`}><div className="s-logo"><Logo b={st.brand}/></div>
+      <nav className="s-nav">{nav.map(sec=>(<div key={sec.s}><div className="s-sec">{sec.s}</div>{sec.i.map(([k,l,ic,b])=>(<div key={k} className={`nav-item ${id===k?'active':''}`} aria-current={id===k?'page':undefined} {...act(()=>go(k))}><span className="nav-icon" aria-hidden="true">{ic}</span>{l}{b>0&&<span className="nav-badge">{b}</span>}</div>))}</div>))}</nav>
+      <div className="s-foot"><div className="s-user"><div className="avatar">{st.org.name.slice(0,2).toUpperCase()}</div><div style={{flex:1,minWidth:0}}><div style={{fontSize:12.5,fontWeight:600}}>{st.org.name}</div><div style={{fontSize:11,color:'var(--t3)',overflow:'hidden',textOverflow:'ellipsis'}}>{st.email}</div></div><button className="btn btn-sm btn-ghost" onClick={()=>{location.href='./'}}>Marketplace</button></div></div></aside>
+    <main className="main"><div className="topbar"><div className="tb-left"><button className="hamburger" aria-label="Open menu" onClick={()=>setSide(true)}>☰</button><div><div className="tb-title">{cur[1]}</div><div className="tb-sub">{owner?(st.connected?(st.apify.error?'⚠ '+st.apify.error:`Live with Apify · synced ${fmtFull(st.apify.lastSync)}`):'Apify is not connected'):'Credit '+money(st.org.balance)}</div></div></div>
+      <div className="tb-right"><form className="tb-search" role="search" onSubmit={e=>{e.preventDefault();setFocus({job:null,q,n:Date.now()});go('scraper')}}><span aria-hidden="true" style={{color:'var(--t3)',fontSize:14}}>🔍</span><input aria-label="Search all data" placeholder="Search all data, press Enter" value={q} onChange={e=>setQ(e.target.value)}/></form></div></div>
+      <ErrorBoundary key={id}>
+        {id==='dashboard'&&<DashboardPage {...shared}/>}{id==='scraper'&&<ScraperPage {...shared} focus={focus} setFocus={setFocus} find={t=>{setWant(t);go('sources')}}/>}{id==='campaigns'&&<CampaignsPage {...shared}/>}{id==='automation'&&<AutomationPage {...shared}/>}{id==='delivery'&&<DeliveryPage {...shared}/>}
+        {id==='sources'&&<SourcesPage {...shared} reload={loadSources} want={want} clearWant={()=>setWant(null)}/>}{id==='clients'&&<ClientsPage {...shared}/>}{id==='activity'&&<ActivityPage {...shared}/>}{id==='analytics'&&<AnalyticsPage {...shared}/>}{id==='settings'&&<SettingsPage st={st} reload={reload}/>}
+      </ErrorBoundary></main></div>);
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>

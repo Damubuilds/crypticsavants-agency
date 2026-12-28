@@ -43,6 +43,11 @@
     eyes('#cbStep4 .cb-timeline-opt', '', 'timeline'); eyes('#cbStep4 .cb-budget-point', '', 'budget');
   });
 
+  // ---- demo gallery between the title and the first step ----
+  after('renderSteps', function () { Demo.after(document.querySelector('#builderView .builder-header'), state.currentService.id, cat); });
+  after('renderCBSteps', function () { Demo.after(document.querySelector('#campaignBuilderView .builder-header'), 'builder-campaign', cat); });
+  after('open360BuilderPage', function () { Demo.after($('c360Ticker'), 'builder-360', cat); });
+
   // ---- marketplace windows: extra sections and bundles ----
   B.sections = function (x) {
     return ((x && x.sections) || []).concat(x && x.noShared ? [] : cat.sections || []).map(function (s) {
@@ -52,7 +57,7 @@
   function bundles(c) {
     return !(c.bundles || []).length ? '' : '<section><h4>Bundles</h4>' + c.bundles.map(function (b) { var d = Details.find(cat, c.id, 'bundle', b.name); return '<details class="cs-bundle"><summary><span>' + esc(b.name) + '</span><strong>' + money(b.price) + '</strong></summary>' + Details.html(Object.assign({ items: b.deliverables }, d, d && d.items ? {} : { items: b.deliverables })) + '</details>'; }).join('') + '</section>';
   }
-  function tail(box, x, more) { if (!box || !x) return; var h = (more || '') + B.sections(x); if (h) box.insertAdjacentHTML('beforeend', '<div class="cs-sections">' + h + '</div>'); }
+  function tail(box, x, more) { if (!box || !x) return; var h = Demo.html(Demo.of(cat, x.id)) + (more || '') + B.sections(x) + '<section class="cs-share"><button type="button" class="cs-pop-btn" onclick="Bridge.share(\'' + (x.services ? 'campaign-' : 'solution-') + x.id + '\')">' + Icon('link') + ' Get my link for this</button><small>Share it and earn on what it sells.</small></section>'; if (h) { box.insertAdjacentHTML('beforeend', '<div class="cs-sections">' + h + '</div>'); Demo.fit(); } }
   var scroller = function (id) { var m = $(id); return m && m.querySelector('[style*="overflow-y:auto"]'); };
   after('showServiceModal', function (id) { var t = $('tabOverview'), old = t.querySelector('.cs-sections'); if (old) old.remove(); tail(t, svc(id)); });
   after('viewPresetCampaign', function (i) { var c = presetCampaigns[i]; if (c) tail(scroller('campaignDetailModal'), c, bundles(c)); });

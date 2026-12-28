@@ -122,6 +122,13 @@
     } else if (line.kind === 'os' && line.pack) {
       const p = byId((cat.os || {}).playbooks, line.pack, 'This pack'); if (!(p.price > 0)) throw new Error('This pack is free. Set it up in the OS.');
       r = { name: 'OS pack: ' + p.name, price: cents(p.price), desc: p.about || '', timeline: '', items: [{ name: 'OS pack: ' + p.name, deliverables: [...(p.agents || []).map(a => 'Agent: ' + a.name), ...(p.sops || []).map(x => 'SOP: ' + x.title), ...(p.routines || []).map(x => 'Routine: ' + x.name)] }] };
+    } else if (line.kind === 'os' && line.godz) {
+      const p = byId(godzPacks(cat), line.godz, 'This credit pack'), n = '$' + p.credit.toLocaleString('en-US') + ' of credit';
+      r = { name: 'Automation Godz: ' + p.name, price: cents(p.price), credit: p.credit, desc: n + ' to spend on runs', timeline: '', items: [{ name: 'Automation Godz: ' + p.name, deliverables: [n] }] };
+    } else if (line.kind === 'os' && line.credits) {
+      const p = byId(packs(cat), line.credits, 'This credit pack'), n = p.credits.toLocaleString('en-US') + ' credits';
+      r = { name: 'Lead credits: ' + p.name, price: cents(p.price), credits: p.credits, desc: n + ' for data pulls', timeline: '', items: [{ name: 'Lead credits: ' + p.name, deliverables: [n] }] };
+
     } else if (line.kind === 'os') {
       const p = byId((cat.os || {}).plans, line.id, 'This plan'), n = MONTHS.includes(line.months) ? line.months : 1;
       if (!p.price) throw new Error(p.name + ' is free. You already have it.');
@@ -137,6 +144,10 @@
     r.price = cents(r.price);
     return r;
   }
+  const PACKS = [{ id: 'starter', name: 'Starter', price: 10, credits: 1000 }, { id: 'growth', name: 'Growth', price: 45, credits: 5000 }, { id: 'pro', name: 'Pro', price: 80, credits: 10000 }];
+  const GODZ = [{ id: 'start', name: 'Start', price: 25, credit: 25 }, { id: 'grow', name: 'Grow', price: 100, credit: 100 }, { id: 'scale', name: 'Scale', price: 250, credit: 250 }];
+  const godzPacks = cat => ((cat && cat.data) || {}).godz || GODZ;
+  const packs = cat => ((cat && cat.data) || {}).packs || PACKS;
   const qty = line => line.kind === 'data' || line.kind === 'os' ? 1 : Math.min(99, Math.max(1, Math.round(Number(line.qty)) || 1));
 
   function dataCount(p, line) {
@@ -158,5 +169,5 @@
   }
 
   const PHASES = ['Discovery & Strategy', 'Creative Development', 'Build & Implement', 'Launch & Optimize'];
-  g.Pricing = { price, total, qty, varsFor, fillVars, varsPrice, varsNote, weeks, longest, dataCount, resale, opt, cents, PHASES, MONTHS };
+  g.Pricing = { packs, godzPacks, price, total, qty, varsFor, fillVars, varsPrice, varsNote, weeks, longest, dataCount, resale, opt, cents, PHASES, MONTHS };
 })(globalThis);

@@ -4,7 +4,8 @@
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
   const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
   const now = page.split('-')[0], building = page === 'agents-build', TITLE = { agents: 'Agent teams', data: 'Prospect data', studio: 'Studio', os: 'Business OS', mail: 'Bulk email' };
-  $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}${CSNav(now).replace('</div>', `<a href="./#360">${Icon('flow')}360 builder <i class="n360"></i></a></div>`)}`;
+  $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}${CSNav(now, null, null, `<a href="./#360">${Icon('flow')}<span>360 builder</span><i class="n360"></i></a>`)}`;
+  CSSide(document.querySelector('.side'), building ? 'Your team' : '');
   $('top').innerHTML = `<button type="button" class="menu" aria-label="Menu" aria-expanded="false">${Icon('menu')}</button>${building ? `<a class="back" href="agents.html">${Icon('back')}Agents</a>` : ''}<strong class="here">${building ? 'Team builder' : TITLE[now]}</strong><div class="tools">${building ? `<button type="button" data-act="save">${Icon('folder')}Save</button>` : ''}<a href="./#360" aria-label="360 builder">${Icon('target')}<span>360 builder</span><i class="n360"></i></a><a href="./#checkout" aria-label="Bag">${Icon('bag')}<i id="bag"></i></a><a href="./#account" aria-label="Account">${Icon('user')}</a></div>`;
   Theme.paint();
   // On a phone and in the studio the side menu slides in.
@@ -39,6 +40,7 @@
     const { eye, name } = b.dataset, o = (CS_CATALOG.agents[eye] || []).map(Pricing.opt).find(x => x.name === name) || {}, pick = b.previousElementSibling, on = pick.getAttribute('aria-pressed') === 'true';
     dialog(`<h2 style="margin:0">${esc(name)}</h2>${Details.html(Details.find(CS_CATALOG, '', eye, name) || (o.purpose && { text: o.purpose, items: [o.outcome, ...o.tasks.map(t => t.label)].filter(Boolean) }) || { text: o.help || 'Ask our team what this includes for your project.' }, eye === 'roles' ? {} : { price: o.price ? '+' + money(o.price) : 'Included' })}`, on ? '' : 'Choose this', () => { pick.click(); });
   }, true);
+  if (page === 'agents-build') Demo.after(document.querySelector('.hero'), 'builder-agents', CS_CATALOG);
   if (page !== 'agents-build' || !document.activeElement || document.activeElement === document.body) draw();
 
   // ---- agents page ----

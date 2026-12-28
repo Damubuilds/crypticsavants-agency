@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CrypticSavants</title>
+<style>html{background:#0a0a0e;color:#f3f3f8;font:17px/1.6 'Segoe UI',system-ui,sans-serif}body{display:grid;place-items:center;min-height:90vh}</style>
+</head>
+<body>
+<p role="status">Opening...</p>
+<script src="config.js"></script><script src="core.js"></script>
+<script>
+// A listing link: remember who sent the visitor (30 days, the last link wins), then open the listing.
+Platform.api('refVisit', { code: new URLSearchParams(location.search).get('r') }).then(r => { if (r.code) Platform.write('cs_by', { code: r.code, at: Date.now() }); location.replace(r.page); }, () => location.replace('./'));
+</script>
+<noscript><a href="./">Open CrypticSavants</a></noscript>
+</body>
+</html>
