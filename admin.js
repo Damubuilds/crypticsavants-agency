@@ -154,7 +154,7 @@
   const ACCOUNTS = {
     gmail: ['Gmail', 'Sends emails from your own Gmail address. No domain needed.'],
     stripe: ['Stripe', 'Card payments', 'Secret key', 'https://dashboard.stripe.com/apikeys', 'Copy the secret key. It starts with sk_live_, or sk_test_ to try things out.'],
-  stripe_webhook: ['Stripe payment notices', 'Marks Studio orders as paid. Cards in the Studio stay off without it.', 'Signing secret', 'https://dashboard.stripe.com/webhooks', 'In Stripe, add an endpoint with this address: ' + new URL(window.CS_API, location.href).href + '/uno/functions/v1/payments-webhook . Then copy its signing secret. It starts with whsec_.'],
+  stripe_webhook: ['Stripe payment notices', 'Marks Studio orders as paid. Cards in the Studio stay off without it.', 'Signing secret', 'https://dashboard.stripe.com/webhooks', 'In Stripe, add an endpoint with this address: ' + new URL(window.CS_API, location.href).href + '/uno/f/payments-webhook . Then copy its signing secret. It starts with whsec_.'],
     claude: ['Claude', 'Runs the AI crew of the Business OS', 'API key', 'https://platform.claude.com/settings/keys', 'You pay Claude for what the crew uses. Each account can only use the credits of its plan.'],
     apify: ['Apify', 'Runs the data pulls', 'API token', 'https://console.apify.com/settings/integrations', 'Copy your personal API token.'],
     airtable: ['Airtable', 'Keeps the catalog in a table', 'Personal access token', 'https://airtable.com/create/tokens', 'Give it data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write. Then add your base to it.'],
