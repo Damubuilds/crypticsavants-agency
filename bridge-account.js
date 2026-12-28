@@ -512,7 +512,7 @@
   window.connectIntegration = function (n) { if (n === 'calendar') return syncCalendarToGoogle(); var name = n[0].toUpperCase() + n.slice(1); B.ask({ title: 'Connect ' + name, intro: 'Our team connects ' + name + ' to your project with you. Tell us what it should do.', kind: 'message', ok: 'Ask for it', data: { category: 'projects', text: 'Please connect ' + name + ' to my project.' }, done: refresh }); };
 
   // ---- links to the two new modules, inside the menus V6 already has ----
-  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', '<div class="cs-modules"><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="studio.html">🧰 Studio</a><a href="os.html">🧠 Business OS</a></div>');
+  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', CSNav('', null, ['home', 'campaigns']));
   all('.cfn-dropdown').forEach(function (d) { var t = d.querySelector('.cfn-btn').textContent, l = /SUPREME AI/.test(t) ? ['agents.html', '🤖', 'Build an agent team'] : /AUTOMATION/.test(t) ? ['os.html', '🧠', 'Open your Business OS'] : /DATA/.test(t) ? ['data.html', '📊', 'Order prospect data'] : null; if (l) d.querySelector('.cfn-menu').insertAdjacentHTML('afterbegin', '<a class="cfn-menu-item" href="' + l[0] + '"><span class="mi">' + l[1] + '</span>' + l[2] + '</a>'); });
 
   // ---- contact links from the admin settings ----
@@ -537,11 +537,11 @@
   B.onStart = async function () {
     putBack(); drawActivity(); drawAssess(); $('bookingStep0').classList.remove('active'); $('bookingStep1').classList.add('active');
     if (await Platform.me()) signed(true); updateAuthUI();
-    var reset = location.hash.match(/^#reset=([\w-]+)$/), q = new URLSearchParams(location.search), ref = q.get('order'), want = location.hash.match(/^#(account|messages|booking|proposals|files|360|campaign|checkout)$/), join = location.hash === '#signup';
+    var reset = location.hash.match(/^#reset=([\w-]+)$/), q = new URLSearchParams(location.search), ref = q.get('order'), want = location.hash.match(/^#(account|messages|booking|proposals|files|360|campaigns?|checkout)$/), join = location.hash === '#signup';
     if (reset || ref || want || join) history.replaceState(history.state, '', location.pathname);
     if (reset) B.pop({ title: 'Set a new password', html: B.field('New password', 'password', { type: 'password', required: true, auto: 'new-password', hint: 'At least 10 characters' }), ok: 'Save password', onOk: async function (w, d) { Platform.signedIn(await Platform.api('reset', { token: reset[1], password: d.password })); await signed(true); if (B.isAdmin()) location.assign('admin.html'); else showAccount(); } });
     else if (ref) { var o = await B.viewOrder(ref, q.get('t')); if (o && o.status !== 'pending_payment') { state.cart = []; updateCartUI(); triggerConfetti(); } else if (o) $('csPop').querySelector('.cs-pop-body').insertAdjacentHTML('afterbegin', '<p>This order is not paid yet. Your cart is still here.</p>'); }
     else if (join) toSignup();
-    else if (want) ({ checkout: function () { if (state.cart.length) goToCheckout(); else toggleCart(); }, 360: open360BuilderPage, campaign: function () { openCampaignBuilder(); }, account: function () { showAccount(); } }[want[1]] || function () { B.goTab(want[1]); })();
+    else if (want) ({ checkout: function () { if (state.cart.length) goToCheckout(); else toggleCart(); }, 360: open360BuilderPage, campaign: function () { openCampaignBuilder(); }, campaigns: function () { switchListingView('campaigns'); }, account: function () { showAccount(); } }[want[1]] || function () { B.goTab(want[1]); })();
   };
 })();

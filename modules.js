@@ -3,17 +3,16 @@
   'use strict';
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
   const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
-  const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['studio.html', 'Studio', 'studio'], ['os.html', 'OS', 'os'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
-  if (document.body.classList.contains('shell')) shell();
-  else $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('') + Theme.button('btn small'); Theme.paint();
-  // The frame of the V6 builders: sidebar on the left, bar on top.
-  function shell() {
-    const building = page === 'agents-build';
-    $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}<div class="links"><a class="big" href="./#360"><span aria-hidden="true">🎯</span> 360° Campaign Builder <i class="n360"></i></a><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="studio.html">🧰 Studio</a><a href="os.html"${page === 'os' ? ' aria-current="page"' : ''}>🧠 Business OS</a></div>`;
-    $('top').innerHTML = `<a class="back" href="${building ? 'agents.html' : './'}">← Back</a><a class="brand" href="./">CRYPTICSAVANTS</a><div class="tabs"><a href="./">Solutions</a><a href="agents.html">Agents</a>${building ? '<a href="agent-builder.html" class="on" aria-current="page">Builder</a>' : ''}<a href="os.html"${page === 'os' ? ' class="on" aria-current="page"' : ''}>OS</a></div><div class="tools">${building ? '<button type="button" data-act="save"><span aria-hidden="true">💾</span> Save</button>' : ''}<a href="./#360"><span aria-hidden="true">🎯</span> 360 Builder <i class="n360"></i></a><a href="./#checkout" aria-label="Bag"><span aria-hidden="true">👜</span> <i id="bag"></i></a></div>${Theme.button('theme')}<a class="me" href="./#account" aria-label="Account"><span aria-hidden="true">👤</span></a>`;
-  }
+  const now = page.split('-')[0], building = page === 'agents-build', TITLE = { agents: 'Agent teams', data: 'Prospect data', studio: 'Studio', os: 'Business OS' };
+  $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}${CSNav(now).replace('</div>', `<a href="./#360">${Icon('flow')}360 builder <i class="n360"></i></a></div>`)}`;
+  $('top').innerHTML = `<button type="button" class="menu" aria-label="Menu" aria-expanded="false">${Icon('menu')}</button>${building ? `<a class="back" href="agents.html">${Icon('back')}Agents</a>` : ''}<strong class="here">${building ? 'Team builder' : TITLE[now]}</strong><div class="tools">${building ? `<button type="button" data-act="save">${Icon('folder')}Save</button>` : ''}<a href="./#360" aria-label="360 builder">${Icon('target')}<span>360 builder</span><i class="n360"></i></a><a href="./#checkout" aria-label="Bag">${Icon('bag')}<i id="bag"></i></a><a href="./#account" aria-label="Account">${Icon('user')}</a></div>`;
+  Theme.paint();
+  // On a phone and in the studio the side menu slides in.
+  const drawer = on => { document.body.classList.toggle('menu-open', on); document.querySelector('.menu').setAttribute('aria-expanded', on); };
+  document.addEventListener('click', e => { if (e.target.closest('.menu')) drawer(!document.body.classList.contains('menu-open')); else if (!e.target.closest('.side')) drawer(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') drawer(false); });
   const bag = () => {
-    const n = cart.get().reduce((a, i) => a + (i.qty || 1), 0), c = read('cs_360', null) || {}, m = (c.services || []).length + (c.groups || []).length; $('bag').textContent = !n ? '' : $('side') ? n : `(${n})`;
+    const n = cart.get().reduce((a, i) => a + (i.qty || 1), 0), c = read('cs_360', null) || {}, m = (c.services || []).length + (c.groups || []).length; $('bag').textContent = n || '';
     document.querySelectorAll('.n360').forEach(x => { x.textContent = m || ''; });
   };
   let timer; const say = t => { $('say').textContent = t; clearTimeout(timer); timer = setTimeout(() => { $('say').textContent = ''; }, 5000); };

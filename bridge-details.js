@@ -84,13 +84,28 @@
   var framed = false; try { framed = /[?&]preview\b/.test(location.search) && window.parent !== window && !!window.parent.CSPreview; } catch (e) { /* another site is framing this page */ }
   if (!framed) return;
   root.classList.add('cs-preview');
-  document.addEventListener('click', function (e) { if (!e.target.closest('.modal-tab,.cs-bundle summary')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+  document.addEventListener('click', function (e) { if (!e.target.closest('.modal-tab,.cs-bundle summary,.builder-view .step,.campaign-builder-view .step,.cs-pop')) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   window.addEventListener('message', function (e) {
     if (e.source !== window.parent || e.origin !== location.origin || !e.data || !e.data.preview) return;
     var w = e.data, tab = all('.modal-tab').findIndex(function (t) { return t.classList.contains('active'); });
     Object.assign(cat, w.catalog); B.applyCatalog(); B.closePop(); closeModal(); if ($('campaignDetailModal')) $('campaignDetailModal').remove();
+    var at = presetCampaigns.findIndex(function (c) { return c.id === w.id; }); root.dataset.show = w.show;
+    if (w.show === 'page') { if (!all('.browse-view.active')[0] || w.fresh) { B.leave(); goHome(); window.scrollTo(0, 0); } return; }
+    if (w.show === 'project') { if (!$('projectDetailsView').classList.contains('active')) showProjectDetails(); return; }
+    if (w.show === 'card') {
+      B.leave(); goHome(); if (w.preview === 'service') { switchListingView('solutions'); filterByPageTab(w.id); } else switchListingView('campaigns');
+      return all('#serviceGrid .service-card').forEach(function (c) { c.hidden = w.preview !== 'service' && c.dataset.campaignId !== String(at); });
+    }
+    if (w.show === 'builder') {
+      if (w.preview === 'service') { if (!$('builderView').classList.contains('active') || (state.currentService || {}).id !== w.id || w.fresh) startBuilder(w.id); } else openCampaignBuilder(at);
+      return setTimeout(function () {
+        var n = w.step || (w.preview === 'service' ? 1 : 3), box = $((w.preview === 'service' ? 'step' : 'cbStep') + n); if (!box) return;
+        all('.builder-view .step,.campaign-builder-view .step').forEach(function (s) { s.classList.remove('locked', 'active'); }); box.classList.add('active'); box.scrollIntoView({ block: 'start' }); window.scrollBy(0, -80);
+      }, 700);
+    }
+    if ($('builderView').classList.contains('active') || $('campaignBuilderView').classList.contains('active')) { B.leave(); goHome(); }
     if (w.preview === 'service') { showServiceModal(w.id); if (tab > 0) all('.modal-tab')[tab].dispatchEvent(new MouseEvent('click', { bubbles: true })); }
-    else viewPresetCampaign(presetCampaigns.findIndex(function (c) { return c.id === w.id; }));
+    else viewPresetCampaign(at);
   });
   patch('showAiPopup', function () { return function () {}; });
   var start = B.onStart; B.onStart = async function () { await start(); window.parent.CSPreview(); };

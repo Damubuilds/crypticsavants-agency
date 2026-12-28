@@ -36,6 +36,7 @@
       [industries, cat.industries], [cbFocusTypes, cat.cb.focus], [cbDepartments, cat.cb.departments], [cbSpecialSectors, cat.cb.sectors], [cbTimelineOpts, cat.cb.timeline], [cbBudgetOpts, cat.cb.budget]].forEach(function (p) { fill(p[0], p[1]); });
     serviceVariables = cat.variables; defaultServiceVars = cat.defaultVariables; platformMap = cat.platformMap;
     if (state.currentService) state.currentService = svc(state.currentService.id) || state.currentService;
+    if (B.onCatalog) B.onCatalog();
   }
   B.applyCatalog = applyCatalog;
 
@@ -126,19 +127,8 @@
   document.addEventListener('change', function (e) { if (e.target.matches && e.target.matches('.cs-vars input')) setVar(e.target, Number(e.target.value)); });
 
   // ---- listing: one filter state for menus, tabs, sidebar, platforms and sorting ----
-  var RULES = {
-    automation: /automat|workflow/i, workflow: /automat|workflow/i, pos: /crm|e-?commerce|integration/i, scale: /scale|growth|funnel/i, dashboard: /dashboard|analytics|report/i, ai: /\bai\b|chatbot/i, 'ai-auto': /\bai\b|automat/i,
-    app: /\bapps?\b|\bapi\b|saas/i, video: /video|content/i, data: /\bdata\b|analytics|tracking/i, analytics: /analytics|dashboard/i, portal: /crm|\bapi\b|dashboard|platform/i, saas: /saas/i, api: /\bapis?\b|integration/i, tech: /\bapis?\b|integration|\bai\b|crm/i,
-    leads: /lead/i, funnel: /funnel|conver/i, b2b: /b2b|crm|linkedin/i, partner: /outreach|influencer|agenc/i, brand: /brand|logo/i, content: /content|copywriting|video/i, gtm: /outreach|sales|lead|launch/i, mkt: /\bads?\b|seo|social|email|funnel|campaign/i, marketing: /\bads?\b|seo|social|email|funnel|campaign/i
-  };
   var F = { cat: 'all', only: null, min: 0, max: Infinity, sort: 'popular' };
-  function inCategory(s, c) {
-    if (c === 'all') return true;
-    if (c === 'popular') return !!s.popular;
-    if (c === 'new') return /new/i.test(s.badge || '');
-    if (c === '360') return s.id === '360-campaigns' || /campaign/i.test(s.name);
-    return s.id === c || s.category === c || (!!RULES[c] && RULES[c].test([s.name, s.subtitle, s.description].concat(s.features).join(' ')));
-  }
+  var inCategory = Details.under;
   function refilter() {
     if (currentListingView !== 'solutions') keep.switchListingView('solutions');
     var times = all('.filter-option[data-time].active').map(function (o) { return o.dataset.time; });
@@ -577,7 +567,7 @@
     var bad = Object.keys(CHECK).filter(function (id) { return !checkField(id); });
     if (bad.length) { $(bad[0]).focus(); return text('orderError', 'Check the fields marked in red.'); }
     if ($('paymentLoading')) return;
-    var body = { lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: cartTotal(), back: location.origin + location.pathname };
+    var body = { lines: state.cart.map(function (i) { return Object.assign({}, i.line, { qty: i.qty }); }), customer: c, project: Platform.read('projectDetails', {}), method: selectedPaymentMethod, expect: cartTotal(), back: new URL('./', location.href).href };
     // The same order sent again keeps its number, so a lost answer or a second click cannot order twice.
     var same = JSON.stringify(body), once = Platform.read('cs_once', null);
     if (!once || once.of !== same) { once = { of: same, id: Array.from(crypto.getRandomValues(new Uint8Array(18)), function (x) { return x.toString(16).padStart(2, '0'); }).join('') }; Platform.write('cs_once', once); }
@@ -608,7 +598,7 @@
   B.pay = function (ref, token, first) {
     var on = open();
     pop({ title: 'Pay order ' + ref, html: B.field('Pay with', 'method', { options: on.map(function (k) { return [k, WAYS[k]]; }), value: on.indexOf(first) > -1 ? first : on[0] }), ok: 'Continue', onOk: async function (w, d) {
-      var r = await Platform.api('orderPay', { ref: ref, token: token || '', method: d.method, back: location.origin + location.pathname });
+      var r = await Platform.api('orderPay', { ref: ref, token: token || '', method: d.method, back: new URL('./', location.href).href });
       if (r.url) { location.assign(r.url); return false; }
       pop({ title: 'Pay order ' + ref, html: (r.notice ? '<p>' + esc(r.notice) + '</p>' : '') + payHtml(r) }); return false;
     } });
@@ -624,24 +614,13 @@
   var STATUS = B.STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' };
   B.orderHtml = function (o, token) {
     return '<p><strong>' + esc(o.ref) + '</strong> • ' + STATUS[o.status] + ' • ' + money(o.total) + '</p>' + (o.status === 'pending_payment' && open().join() !== 'invoice' ? '<p><button type="button" class="cs-pop-btn main" onclick="Bridge.pay(\'' + esc(o.ref) + '\',\'' + esc(token || '') + '\',\'' + esc(o.method) + '\')">Pay ' + money(o.total) + '</button></p>' : '') + o.items.map(function (i) { return '<div class="bank-detail"><span>' + esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '') + '</span><strong>' + money(i.price * i.qty) + '</strong></div>'; }).join('') +
-      (o.milestones && o.milestones.length ? '<h4>Steps</h4>' + o.milestones.map(function (m, i) { return '<div class="bank-detail"><span>' + esc(m.name) + '</span><strong>' + esc(m.status) + (m.status === 'in review' && Platform.user ? ' <button type="button" class="cs-link" onclick="Bridge.review(\'' + esc(o.ref) + '\',' + i + ')">Review</button>' : '') + '</strong></div>'; }).join('') : '') + (o.note ? '<p>' + esc(o.note) + '</p>' : '');
+      (o.milestones && o.milestones.length ? '<h4>Steps</h4>' + o.milestones.map(function (m, i) { return '<div class="bank-detail"><span>' + esc(m.name) + '</span><strong>' + esc(m.status) + (m.status === 'in review' && Platform.user ? ' <button type="button" class="cs-link" onclick="Bridge.review(\'' + esc(o.ref) + '\',' + i + ')">Review</button>' : '') + '</strong></div>'; }).join('') : '') + (o.note ? '<p>' + esc(o.note) + '</p>' : '') + (Object.keys(o.project || {}).length ? '<details class="cs-brief"><summary>Your project details</summary>' + Details.answersHtml(cat, o.project) + '</details>' : '');
   };
   B.viewOrder = async function (ref, token) {
     try { var o = (await Platform.api('orderGet', { ref: ref, token: token || '' })).order; pop({ title: 'Your order', html: B.orderHtml(o, token), wide: true }); return o; } catch (e) { pop({ title: 'Your order', html: '<p>' + esc(e.message) + '</p>' }); }
   };
   after('clearCartAndReturn', function () { $('projectDetailsView').classList.remove('active'); window.scrollTo(0, 0); });
 
-  // ---- browser back button ----
-  var popping = false;
-  patch('pushState', function (orig) { return function (page, data) { if (!popping && (history.state || {}).page !== page || (data || {}).id !== ((history.state || {}).data || {}).id) { if (!popping) orig(page, data); } }; });
-  history.replaceState(history.state || { page: 'listing' }, '');
-  window.addEventListener('popstate', function (e) {
-    popping = true; setTimeout(function () { popping = false; }, 1200);
-    var page = (e.state || {}).page;
-    if (page === 'campaign') return openCampaignBuilder(e.state.data.i);
-    if (page === '360') return open360BuilderPage();
-    if (page !== 'builder') { B.leave(); if (!page) goHome(); }
-  });
   after('goHome', function () { B.leave(); $('floatingActions').style.display = 'flex'; $('saveSolutionBtn').classList.remove('active'); });
   after('goToListing', function () { B.leave(); });
 

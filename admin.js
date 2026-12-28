@@ -5,7 +5,7 @@
   const copy = v => JSON.parse(JSON.stringify(v)), slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   const day = d => new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
   // S.cat is the draft. Nothing reaches the site until Publish.
-  const S = { cat: null, set: null, live: '', page: 'solutions', at: null, orders: [], runs: [], files: [], inbox: [], users: [], quotes: [], filter: '' };
+  const S = { cat: null, set: null, live: '', page: 'overview', at: null, show: ['card', 0], checks: {}, status: '', orders: [], runs: [], files: [], inbox: [], users: [], quotes: [], filter: '' };
   const dirty = () => JSON.stringify(S.cat) !== S.live;
 
   let timer;
@@ -23,6 +23,7 @@
         : `<input ${at}${aria} type="${type === 'num' || type === 'maybe' ? 'number' : 'text'}"${type === 'num' || type === 'maybe' ? ' step="any"' : ''} value="${esc(v ?? '')}"${o.off ? ' disabled' : ''} placeholder="${esc(o.placeholder || '')}">`;
     return `<label class="f${o.wide || type === 'lines' || type === 'long' ? ' wide' : ''}">${name}${el}${hint}</label>`;
   }
+  const Icon = globalThis.Icon;
   const btn = (text, act, o = '') => `<button type="button" class="btn ${/main/.test(o) ? 'main' : 'small'}" data-do="${esc(act)}">${text}</button>`;
   // A table of rows: cols [[key, title, type, options]]
   function rows(path, cols, blank, add, d) {
@@ -55,8 +56,10 @@
   }
   const open = new Set(['1']);
   let stepNo = 0;
-  const step = (title, info, html) => { const n = String(++stepNo); return `<details class="step" data-step="${n}"${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info)}</em></summary><div>${html}</div></details>`; };
-  document.addEventListener('toggle', e => { const n = e.target.dataset && e.target.dataset.step; if (n) open[e.target.open ? 'add' : 'delete'](n); }, true);
+  // show = [place, step] tells the live view what these fields change
+  const step = (title, info, html, show) => { const n = String(++stepNo); return `<details class="step" data-step="${n}"${show ? ` data-show="${show.join('|')}"` : ''}${open.has(n) ? ' open' : ''}><summary><i>${n}</i>${title}<em>${esc(info)}</em></summary><div>${html}</div></details>`; };
+  document.addEventListener('toggle', e => { const n = e.target.dataset && e.target.dataset.step; if (n) open[e.target.open ? 'add' : 'delete'](n); const w = e.target.open && e.target.dataset && e.target.dataset.show; if (w && drawing + 300 < Date.now()) { S.show = w.split('|'); live(true); } }, true);
+  let drawing = 0;
 
   // ---- variations and variables of one listing ----
   const PRICED = [['name', 'Name'], ['price', 'Adds to price', 'num']];
@@ -78,6 +81,31 @@
 
   // ---- pages ----
   const pages = {
+    overview() {
+      const o = S.overview; if (!o) return head('Overview') + '<p class="note">Loading...</p>';
+      const n = o.n, tile = (v, t, page) => `<button type="button" data-do="go|${page}"><b>${v}</b>${t}</button>`, todo = [
+        [S.secrets.gmail || S.secrets.resend, 'Connect Gmail or Resend, so orders and replies go out by email', 'accounts'], [S.secrets.stripe || S.set.paypalLink || S.set.bank.accountNumber, 'Connect Stripe or fill in another way to pay', 'accounts'], [S.secrets.claude, 'Connect Claude, so the Business OS can answer', 'accounts'],
+        [S.set.legal.terms && S.set.legal.privacy, 'Add the links to your terms and privacy page', 'settings'], [!S.cat.services.some(x => missing(x).length), S.cat.services.filter(x => missing(x).length).length + ' solutions miss a text or a picture', 'solutions']].filter(t => !t[0]);
+      return head('Overview') + `<div class="tiles">${tile(money(n.month_sum), 'sold in 30 days', 'orders')}${tile(n.unpaid, `orders wait for payment${n.unpaid ? ', ' + money(n.unpaid_sum) : ''}`, 'orders')}${tile(n.active, 'orders in work', 'orders')}${tile(n.messages, 'new messages', 'inbox')}${tile(n.people, 'new people in 30 days, ' + n.people_all + ' in all', 'people')}${n.failed ? tile(n.failed, 'data pulls failed', 'orders') : ''}</div>`
+        + (todo.length ? `<h2>Finish the setup</h2><div class="list">${todo.map(t => `<div class="item"><div><b>${esc(t[1])}</b></div>${btn('Open', 'go|' + t[2])}</div>`).join('')}</div>` : '')
+        + `<div class="two"><div><h2>Next calls</h2><div class="list">${o.calls.map(c => `<div class="item"><div><b>${esc(c.data.firstName ? c.data.firstName + ' ' + (c.data.lastName || '') : c.data.name || c.email)}</b><small>${esc(c.data.topic || c.email)}</small></div><span class="state">${esc(c.slot)}</span></div>`).join('') || '<div class="item">No calls are booked.</div>'}</div></div><div><h2>Steps in work</h2><div class="list">${o.review.map(r => `<div class="item"><div><b>${esc(r.step)}</b><small>${esc(r.ref)}</small></div><span class="state ${r.status === 'in review' ? 'warn' : ''}">${esc(r.status === 'in review' ? 'waits for the client' : r.status)}</span></div>`).join('') || '<div class="item">No step is in work.</div>'}</div></div></div>`
+        + `<h2>Newest orders</h2><div class="list">${o.orders.map(r => `<div class="item"><div><b>${esc(r.items.map(x => x.name).join(', '))}</b><small>${esc(r.ref)} • ${esc(r.customer.firstName + ' ' + r.customer.lastName)} • ${day(r.created)}</small></div><span class="state ${r.status === 'pending_payment' ? 'warn' : 'ok'}">${STATUS[r.status]}</span><span class="sum">${money(r.total)}</span></div>`).join('') || '<div class="item">No orders yet.</div>'}</div>`;
+    },
+    site() {
+      stepNo = 0; const w = S.cat.site, all = S.cat.services.map(x => [x.id, x.name]);
+      return head('Marketplace page') + '<p class="note">Everything around the cards: the banner, the moving line, the side menu and the category menu.</p>'
+        + step('Banner', w.slides.length + ' slides', rows('cat.site.slides', [['title', 'Title'], ['text', 'Text']], { title: '', text: '' }, 'Slide'))
+        + step('Moving line', w.ticker.length + ' texts', rows('cat.site.ticker', [['icon', 'Icon'], ['text', 'Text'], ['kind', 'Look', 'select', { options: [['', 'Normal'], ['cta', 'Red'], ['slogan', 'Slogan']] }]], { icon: '⚡', text: '', kind: '' }, 'Text'))
+        + step('Groups in the side menu', w.groups.map(g => g.name).join(', '), '<p class="note">Each solution belongs to one group. Choose it in the solution.</p>' + rows('cat.site.groups', [['name', 'Name'], ['about', 'Small text']], { id: '', name: '', about: '' }, 'Group'))
+        + step('Category menu', w.menu.length + ' menus', w.menu.map((m, i) => `<div class="sub"><div class="top"><b>${esc(m.name || 'New menu')}</b>${tools('cat.site.menu', i, w.menu.length)}</div><div class="grid">${field('Name', `cat.site.menu.${i}.name`)}</div>${rows(`cat.site.menu.${i}.items`, [['icon', 'Icon'], ['name', 'Entry']], { id: '', icon: '•', name: '' }, 'Entry')}<p class="hint">${m.items.map(t => esc(t.name) + ': ' + (t.id ? S.cat.services.filter(x => Details.under(x, t.id)).length : 0) + ' solutions').join(' • ')}</p></div>`).join('') + btn('+ Menu', 'add|cat.site.menu|' + JSON.stringify({ name: '', items: [] })))
+        + step('Quick tabs', S.cat.pageFilterTabs.length + ' tabs', rows('cat.pageFilterTabs', [['name', 'Name'], ['id', 'Shows', 'select', { options: [['all', 'Everything'], ...all] }]], { id: 'all', name: '' }, 'Tab'))
+        + step('Works with these tools', Object.keys(S.cat.platformMap).length + ' tools', '<p class="note">What people see when they click a tool in the side menu. One listing ID per line.</p><div class="grid">' + Object.keys(S.cat.platformMap).map(k => field(k[0].toUpperCase() + k.slice(1), 'cat.platformMap.' + k, 'lines')).join('') + '</div>');
+    },
+    brief() {
+      stepNo = 0; const KIND = [['text', 'Short text'], ['long', 'Long text'], ['choice', 'One answer'], ['many', 'Several answers'], ['date', 'Date'], ['link', 'Link']];
+      return head('Project questions') + '<p class="note">The page buyers fill in before they pay. Their answers stand in the order. The parts Business, Goals, Brand files and Anything else are always there.</p>'
+        + S.cat.brief.map((b, i) => { const p = 'cat.brief.' + i; return step(esc(b.title || 'New part'), b.fields.length + ' questions', `<div class="grid">${field('Title', p + '.title')}${field('Comes after', p + '.after', 'select', { options: Object.entries(Details.OWN) })}</div><h2>Questions</h2>${b.fields.map((q, n) => { const f = `${p}.fields.${n}`; return `<div class="sub"><div class="top"><b>${esc(q.label || 'New question')}</b>${tools(p + '.fields', n, b.fields.length)}</div><div class="grid">${field('Question', f + '.label', 'text', { wide: 1 })}${field('Kind', f + '.type', 'select', { options: KIND, redraw: 1 })}${field('Help under it', f + '.help')}${/choice|many/.test(q.type) ? field('Answers, one per line', f + '.options', 'lines') : ''}</div></div>`; }).join('')}${btn('+ Question', `add|${p}.fields|` + JSON.stringify({ key: '', label: '', type: 'text', help: '', options: [] }))} ${tools('cat.brief', i, S.cat.brief.length)}`, ['project', 0]); }).join('') + btn('+ Part', 'add|cat.brief|' + JSON.stringify({ title: '', after: 'goals', fields: [] }));
+    },
     solutions: () => listing('Solutions', 'services', x => [x.name, `${x.id} • ${varsInfo(x.id)}`, money(x.price)]),
     campaigns: () => listing('Campaigns', 'campaigns', x => [x.name, `${x.services.length} solutions • ${varsInfo(x.id)}`, money(x.total)]),
     shared() {
@@ -118,7 +146,8 @@
         <div class="head">${btn('Download catalog.xlsx', 'export')}<label class="f"><span>Load a file</span><input type="file" id="sheetFile" accept=".xlsx"></label></div>`;
     },
     orders() {
-      return head('Orders') + `<div class="list">${S.orders.map((o, i) => `<button class="item" data-do="order|${i}"><div><b>${esc(o.items.map(x => x.name).join(', '))}</b><small>${esc(o.ref)} • ${esc(o.customer.firstName + ' ' + o.customer.lastName)} • ${day(o.created)}</small></div><span class="state ${o.status === 'pending_payment' ? 'warn' : 'ok'}">${STATUS[o.status]}</span><span class="sum">${money(o.total)}</span></button>`).join('') || '<div class="item">No orders yet.</div>'}</div>
+      const hit = o => (!S.status || o.status === S.status) && (o.ref + ' ' + o.customer.firstName + ' ' + o.customer.lastName + ' ' + o.customer.email + ' ' + o.customer.company + ' ' + o.items.map(x => x.name).join(' ')).toLowerCase().includes(S.filter.toLowerCase());
+      return head('Orders', `<input id="find" type="search" style="width:200px" placeholder="Find" aria-label="Find an order" value="${esc(S.filter)}"><select id="orderState" style="width:auto" aria-label="Show"><option value="">Every status</option>${Object.entries(STATUS).map(([k, t]) => `<option value="${k}"${k === S.status ? ' selected' : ''}>${t}</option>`).join('')}</select>` + btn('Export CSV', 'ordercsv')) + `<div class="list">${S.orders.map((o, i) => !hit(o) ? '' : `<button class="item" data-do="order|${i}"><div><b>${esc(o.items.map(x => x.name).join(', '))}</b><small>${esc(o.ref)} • ${esc(o.customer.firstName + ' ' + o.customer.lastName)} • ${day(o.created)}</small></div><span class="state ${o.status === 'pending_payment' ? 'warn' : 'ok'}">${STATUS[o.status]}</span><span class="sum">${money(o.total)}</span></button>`).join('') || `<div class="item">${S.orders.length ? 'No order matches.' : 'No orders yet.'}</div>`}</div>
         <h2>Data pulls</h2><div class="list">${S.runs.map(r => `<div class="item"><div><b>${esc(r.name)}</b><small>${esc(r.order_ref || 'Team')} • up to ${r.count} • ${day(r.created)}${r.error ? ' • ' + esc(r.error) : ''}</small></div><span class="state ${r.status === 'failed' ? 'warn' : ''}">${esc(r.status)}</span>${r.status === 'done' ? btn('CSV', 'csv|' + r.id) : ''}${/failed|queued/.test(r.status) ? btn('Run again', 'retry|' + r.id) : ''}</div>`).join('') || '<div class="item">No data pulls yet.</div>'}</div>`;
     },
     os() {
@@ -132,7 +161,7 @@
       return head('Inbox', `<label class="f"><select id="kind" aria-label="Show">${kinds.map(k => `<option value="${k}"${k === S.filter ? ' selected' : ''}>${k || 'Everything'}</option>`).join('')}</select></label>`) + `<div class="list">${l.map(m => { const last = m.replies[m.replies.length - 1]; return `<button class="item" data-do="mail|${m.id}"><div><b>${esc(m.name || m.email)}</b><small>${esc(m.kind)} • ${esc(m.kind === 'booking' ? m.data.date + ' ' + m.data.time : (last ? last.text : m.data.text || m.data.subject || m.data.message || m.data.topic || '').slice(0, 90))}</small></div><span class="state ${m.status === 'new' ? 'warn' : ''}">${esc(m.status)}</span><span class="state">${day(m.updated)}</span></button>`; }).join('') || '<div class="item">Nothing here yet.</div>'}</div>`;
     },
     people() {
-      return head('People') + '<p class="note">Partners can make resale links. Admins can open this page.</p>' + `<div class="list">${S.users.map(u => `<div class="item"><div><b>${esc(u.name)}</b><small>${esc(u.email)}${u.phone ? ' • ' + esc(u.phone) : ''} • ${u.orders} orders${u.plan ? ' • ' + esc(u.plan) + ' plan' : ''}${u.credits ? ' • ' + Math.ceil(u.credits).toLocaleString() + ' AI credits this month' : ''}</small></div><select style="width:auto" aria-label="Role of ${esc(u.name)}" data-role="${u.id}"${u.id === Platform.user.id ? ' disabled' : ''}>${['client', 'partner', 'admin'].map(r => `<option${r === u.role ? ' selected' : ''}>${r}</option>`).join('')}</select>${btn('Give OS plan', 'osgive|' + u.id)}${btn('Password link', 'resetlink|' + u.id)}</div>`).join('')}</div>`;
+      return head('People', `<input id="find" type="search" style="width:200px" placeholder="Find" aria-label="Find a person" value="${esc(S.filter)}">`) + '<p class="note">Partners can make resale links. Admins can open this page.</p>' + `<div class="list">${S.users.filter(u => (u.name + ' ' + u.email).toLowerCase().includes(S.filter.toLowerCase())).map(u => `<div class="item"><div><b>${esc(u.name)}</b><small>${esc(u.email)}${u.phone ? ' • ' + esc(u.phone) : ''} • ${u.orders} orders${u.plan ? ' • ' + esc(u.plan) + ' plan' : ''}${u.credits ? ' • ' + Math.ceil(u.credits).toLocaleString() + ' AI credits this month' : ''}</small></div><select style="width:auto" aria-label="Role of ${esc(u.name)}" data-role="${u.id}"${u.id === Platform.user.id ? ' disabled' : ''}>${['client', 'partner', 'admin'].map(r => `<option${r === u.role ? ' selected' : ''}>${r}</option>`).join('')}</select>${btn('Open', 'person|' + u.id)}${btn('Give OS plan', 'osgive|' + u.id)}${btn('Password link', 'resetlink|' + u.id)}</div>`).join('')}</div>`;
     },
     links() {
       return head('Resale links') + '<p class="note">Made in the 360 builder with Resell.</p>' + `<div class="list">${S.quotes.map(q => `<div class="item"><div><b>${esc(q.data.name)}</b><small>${esc(q.data.by)} • ${esc(q.data.brand.name)} • costs ${money(q.data.cost)}, partner earns ${money(q.data.take)} • ${day(q.created)}</small></div><span class="state">${esc(q.status)}</span><span class="sum">${money(q.data.price)}</span><a class="btn small" target="_blank" rel="noopener" href="quote.html?t=${encodeURIComponent(q.token)}">Open</a>${q.status === 'open' ? btn('Close', 'closelink|' + q.token) : ''}</div>`).join('') || '<div class="item">No links yet.</div>'}</div>`;
@@ -151,19 +180,27 @@
     }
   };
   // ---- accounts the platform works with; each opens its own window ----
+  // name: [title, what it does, color, letter, label of the key, where to get it, steps]
+  const HOOK = new URL(window.CS_API, location.href).href + '/uno/f/payments-webhook';
   const ACCOUNTS = {
-    gmail: ['Gmail', 'Sends emails from your own Gmail address. No domain needed.'],
-    stripe: ['Stripe', 'Card payments', 'Secret key', 'https://dashboard.stripe.com/apikeys', 'Copy the secret key. It starts with sk_live_, or sk_test_ to try things out.'],
-  stripe_webhook: ['Stripe payment notices', 'Marks Studio orders as paid. Cards in the Studio stay off without it.', 'Signing secret', 'https://dashboard.stripe.com/webhooks', 'In Stripe, add an endpoint with this address: ' + new URL(window.CS_API, location.href).href + '/uno/f/payments-webhook . Then copy its signing secret. It starts with whsec_.'],
-    claude: ['Claude', 'Runs the AI crew of the Business OS', 'API key', 'https://platform.claude.com/settings/keys', 'You pay Claude for what the crew uses. Each account can only use the credits of its plan.'],
-    apify: ['Apify', 'Runs the data pulls', 'API token', 'https://console.apify.com/settings/integrations', 'Copy your personal API token.'],
-    airtable: ['Airtable', 'Keeps the catalog in a table', 'Personal access token', 'https://airtable.com/create/tokens', 'Give it data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write. Then add your base to it.'],
-    resend: ['Resend', 'Sends emails from your own domain', 'API key', 'https://resend.com/api-keys', 'You need a domain that is verified at Resend. Then fill in "Send email from" under Settings.']
+    gmail: ['Gmail', 'Sends order mails and replies from your own address', '#d93025', 'M'],
+    stripe: ['Stripe', 'Takes card payments', '#635bff', 'S', 'Secret key', 'https://dashboard.stripe.com/apikeys', ['Open the page with your Stripe keys.', 'Copy the secret key. It starts with sk_live_, or sk_test_ to try things out without real money.', 'Paste it here.']],
+    stripe_webhook: ['Stripe payment notices', 'Marks Studio orders as paid. Cards in the Studio stay off without it', '#635bff', 'S', 'Signing secret', 'https://dashboard.stripe.com/webhooks', ['Open the Stripe webhooks page and add an endpoint.', 'Use this address: ' + HOOK, 'Copy its signing secret. It starts with whsec_.']],
+    claude: ['Claude', 'Answers and works in the Business OS', '#d97757', 'C', 'API key', 'https://platform.claude.com/settings/keys', ['Open the page with your Claude keys and create one.', 'Paste it here. You pay Claude for what is used, and each account can only use the credits of its plan.']],
+    n8n: ['n8n', 'Starts your workflow on every new order, payment, booking and message', '#ea4b71', 'n', 'Production address of the Webhook step', 'https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.webhook/', ['Make a workflow in n8n that starts with a Webhook step and takes POST.', 'Switch the workflow on.', 'Copy the production address and paste it here. We send a test event right away.']],
+    apify: ['Apify', 'Runs the data pulls', '#1c8a4f', 'A', 'API token', 'https://console.apify.com/settings/integrations', ['Open the integrations page of Apify.', 'Copy your personal API token and paste it here.']],
+    airtable: ['Airtable', 'Keeps the catalog in a table', '#1283da', 'A', 'Personal access token', 'https://airtable.com/create/tokens', ['Create a token with data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write.', 'Add your base to it.', 'Paste the token here.']],
+    resend: ['Resend', 'Sends emails from your own domain', '#3c3c48', 'R', 'API key', 'https://resend.com/api-keys', ['Verify your domain at Resend.', 'Create an API key and paste it here.', 'Fill in "Send email from" under Settings.']]
   };
-  pages.accounts = () => head('Accounts')
-    + '<p class="note">Keys are checked with the provider, then stored on the server. They are never shown again.</p>'
-    + `<div class="item"><div><b>Contact email</b><small>${esc(S.set.email)}</small></div>${btn('Change', 'contact')}</div>`
-    + Object.entries(ACCOUNTS).map(([k, [t, why]]) => `<div class="item"><div><b>${t}</b><small>${esc(S.secrets[k] && S.accounts[k] || why)}</small></div><span class="state ${S.secrets[k] ? 'ok' : ''}">${S.secrets[k] ? 'Connected' : 'Not connected'}</span>${btn(S.secrets[k] ? 'Manage' : 'Connect', 'connect|' + k).replace('<button', `<button aria-label="${S.secrets[k] ? 'Manage' : 'Connect'} ${t}"`)}</div>`).join('');
+  pages.accounts = () => {
+    const on = Object.keys(ACCOUNTS).filter(k => S.secrets[k]);
+    return head('Accounts', on.length ? btn('Check all now', 'recheck') : '') + `<p class="note">Your own accounts, connected to this platform. A key is tested with the provider before it is stored, and nobody can read it back.</p>`
+      + `<div class="cards"><section class="acc"><div class="mark" style="--c:#c00026">@</div><div><h3>Contact email</h3><p>Visitors see it, and orders arrive there</p></div><p class="who">${esc(S.set.email)}</p><div class="tools">${btn('Change', 'contact')}</div></section>`
+      + Object.entries(ACCOUNTS).map(([k, [t, why, color, letter]]) => {
+        const c = S.checks[k], state = !S.secrets[k] ? ['', 'Not connected'] : !c ? ['', 'Connected'] : c.ok ? ['ok', 'Working'] : ['bad', 'Needs attention'];
+        return `<section class="acc ${state[0]}"><div class="mark" style="--c:${color}">${letter}</div><div><h3>${t}</h3><p>${esc(why)}</p></div><span class="state ${state[0]}">${state[1]}</span>${S.secrets[k] ? `<p class="who">${esc(S.accounts[k] || 'Key saved')}${c && c.note ? `<small>${esc(c.note)}</small>` : ''}</p>` : ''}<div class="tools">${btn(S.secrets[k] ? 'Manage' : 'Connect', 'connect|' + k, S.secrets[k] ? '' : 'main').replace('<button', `<button aria-label="${S.secrets[k] ? 'Manage' : 'Connect'} ${t}"`)}${k === 'gmail' && S.secrets.gmail ? btn('Send a test', 'mailtest') : ''}${k === 'n8n' && S.secrets.n8n ? btn('Send a test', 'n8ntest') : ''}</div></section>`;
+      }).join('') + `</div>${S.checkedAt ? `<p class="hint">Last checked ${day(S.checkedAt)}</p>` : ''}`;
+  };
   const STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' }, STEPS = ['queued', 'in progress', 'in review', 'approved', 'delivered'];
   const head = (t, right = '') => `<div class="head"><h1>${esc(t)}</h1>${right}</div>`;
 
@@ -173,30 +210,31 @@
     return head(title, `<input id="find" type="search" style="width:200px" placeholder="Find" aria-label="Find a listing" value="${esc(S.filter)}">${btn('+ New', 'new|' + key, 'main')}${S.canUndo ? btn('Undo last publish', 'undo') : ''}`)
       + `<div class="list">${S.cat[key].map((x, i) => [x, i]).filter(([x]) => (x.name + ' ' + x.id).toLowerCase().includes(q)).map(([x, i]) => { const [a, b, c] = view(x); return `<button class="item" data-do="open|${i}"><div><b>${esc(a)}</b><small>${esc(b)}</small></div>${x.popular ? '<span class="state">Popular</span>' : ''}<span class="sum">${c}</span></button>`; }).join('') || '<div class="item">No listing matches.</div>'}</div>`;
   }
+  const site = () => Details.site(S.cat);
+  // What a listing still misses on the pages people see.
+  function missing(x, camp) {
+    return [!x.description && 'a description', !(camp ? x.total : x.price) && 'a price', !camp && !x.overview && 'the text of the details window', !camp && !x.features.length && 'features', !camp && !(x.slides || []).length && !x.media && 'a picture', !camp && !x.deliverables.length && 'what they get', camp && !x.services.length && 'solutions', camp && !(x.bundles || []).length && 'bundles'].filter(Boolean);
+  }
   function editor(key, i) {
-    const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns'; stepNo = 0;
+    const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns', gone = missing(x, camp); stepNo = 0;
     let line; try { line = Pricing.price({ kind: camp ? 'campaign' : 'solution', id: x.id }, S.cat); } catch (e) { line = null; }
-    const own = (k, shared, title) => step(title, x[k] ? gaps(x.id, shared, x[k], 'own options') : 'Shared', x[k] ? optionRows(`${p}.${k}`, [x.id, shared]) + ` ${btn('Use the shared options', `ownoff|${p}|${k}`)}` : `<p class="note">Uses the shared ${title.toLowerCase()}. Open one to give it a window just for this listing.</p>${chips(x.id, shared, 'cat.' + shared)}${btn('Give this listing its own', `ownon|${p}|${k}|${shared}`)}`);
+    const own = (k, shared, title, n) => step(`Builder ${n}: ${title}`, x[k] ? gaps(x.id, shared, x[k], 'own options') : S.cat[shared].length + ' shared options', x[k] ? optionRows(`${p}.${k}`, [x.id, shared]) + ` ${btn('Use the shared options', `ownoff|${p}|${k}`)}` : `<p class="note">These are the shared options that people see now. Open one to give it a window just for this listing.</p>${chips(x.id, shared, 'cat.' + shared)}${btn('Give this listing its own', `ownon|${p}|${k}|${shared}`)}`, ['builder', n]);
     const used = camp ? [] : S.cat.campaigns.filter(c => c.services.includes(x.id));
-    return head(x.name, btn('← All', 'back') + btn('Edit marketplace window', `win|${key}|${i}`, 'main') + btn('Duplicate', `copy|${key}|${i}`) + btn('Move up', `move|cat.${key}|${i}|-1`) + btn('Delete', `kill|${key}|${i}`))
-      + `<p class="note">${line ? 'Buyers see it from ' + money(line.price) + '.' : ''} ${used.length ? 'Part of ' + used.map(c => esc(c.name)).join(', ') + '.' : ''}</p>`
-      + step('Basics', x.id, `<div class="grid">${field('Name', p + '.name')}${camp ? field('Price', p + '.total', 'num') : field('Subtitle', p + '.subtitle') + field('Price', p + '.price', 'num')}${field('Weeks', p + '.timeline', 'text', { hint: 'Such as 3-4 or ongoing' })}${field('Growth type', p + '.growthType')}${camp ? field('Milestones', p + '.milestones', 'num') + field('Team size', p + '.team', 'num') : field('Category', p + '.category', 'select', { options: [['web', 'Web/App Design'], ['lead', 'Lead to Send'], ['linkedin', 'LinkedIn Optimized']] }) + field('Badge', p + '.badge')}${field('Popular', p + '.popular', 'check')}${field('Description', p + '.description', 'long')}${camp ? '' : field('Overview', p + '.overview', 'long')}</div>`)
-      + (camp ? step('Solutions in it', x.services.length + ' solutions', `<div class="grid">${S.cat.services.map(s => `<label class="f check"><input type="checkbox" data-member="${i}" value="${s.id}"${x.services.includes(s.id) ? ' checked' : ''}><span>${esc(s.name)} ${money(s.price)}</span></label>`).join('')}</div>`)
-        + step('Bundles', (x.bundles || []).length + ' bundles', `<p class="note">Buyers can take one bundle or all of them.</p>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="top"><b>${esc(b.name)}</b>${info(x.id, 'bundle', `${p}.bundles.${n}.name`)}${tools(p + '.bundles', n, x.bundles.length)}</div><div class="grid">${field('Name', `${p}.bundles.${n}.name`, 'text', { renames: x.id + '|bundle' })}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('')}${btn('+ Bundle', `add|${p}.bundles|` + JSON.stringify({ name: 'New bundle', price: 0, deliverables: [] }))}`) : '')
-      + step('Variations and variables', varsInfo(x.id), ownVariables(x))
-      + (camp ? '' : own('types', 'types', 'Types') + own('pages', 'pages', 'Pages') + own('featureOptions', 'features', 'Features') + step('What they get', x.deliverables.length + ' items', `<div class="grid">${field('Features, one per line', p + '.features', 'lines')}${field('Deliverables, one per line', p + '.deliverables', 'lines')}</div><h2>Examples</h2>${names(p + '.examples', [x.id, 'example'], 'Example')}`) + step('Industries', S.cat.industries.length + ' shared', '<p class="note">Open one to give it a window just for this listing.</p>' + chips(x.id, 'industries', 'cat.industries')))
-      + step('Pictures and colors', '', `<div class="grid">${camp ? '' : field('Picture address', p + '.media', 'text', { wide: 1 }) + field('Gallery pictures, one address per line', p + '.slides', 'lines')}${field('Card colors', p + '.gradient', 'text', { wide: 1 })}${camp ? '' : `<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"><small class="hint">Up to 10 MB. It is added to the gallery.</small></label>`}</div>`);
+    const looks = field('Card colors', p + '.gradient', 'text', { wide: 1 }) + field('Floating picture address', p + '.art', 'text', { wide: 1, hint: 'A see-through PNG looks best. Empty uses a picture that fits the name.' }) + `<label class="f"><span>Upload a floating picture</span><input type="file" accept="image/png,image/webp" data-upload="${p}" data-art></label>`;
+    return head(x.name, btn('← All', 'back') + btn('Duplicate', `copy|${key}|${i}`) + btn('Move up', `move|cat.${key}|${i}|-1`) + btn('Delete', `kill|${key}|${i}`))
+      + `<p class="note">${line ? 'Buyers see it from ' + money(line.price) + '.' : ''} ${used.length ? 'Part of ' + used.map(c => esc(c.name)).join(', ') + '.' : ''}${gone.length ? ` <b class="warn">Still missing: ${gone.join(', ')}.</b>` : ''}</p>`
+      + step('Card on the marketplace', money(camp ? x.total : x.price), `<div class="grid">${field('Name', p + '.name')}${camp ? field('Price', p + '.total', 'num') : field('Subtitle', p + '.subtitle') + field('Price', p + '.price', 'num')}${field('Weeks', p + '.timeline', 'text', { hint: 'Such as 3-4 or ongoing' })}${field('Growth type', p + '.growthType')}${camp ? '' : field('Badge', p + '.badge', 'text', { hint: 'New puts it under New in the menu.' })}${field('Popular', p + '.popular', 'check')}${camp ? field('Marked as new', p + '.new', 'check') : ''}${field('Description', p + '.description', 'long')}${looks}</div>`, ['card', 0])
+      + (camp ? '' : step('Where people find it', (site().groups.find(g => g.id === x.category) || { name: '' }).name, `<div class="grid">${field('Group in the side menu', p + '.category', 'select', { options: site().groups.map(g => [g.id, g.name]) })}${field('Shows under Dedicated Support', p + '.hasSupport', 'check')}${field('Shows under Accepts Arrangements', p + '.hasArrangement', 'check')}</div><h2>Category menu</h2><p class="note">${x.menu ? 'You chose these entries.' : 'Chosen by the words of the listing. Tick or untick one to decide yourself.'}</p>${site().menu.map(m => `<div class="ticks"><b>${esc(m.name)}</b>${m.items.map(t => `<label class="f check"><input type="checkbox" data-inmenu="${p}" value="${esc(t.id)}"${Details.under(x, t.id) ? ' checked' : ''}${x.id === t.id || x.category === t.id ? ' disabled' : ''}><span>${esc(t.name)}</span></label>`).join('')}</div>`).join('')}${x.menu ? btn('Choose by words again', 'menuoff|' + p) : ''}`, ['card', 0]))
+      + step('Details window', camp ? x.services.length + ' solutions' : `${x.features.length} features, ${(x.slides || []).length} pictures`, camp ? `<div class="grid">${field('Milestones', p + '.milestones', 'num')}${field('Team size', p + '.team', 'num')}</div><h2>Included solutions</h2><div class="grid">${S.cat.services.map(s => `<label class="f check"><input type="checkbox" data-member="${i}" value="${s.id}"${x.services.includes(s.id) ? ' checked' : ''}><span>${esc(s.name)} ${money(s.price)}</span></label>`).join('')}</div>`
+        : `<h2>Overview tab</h2><div class="grid">${field('Text', p + '.overview', 'long')}</div><h2>Features tab</h2><div class="grid">${field('Features, one per line', p + '.features', 'lines')}${field('What they receive, one per line', p + '.deliverables', 'lines', { hint: 'Shown in each example.' })}</div><h2>Gallery tab</h2><div class="grid">${field('Picture addresses, one per line', p + '.slides', 'lines')}${field('Main picture address', p + '.media', 'text', { wide: 1, hint: 'Shown on the card and at the top of the builder.' })}<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"><small class="hint">Up to 10 MB. It is added to the gallery.</small></label></div><h2>Examples tab</h2>${names(p + '.examples', [x.id, 'example'], 'Example')}`, ['window', 0])
+      + (camp ? step('Bundles', (x.bundles || []).length + ' bundles', `<p class="note">Buyers can take one bundle or all of them. The window and both campaign builders show them.</p>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="top"><b>${esc(b.name)}</b>${info(x.id, 'bundle', `${p}.bundles.${n}.name`)}${tools(p + '.bundles', n, x.bundles.length)}</div><div class="grid">${field('Name', `${p}.bundles.${n}.name`, 'text', { renames: x.id + '|bundle' })}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('')}${btn('+ Bundle', `add|${p}.bundles|` + JSON.stringify({ name: 'New bundle', price: 0, deliverables: [] }))}`, ['window', 0]) : '')
+      + step('More sections in the window', ((x.sections || []).length || 'No') + ' own sections', sections(p + '.sections') + '<br><br>' + field('Leave out the sections every window has', p + '.noShared', 'check'), ['window', 0])
+      + (camp ? step('Builder: focus, sector, timeline and budget', 'Shared', `<p class="note">Every campaign uses the same choices here.</p>${btn('Open the shared choices', 'go|shared')}`, ['builder', 1])
+        : own('types', 'types', 'Select type', 1) + step('Builder 2: Choose industry', S.cat.industries.length + ' shared', '<p class="note">Open one to give it a window just for this listing.</p>' + chips(x.id, 'industries', 'cat.industries'), ['builder', 2]) + own('pages', 'pages', 'Select pages', 3) + own('featureOptions', 'features', 'Add features', 4))
+      + step(camp ? 'Builder 3.1: Customize' : 'Builder 5: Customize details', varsInfo(x.id), ownVariables(x), ['builder', camp ? 'Vars' : 5]);
   }
   // Extra blocks at the end of a marketplace window.
   const sections = path => (get(path) || []).map((s, n, l) => `<div class="sub"><div class="top"><b>${esc(s.title || 'New section')}</b>${tools(path, n, l.length)}</div><div class="grid">${field('Title', `${path}.${n}.title`)}${field('Text', `${path}.${n}.text`, 'long')}${field('List, one per line', `${path}.${n}.items`, 'lines')}</div></div>`).join('') + btn('+ Section', `add|${path}|` + JSON.stringify({ title: '', text: '', items: [] }));
-  // The fields of one marketplace window, in the order people see them.
-  function windowFields(key, i) {
-    const x = S.cat[key][i], p = `cat.${key}.${i}`, camp = key === 'campaigns';
-    return `<div class="grid">${field('Title', p + '.name')}${field('Price', p + (camp ? '.total' : '.price'), 'num')}${camp ? field('Weeks', p + '.timeline') : ''}${field(camp ? 'Text' : 'Overview', p + (camp ? '.description' : '.overview'), 'long')}</div>`
-      + (camp ? `<h2>Bundles</h2>${(x.bundles || []).map((b, n) => `<div class="sub"><div class="grid">${field('Name', `${p}.bundles.${n}.name`, 'text', { renames: x.id + '|bundle' })}${field('Price', `${p}.bundles.${n}.price`, 'num')}${field('What they get, one per line', `${p}.bundles.${n}.deliverables`, 'lines')}</div></div>`).join('') || '<p class="note">None.</p>'}`
-        : `<h2>Features tab</h2><div class="grid">${field('One per line', p + '.features', 'lines')}</div><h2>Gallery tab</h2><div class="grid">${field('One picture address per line', p + '.slides', 'lines')}<label class="f"><span>Upload a picture</span><input type="file" accept="image/*" data-upload="${p}"></label></div><h2>Examples tab</h2><div class="grid">${field('One per line', p + '.examples', 'lines')}</div>`)
-      + `<h2>More sections</h2>${sections(p + '.sections')}<br><br>${field('Leave out the sections every window has', p + '.noShared', 'check')}`;
-  }
   function dataEditor(i) {
     const x = S.cat.data.products[i], p = 'cat.data.products.' + i, keys = [['', 'None'], ...x.fields.map(f => [f.key, f.label])]; stepNo = 0;
     return head(x.name, btn('← All', 'back') + btn('Test it', 'testdata|' + i) + btn('Delete', `drop|cat.data.products|${i}|back`))
@@ -206,23 +244,39 @@
       + step('Source', x.actor, `<div class="grid">${field('Apify actor', p + '.actor')}</div>`);
   }
 
+  // ---- the real site next to the fields; it follows the draft while you type ----
+  const PLACES = { card: 'Card', window: 'Details window', builder: 'Builder' };
+  let ready = false;
+  window.CSPreview = () => { ready = true; live(true); };
+  function live(fresh) {
+    const listed = S.at != null && /^(solutions|campaigns)$/.test(S.page), on = listed || S.page === 'site' || S.page === 'brief', key = S.page === 'campaigns' ? 'campaigns' : 'services';
+    document.body.classList.toggle('live', on); if (!on) { document.body.classList.remove('peek'); return; }
+    if (!$('liveFrame')) $('live').innerHTML = '<div class="places" id="places"></div><iframe id="liveFrame" src="./?preview" title="Live view of the site"></iframe>';
+    $('places').innerHTML = (listed ? Object.entries(PLACES).map(([k, t]) => `<button type="button" data-do="show|${k}"${S.show[0] === k ? ' aria-current="true"' : ''}>${t}</button>`).join('') : '<b>Live view</b>') + '<button type="button" class="shut" data-do="peek" aria-label="Close the live view">' + Icon('close') + '</button>';
+    clearTimeout(live.t); live.t = setTimeout(() => { const f = $('liveFrame'); if (f && ready) f.contentWindow.postMessage({ preview: key === 'services' ? 'service' : 'campaign', id: listed ? S.cat[key][S.at].id : '', show: listed ? S.show[0] : S.page === 'site' ? 'page' : 'project', step: S.show[1] === '0' ? 0 : S.show[1], fresh: !!fresh, catalog: copy(S.cat) }, location.origin); }, 250);
+  }
+
   // ---- drawing ----
-  const MENU = [['solutions', 'Solutions'], ['campaigns', 'Campaigns'], ['shared', 'Shared options'], ['agents', 'Agents'], ['data', 'Data pulls'], ['os', 'Business OS'], ['sync', 'Airtable, Sheets'], 0, ['orders', 'Orders'], ['inbox', 'Inbox'], ['people', 'People'], ['links', 'Resale links'], 0, ['accounts', 'Accounts'], ['settings', 'Settings']];
+  const MENU = [[0, 'overview', 'home', 'Overview'], ['Catalog', 'solutions', 'box', 'Solutions'], [0, 'campaigns', 'target', 'Campaigns'], [0, 'shared', 'list', 'Shared options'], [0, 'site', 'palette', 'Marketplace page'], [0, 'brief', 'edit', 'Project questions'], [0, 'agents', 'bot', 'Agents'], [0, 'data', 'chart', 'Data pulls'], [0, 'os', 'spark', 'Business OS'], [0, 'sync', 'table', 'Airtable, Sheets'],
+    ['Work', 'orders', 'bag', 'Orders'], [0, 'inbox', 'chat', 'Inbox'], [0, 'people', 'users', 'People'], [0, 'links', 'link', 'Resale links'], ['Setup', 'accounts', 'plug', 'Accounts'], [0, 'settings', 'settings', 'Settings']];
   function draw() {
-    const waiting = S.inbox.filter(m => m.status === 'new').length;
-    $('nav').innerHTML = '<strong>CRYPTICSAVANTS</strong>' + MENU.map(m => (m ? `<button data-do="go|${m[0]}" class="${m[0] === S.page ? 'on' : ''}"${m[0] === S.page ? ' aria-current="page"' : ''}>${m[1]}${m[0] === 'inbox' && waiting ? `<span>${waiting}</span>` : ''}</button>` : '<hr>')).join('') + '<hr>' + Theme.button() + '<a href="./">Open the site</a><button data-do="logout">Log out</button>'; Theme.paint();
-    main.innerHTML = pages[S.page](); bar(); if (S.win) S.win();
+    const waiting = S.inbox.filter(m => m.status === 'new').length, broken = Object.values(S.checks).filter(c => !c.ok).length; drawing = Date.now();
+    $('nav').innerHTML = '<strong>CRYPTICSAVANTS<small>Admin</small></strong>' + MENU.map(([group, page, icon, name]) => (group ? `<h6>${group}</h6>` : '') + `<button data-do="go|${page}"${page === S.page ? ' aria-current="page"' : ''}>${Icon(icon)}${name}${page === 'inbox' && waiting ? `<span>${waiting}</span>` : page === 'accounts' && broken ? `<span>${broken}</span>` : ''}</button>`).join('') + '<h6>Site</h6><a href="./">' + Icon('globe') + 'Open the site</a><button data-do="logout">' + Icon('back') + 'Log out</button>' + Theme.button(); Theme.paint();
+    main.innerHTML = pages[S.page](); bar(); live();
   }
   const bar = () => { $('bar').hidden = !dirty(); };
-  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.accounts = r.accounts; S.syncLog = r.syncLog; }
+  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; S.cat.site = S.cat.site || copy(Details.site({})); S.cat.brief = S.cat.brief || copy(Details.brief({})); [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.accounts = r.accounts; S.syncLog = r.syncLog; }
   async function go(page) {
-    S.page = page; S.at = null; S.filter = ''; open.clear(); open.add('1'); draw(); scrollTo(0, 0); history.replaceState(null, '', '#' + page);
-    const load = { orders: ['adminOrders'], inbox: ['adminInbox'], people: ['adminUsers'], os: ['osPages'], links: ['adminQuotes'] }[page];
-    if (load) { const r = await api(load[0]); Object.assign(S, page === 'os' ? { osPages: r.pages } : r); if (S.page === page) draw(); }
+    S.page = page; S.at = null; S.filter = S.status = ''; S.show = ['card', 0]; open.clear(); open.add('1'); draw(); scrollTo(0, 0); history.replaceState(null, '', '#' + page);
+    const load = { overview: ['adminOverview'], accounts: ['accountChecks'], orders: ['adminOrders'], inbox: ['adminInbox'], people: ['adminUsers'], os: ['osPages'], links: ['adminQuotes'] }[page];
+    if (load) { const r = await api(load[0]); Object.assign(S, page === 'os' ? { osPages: r.pages } : page === 'accounts' ? { checks: r.checks, accounts: r.accounts, checkedAt: r.at } : r); if (S.page === page) draw(); }
   }
   // New entries get their ids and keys here, so nobody has to think about them.
   function tidy() {
     const c = S.cat;
+    const used = new Set(c.site.menu.flatMap(m => m.items.map(i => i.id)).filter(Boolean)), fresh = (from, seen) => { const b = slug(from) || 'x'; let id = b, n = 2; while (seen.has(id)) id = b + '-' + n++; seen.add(id); return id; };
+    c.site.menu.forEach(m => m.items.forEach(i => { i.id = i.id || fresh(i.name, used); })); const groups = new Set(c.site.groups.map(g => g.id)); c.site.groups.forEach(g => { g.id = g.id || fresh(g.name, groups); });
+    const asked = new Set(c.brief.flatMap(s => s.fields.map(f => f.key)).filter(Boolean)); c.brief.forEach(s => s.fields.forEach(f => { f.key = f.key || 'q' + fresh(f.label, asked).replace(/-/g, '_').slice(0, 34); }));
     c.industries = c.industries.filter(Boolean); c.cb.departments = c.cb.departments.filter(Boolean); c.cb.sectors = c.cb.sectors.filter(Boolean); c.agents.tones = c.agents.tones.filter(Boolean); c.services.forEach(s => { s.examples = s.examples.filter(Boolean); });
     for (const k in c.details) if (!Details.filled(c.details[k])) delete c.details[k];
     const name = (list, key, from, sep = '-') => { const seen = {}; list.forEach(x => { let id = x[key] || slug(x[from]).replace(/-/g, sep) || 'x', n = 2; const base = id; while (seen[id]) id = base + sep + n++; seen[id] = 1; x[key] = id; }); };
@@ -242,7 +296,7 @@
 
   // ---- small windows ----
   function show(html, onOk, ok = 'Save', cls = '') {
-    S.win = null; box.className = cls;
+    box.className = cls;
     box.innerHTML = `<form method="dialog">${html}<p class="hint" role="alert"></p><div class="foot"><button type="button" class="btn" data-close>Close</button>${onOk ? `<button class="btn main">${ok}</button>` : ''}</div></form>`;
     box.querySelector('[data-close]').onclick = () => box.close();
     box.querySelector('form').onsubmit = async e => { e.preventDefault(); if (!onOk) return; const b = e.submitter; if (b) b.disabled = true; try { if (await onOk(Object.fromEntries(new FormData(e.target)), e.target) !== false) box.close(); } catch (x) { box.querySelector('[role=alert]').textContent = x.message; } finally { if (b) b.disabled = false; } };
@@ -252,8 +306,7 @@
   const pick = (name, list, v, label) => `<select name="${name}" aria-label="${esc(label)}">${list.map(x => [].concat(x)).map(([a, b = a]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
   function save(name, body, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); }
 
-  box.addEventListener('close', () => { if (S.win) { S.win = null; draw(); } });
-  function linked(k, r) { S.secrets[k] = r.set; S.accounts[k] = r.label; draw(); say(ACCOUNTS[k][0] + (r.set ? ' is connected' : ' is disconnected')); }
+  function linked(k, r) { S.secrets[k] = r.set; S.accounts[k] = r.label; if (r.set) S.checks[k] = { ok: true, note: '' }; else delete S.checks[k]; draw(); say(ACCOUNTS[k][0] + (r.set ? ' is connected' : ' is disconnected')); }
   let gsi; const googleReady = () => gsi = gsi || new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => { gsi = null; no(new Error('Google did not load. Check your internet or ad blocker.')); }; document.head.append(s); });
   const words = t => t.split('\n').map(x => x.trim()).filter(Boolean);
   const acts = {
@@ -271,15 +324,10 @@
       $('detailFile').onchange = run(async e => { if (!e.target.files[0]) return; form.image.value = (await Platform.upload(e.target.files[0], { public: 1 })).url; paint(); });
       if ($('toShared')) $('toShared').onclick = () => { delete S.cat.details[key]; box.close(); draw(); };
     },
-    // The real window of the site, in a frame, next to its fields. It follows the draft while you type.
-    win(key, i) {
-      show(`<h1>Marketplace window</h1><p class="note">Changes stay in your draft until you publish.</p><div class="split win"><div id="winEdit"></div><iframe id="winShow" src="./?preview" title="Preview of the window"></iframe></div>`, null, '', 'wide full');
-      const fill = () => { const y = $('winEdit').scrollTop; $('winEdit').innerHTML = windowFields(key, i); $('winEdit').scrollTop = y; send(); };
-      const send = () => { clearTimeout(send.t); send.t = setTimeout(() => { const f = $('winShow'); if (f && send.ready) f.contentWindow.postMessage({ preview: key === 'services' ? 'service' : 'campaign', id: S.cat[key][i].id, catalog: copy(S.cat) }, location.origin); }, 250); };
-      window.CSPreview = () => { send.ready = true; send(); };
-      S.win = fill; S.send = send; fill();
-    },
-    go, back() { S.at = null; draw(); }, open(i) { S.at = +i; open.clear(); open.add('1'); draw(); scrollTo(0, 0); },
+    show(place) { S.show = [place, 0]; live(true); },
+    peek() { document.body.classList.toggle('peek'); },
+    menuoff(p) { delete get(p).menu; draw(); },
+        go, back() { S.at = null; draw(); }, open(i) { S.at = +i; open.clear(); open.add('1'); draw(); scrollTo(0, 0); },
     add(path, ...json) { if (!get(path)) put(path, []); get(path).push(JSON.parse(json.join('|'))); draw(); },
     addvar(path) { get(path + '.vars').push({ id: '', label: '', type: 'number', min: 1, max: 10, default: 1 }); draw(); },
     drop(path, i, back) { get(path).splice(+i, 1); if (back) S.at = null; draw(); },
@@ -317,8 +365,8 @@
     osgive(id) { const u = S.users.find(x => x.id === id), l = S.cat.os.plans.filter(p => p.price > 0); show(`<h1>Give ${esc(u.name)} a plan</h1><br><div class="grid"><label class="f"><span>Plan</span>${pick('plan', l.map(p => [p.id, p.name]), '', 'Plan')}</label><label class="f"><span>Months</span><input name="months" type="number" min="1" max="24" value="1" required></label></div><p class="hint">Free of charge. If they already have an equal or larger plan, this starts when that one ends.</p>`, async d => { S.users = (await api('osGive', { id, ...d })).users; draw(); say('Plan given'); }, 'Give plan'); },
     contact() { show(`<h1>Contact email</h1><p class="note">Visitors see this address. Orders and messages go there too.</p><label class="f"><span>Email</span><input name="email" type="email" required value="${esc(S.set.email)}"></label>`, async d => { S.set = (await api('saveSettings', { settings: { ...S.set, email: d.email.trim() } })).settings; draw(); say('The site uses ' + S.set.email + ' now'); }); },
     connect(k) {
-      const [title, , label, url, help] = ACCOUNTS[k], on = S.secrets[k], off = on ? btn('Disconnect', 'unlink|' + k) : '';
-      if (k !== 'gmail') return show(`<h1>${title}</h1><p class="note">${on ? 'Connected' + (S.accounts[k] ? ': ' + esc(S.accounts[k]) : '') + '. Paste a new key to replace it.' : esc(help)}</p><label class="f"><span>${label}</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open ${title} to copy it</a> ${off}</p>`, async d => { linked(k, await api('setSecret', { name: k, value: d.value })); }, on ? 'Replace' : 'Connect');
+      const [title, , , , label, url, steps] = ACCOUNTS[k], on = S.secrets[k], off = on ? btn('Disconnect', 'unlink|' + k) : '';
+      if (k !== 'gmail') return show(`<h1>${title}</h1><p class="note">${on ? 'Connected' + (S.accounts[k] ? ': ' + esc(S.accounts[k]) : '') + '. Paste a new one to replace it.' : 'The key is tested first and then stored on the server.'}</p><ol class="how">${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="tools"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open ${k === 'n8n' ? 'the n8n guide' : title}</a></p><label class="f"><span>${label}</span><input name="value" type="password" autocomplete="off" required></label>${off ? `<p class="tools">${off}</p>` : ''}`, async d => { linked(k, await api('setSecret', { name: k, value: d.value })); }, on ? 'Replace' : 'Connect');
       if (on) return show(`<h1>Gmail</h1><p class="note">Emails go out from ${esc(S.accounts.gmail)}.</p><p class="tools">${btn('Send a test to ' + esc(S.set.email), 'mailtest')} ${btn('Use another account', 'google')} ${off}</p>`);
       if (!S.set.googleClientId) return show('<h1>Gmail</h1><p class="note">Fill in the Google client ID under Settings, Google login first.</p>');
       if (!S.secrets.google) return show(`<h1>Gmail</h1><p class="note">Needed once: open your web client at Google, add a client secret and paste it here. After that you connect with a normal Google login.</p><label class="f"><span>Client secret</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="https://console.cloud.google.com/auth/clients/${esc(S.set.googleClientId)}" target="_blank" rel="noopener">Open Google to copy it</a></p>`, async d => { S.secrets.google = (await api('setSecret', { name: 'google', value: d.value })).set; setTimeout(() => acts.connect('gmail')); }, 'Next');
@@ -337,7 +385,7 @@
 
     order(i) {
       const o = S.orders[i], files = S.files.filter(f => f.order_ref === o.ref), runs = S.runs.filter(r => r.order_ref === o.ref);
-      show(`<h1>${esc(o.ref)}</h1><p class="note">${money(o.total)} • ${esc(o.method)} • ${day(o.created)}</p>${kv(o.customer)}${kv(o.project)}
+      show(`<h1>${esc(o.ref)}</h1><p class="note">${money(o.total)} • ${esc(o.method)} • ${day(o.created)}</p>${kv(o.customer)}${Object.keys(o.project).length ? `<h2>Their project</h2><div class="cs-details">${Details.answersHtml(S.cat, o.project)}</div>` : '<p class="note">They skipped the project questions.</p>'}
         ${(o.share || []).map(s => `<p class="note">Partner ${esc(s.partner)} earns ${money(s.take)}.</p>`).join('')}<h2>What they ordered</h2>${o.items.map((x, n) => `<details class="sub"><summary>${esc(x.name)} ${x.qty > 1 ? '×' + x.qty : ''} ${money(x.price)}</summary><p class="hint">${esc(x.desc)}</p>${kv(o.lines[n] || {})}</details>`).join('')}
         <h2>Status</h2>${pick('status', Object.entries(STATUS), o.status, 'Order status')}<p class="hint">Set Paid, In progress or Delivered only after the money arrived. Each one starts its data pulls.</p>
         <h2>Steps the client sees</h2><div id="steps">${o.milestones.map(stepRow).join('')}</div><button type="button" class="btn small" id="moreSteps">+ Step</button><p class="hint">In review asks the client to approve.</p>
@@ -361,6 +409,16 @@
     },
     async resetlink(id) { const r = await api('userReset', { id }), url = new URL('./#reset=' + r.token, location.href).href; show(`<h1>Password link</h1><p class="note">Works once, for 24 hours. Anyone with it can enter this account, so send it only to that person.</p><input readonly value="${esc(url)}" aria-label="Password link" onfocus="this.select()">`); },
     async closelink(token) { await api('closeQuote', { token }); Object.assign(S, await api('adminQuotes')); draw(); },
+    ordercsv() { save('orders.csv', '\ufeff' + [['Order', 'Date', 'Status', 'Name', 'Email', 'Company', 'Items', 'Total', 'Paid with'], ...S.orders.map(o => [o.ref, o.created, STATUS[o.status], o.customer.firstName + ' ' + o.customer.lastName, o.customer.email, o.customer.company, o.items.map(x => x.name).join('; '), o.total, o.method])].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); },
+    async person(id) {
+      const p = (await api('adminPerson', { id })).person, sum = p.orders.filter(o => /paid|progress|delivered/.test(o.status) && o.status !== 'pending_payment').reduce((a, o) => a + o.total, 0);
+      show(`<h1>${esc(p.name)}</h1><p class="note">${esc(p.email)}${p.phone ? ' • ' + esc(p.phone) : ''} • ${esc(p.role)} • joined ${day(p.created)}</p><div class="tiles"><div><b>${money(sum)}</b>paid</div><div><b>${p.orders.length}</b>orders</div><div><b>${p.inbox.length}</b>messages</div><div><b>${p.files.n}</b>files</div></div>${kv(p.profile)}
+        ${p.spaces.length ? `<h2>Clients in their OS</h2><p class="note">${p.spaces.map(esc).join(', ')}</p>` : ''}<h2>Orders</h2>${p.orders.map(o => `<div class="item"><div><b>${esc(o.items.map(x => x.name).join(', '))}</b><small>${esc(o.ref)} • ${STATUS[o.status]} • ${day(o.created)}</small></div><span class="sum">${money(o.total)}</span></div>`).join('') || '<p class="note">None.</p>'}
+        <h2>Messages</h2>${p.inbox.map(m => `<div class="item"><div><b>${esc(m.kind)}</b><small>${esc(String(m.data.text || m.data.subject || m.data.message || m.data.date || '').slice(0, 120))}</small></div><span class="state">${esc(m.status)}</span></div>`).join('') || '<p class="note">None.</p>'}<h2>Notes only your team sees</h2><textarea name="note" aria-label="Notes">${esc(p.note)}</textarea>`,
+      async d => { await api('personNote', { id, note: d.note }); say('Notes saved'); }, 'Save notes');
+    },
+    async recheck() { say('Asking every provider...'); const r = await api('accountChecks'); Object.assign(S, { checks: r.checks, accounts: r.accounts, checkedAt: r.at }); draw(); say('Checked'); },
+    async n8ntest() { const r = await api('n8nTest'); box.close(); say('n8n at ' + r.host + ' got a test event'); },
     async retry(id) { Object.assign(S, await api('retryRun', { id })); draw(); },
     async csv(id) { const r = await api('runItems', { id }), keys = [...new Set(r.items.flatMap(Object.keys))]; save(r.name + '.csv', '\ufeff' + [keys, ...r.items.map(x => keys.map(k => x[k]))].map(l => l.map(cell).join(',')).join('\r\n'), 'text/csv'); },
     finddata() {
@@ -392,7 +450,7 @@
     const k = t.dataset.type, v = k === 'check' ? t.checked : k === 'num' ? Number(t.value) || 0 : k === 'maybe' ? (t.value === '' ? null : Math.max(0, Number(t.value) || 0)) : k === 'lines' ? t.value.split('\n').map(x => x.trim()).filter(Boolean) : t.value;
     put(p, v);
     if (/\.vars\.\d+\.type$/.test(p)) { const x = get(p.replace(/\.type$/, '')); if (v === 'number') Object.assign(x, { min: 1, max: 10, default: 1 }); else Object.assign(x, { options: [{ name: 'Standard', price: 0 }], default: 'Standard' }); }
-    bar(); if (S.win) S.send();
+    bar(); live();
   }
   for (const el of [main, box]) el.addEventListener('input', change);
   for (const el of [main, box]) el.addEventListener('change', run(async e => {
@@ -400,9 +458,11 @@
     if (t.dataset.renames) { renamed(...t.dataset.renames.split('|'), t.defaultValue, t.value); t.defaultValue = t.value; }
     if (t.dataset.redraw !== undefined) draw();
     if (t.dataset.member) { const c = S.cat.campaigns[t.dataset.member]; c.services = t.checked ? [...c.services, t.value] : c.services.filter(x => x !== t.value); bar(); }
+    if (t.dataset.inmenu) { const x = get(t.dataset.inmenu), all = site().menu.flatMap(m => m.items.map(i => i.id)); x.menu = all.filter(k => (k === t.value ? t.checked : Details.under(x, k))); draw(); }
+    if (t.id === 'orderState') { S.status = t.value; draw(); }
     if (t.id === 'kind') { S.filter = t.value; draw(); }
     if (t.dataset.role) { S.users = (await api('userRole', { id: t.dataset.role, role: t.value }).catch(x => { draw(); throw x; })).users; draw(); say('Role changed'); }
-    if (t.dataset.upload && t.files[0]) { const { url } = await Platform.upload(t.files[0], { public: 1 }), x = get(t.dataset.upload); x.slides = [url, ...(x.slides || [])]; if (!x.media) { x.media = url; x.mediaType = 'image'; } draw(); say('Picture added'); }
+    if (t.dataset.upload && t.files[0]) { const { url } = await Platform.upload(t.files[0], { public: 1 }), x = get(t.dataset.upload); if (t.dataset.art !== undefined) { x.art = url; draw(); return say('Picture added'); } x.slides = [url, ...(x.slides || [])]; if (!x.media) { x.media = url; x.mediaType = 'image'; } draw(); say('Picture added'); }
     if (t.id === 'sheetFile' && t.files[0]) { const u = new Uint8Array(await t.files[0].arrayBuffer()); let s = ''; for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); t.value = ''; await acts.check(btoa(s)); }
   }));
   main.addEventListener('input', e => { if (e.target.id === 'find') { const at = e.target.selectionStart; S.filter = e.target.value; draw(); $('find').focus(); $('find').setSelectionRange(at, at); } });
@@ -413,7 +473,7 @@
     if (!u || u.role !== 'admin') { $('gate').hidden = false; if (u) $('gateSay').textContent = 'You are logged in as ' + u.email + '. This page is for the team.'; return; }
     took(await api('adminLoad')); $('gate').hidden = true; $('app').hidden = false;
     api('adminInbox').then(r => { S.inbox = r.inbox; if (!main.contains(document.activeElement)) draw(); }).catch(() => {});
-    await go(pages[location.hash.slice(1)] ? location.hash.slice(1) : 'solutions');
+    await go(pages[location.hash.slice(1)] ? location.hash.slice(1) : 'overview');
   }
   $('gate').onsubmit = async e => { e.preventDefault(); const b = e.submitter; b.disabled = true; try { Platform.signedIn(await api('login', Object.fromEntries(new FormData(e.target)))); e.target.reset(); $('gateSay').textContent = ''; await start(); } catch (x) { $('gateSay').textContent = x.message; } finally { b.disabled = false; } };
   run(start)();
