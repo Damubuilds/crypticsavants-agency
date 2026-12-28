@@ -512,7 +512,7 @@
   window.connectIntegration = function (n) { if (n === 'calendar') return syncCalendarToGoogle(); var name = n[0].toUpperCase() + n.slice(1); B.ask({ title: 'Connect ' + name, intro: 'Our team connects ' + name + ' to your project with you. Tell us what it should do.', kind: 'message', ok: 'Ask for it', data: { category: 'projects', text: 'Please connect ' + name + ' to my project.' }, done: refresh }); };
 
   // ---- links to the two new modules, inside the menus V6 already has ----
-  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', '<div class="cs-modules"><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="os.html" style="grid-column:1/-1">🧠 Business OS</a></div>');
+  one('.sidebar-360-wrap').insertAdjacentHTML('beforeend', '<div class="cs-modules"><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="studio.html">🧰 Studio</a><a href="os.html">🧠 Business OS</a></div>');
   all('.cfn-dropdown').forEach(function (d) { var t = d.querySelector('.cfn-btn').textContent, l = /SUPREME AI/.test(t) ? ['agents.html', '🤖', 'Build an agent team'] : /AUTOMATION/.test(t) ? ['os.html', '🧠', 'Open your Business OS'] : /DATA/.test(t) ? ['data.html', '📊', 'Order prospect data'] : null; if (l) d.querySelector('.cfn-menu').insertAdjacentHTML('afterbegin', '<a class="cfn-menu-item" href="' + l[0] + '"><span class="mi">' + l[1] + '</span>' + l[2] + '</a>'); });
 
   // ---- contact links from the admin settings ----

@@ -157,4 +157,5 @@ html[data-theme=light] .shell[data-page=os] .side .team{background:#f9f9ff}
 html[data-theme=light] .shell[data-page=os] .team .member[aria-pressed=true]{box-shadow:inset 0 3px 0 var(--red)}
 html[data-theme=light] .shell[data-page=os] .team.open{box-shadow:0 -20px 60px rgba(20,20,40,0.132)}
 }
+html[data-theme=light] body.studio iframe{border:0;background:#f7f7fd}
 html[data-theme=light] .hero :is(h1,p){color:#fff}html[data-theme=light] [data-page=os] .solution{background:#fff}

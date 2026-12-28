@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Page not found | CrypticSavants</title><meta name="robots" content="noindex">
+<script>
+// Links made by the studio tools look like /meetings/123. They open in the studio.
+(function () {
+  var base = /\.github\.io$/.test(location.hostname) ? '/' + location.pathname.split('/')[1] + '/' : '/', p = '/' + location.pathname.slice(base.length);
+  window.CS_BASE = base;
+  if (/^\/(build-a-biz|solution-builder|campaign-builder|client-portal|agency|meetings|mastermind|cart|checkout|quote|oauth|connections)(\/|$)/.test(p)) location.replace(base + 'studio.html?p=' + encodeURIComponent(p + location.search + location.hash));
+})();
+</script>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;text-align:center;background:#0a0a0e;color:#fff;font:16px/1.5 -apple-system,'Segoe UI',Roboto,sans-serif}a{color:#fff}</style></head>
+<body><h1 style="margin:0;font-size:22px">This page does not exist</h1><p style="margin:0"><a id="home" href="/">Go to the start page</a></p><script>document.getElementById('home').href = window.CS_BASE;</script></body>
+</html>

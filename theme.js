@@ -20,7 +20,7 @@
   // The admin can switch the login wall off; the last known answer is kept so nobody sees it flash.
   // shortcut: this hides the pages, the server checks orders; move the catalog behind the login too if its prices must stay secret.
   var page = document.currentScript.dataset.wall;
-  if (!page || get('cs_wall') === 'off' || get('cryptic_token')) return;
+  if (!page || get('cryptic_token') || (page !== 'login' && get('cs_wall') === 'off')) return;
   if (page === 'app') return root.classList.add('cs-wall');
   try { sessionStorage.setItem('cs_next', location.pathname.split('/').pop() + location.search); } catch (e) { /* they land on the main page instead */ }
   location.replace('./');

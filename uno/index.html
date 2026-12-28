@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tools | CrypticSavants</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script type="module" src="./assets/Bj-u2-Wl.js"></script>
+  <link rel="modulepreload" href="./assets/DLykCVrG.js">
+  <link rel="stylesheet" href="./assets/DdSQieWq.css">
+</head>
+<body>
+<!-- After the links above: it changes the address they are resolved against. -->
+<script src="../config.js"></script>
+<script>
+// studio.html?p=/build-a-biz shows this file with the same p. The original code reads its page from the address, so it gets one.
+(function () {
+  var root = location.pathname.replace(/uno\/(index\.html)?$/, ''), p = new URLSearchParams(location.search).get('p') || '/build-a-biz';
+  document.documentElement.dataset.base = root;
+  window.UNO_BASE = new URL(window.CS_API + '/uno', location.href).href;
+  // The build sends every "go to this address" of the original code through here.
+  window.__place = {
+    root: location.origin + root.replace(/\/$/, ''),
+    go: function (to) {
+      var u = new URL(String(to), location.href);
+      if (u.origin !== location.origin || /\.\w+$/.test(u.pathname)) { window.top.location.href = u.href; return; }
+      history.pushState(null, '', u.pathname.replace(root, '/') + u.search + u.hash); dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    },
+    assign: function (to) { this.go(to); }, replace: function (to) { this.go(to); }, set href(to) { this.go(to); }
+  };
+  if (window.top === window) return location.replace(root + 'studio.html?p=' + encodeURIComponent(p));
+  if (/^\/(?!\/)/.test(p)) history.replaceState(null, '', p);
+  try { if (localStorage.getItem('cs_theme') === 'light') { document.documentElement.className = 'light'; document.documentElement.dataset.theme = 'light'; } } catch (e) { /* storage is blocked */ }
+})();
+</script>
+<div id="root"></div>
+</body>
+</html>

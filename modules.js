@@ -3,13 +3,13 @@
   'use strict';
   const { api, esc, money, read, write, cart } = Platform, $ = id => document.getElementById(id), copy = v => JSON.parse(JSON.stringify(v)), page = document.body.dataset.page;
   const details = (group, name) => `<button type="button" class="eye" data-eye="${esc(group)}" data-name="${esc(name)}" title="View details" aria-label="Details: ${esc(name)}">👁</button>`;
-  const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['os.html', 'OS', 'os'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
+  const nav = [['./', 'Solutions'], ['agents.html', 'Agents', 'agents'], ['data.html', 'Data', 'data'], ['studio.html', 'Studio', 'studio'], ['os.html', 'OS', 'os'], ['./#account', 'Account'], ['./#checkout', 'Bag']];
   if (document.body.classList.contains('shell')) shell();
   else $('top').innerHTML = '<a class="brand" href="./">CRYPTICSAVANTS</a>' + nav.map(n => `<a href="${n[0]}"${page.startsWith(n[2] || '-') ? ' class="on" aria-current="page"' : ''}>${n[1]}${n[1] === 'Bag' ? ' <span id="bag"></span>' : ''}</a>`).join('') + Theme.button('btn small'); Theme.paint();
   // The frame of the V6 builders: sidebar on the left, bar on top.
   function shell() {
     const building = page === 'agents-build';
-    $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}<div class="links"><a class="big" href="./#360"><span aria-hidden="true">🎯</span> 360° Campaign Builder <i class="n360"></i></a><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a class="wide" href="os.html"${page === 'os' ? ' aria-current="page"' : ''}>🧠 Business OS</a></div>`;
+    $('side').innerHTML = `<a class="logo" href="./"><b>CRYPTICSAVANTS</b><small>Six Sigma Agency</small></a>${Theme.button('theme')}<div class="links"><a class="big" href="./#360"><span aria-hidden="true">🎯</span> 360° Campaign Builder <i class="n360"></i></a><a href="agents.html">🤖 Agent teams</a><a href="data.html">📊 Prospect data</a><a href="studio.html">🧰 Studio</a><a href="os.html"${page === 'os' ? ' aria-current="page"' : ''}>🧠 Business OS</a></div>`;
     $('top').innerHTML = `<a class="back" href="${building ? 'agents.html' : './'}">← Back</a><a class="brand" href="./">CRYPTICSAVANTS</a><div class="tabs"><a href="./">Solutions</a><a href="agents.html">Agents</a>${building ? '<a href="agent-builder.html" class="on" aria-current="page">Builder</a>' : ''}<a href="os.html"${page === 'os' ? ' class="on" aria-current="page"' : ''}>OS</a></div><div class="tools">${building ? '<button type="button" data-act="save"><span aria-hidden="true">💾</span> Save</button>' : ''}<a href="./#360"><span aria-hidden="true">🎯</span> 360 Builder <i class="n360"></i></a><a href="./#checkout" aria-label="Bag"><span aria-hidden="true">👜</span> <i id="bag"></i></a></div>${Theme.button('theme')}<a class="me" href="./#account" aria-label="Account"><span aria-hidden="true">👤</span></a>`;
   }
   const bag = () => {
@@ -31,7 +31,7 @@
     dialog(`<h2 style="margin:0">Added to your bag</h2><div class="kv"><span>${esc(r.name)}</span><strong>${money(r.price)}</strong></div>`, 'Go to checkout', () => { location.href = './#checkout'; });
   }
   bag();
-  const draw = { agents, 'agents-build': builder, data, os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
+  const draw = { agents, 'agents-build': builder, data, studio: () => {}, os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
   draw(); // built-in catalog first, live prices as soon as they arrive
   await Promise.all([Platform.load().then(() => 1).catch(() => say('Live prices could not be loaded. You can keep building.')), Platform.me()]);
   if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace('./');

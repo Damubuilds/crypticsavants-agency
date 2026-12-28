@@ -313,3 +313,9 @@ dialog .step>summary{text-transform:none}
 .part>.row:has(.acts){flex-wrap:wrap}.part .stats{grid-template-columns:repeat(3,1fr);width:100%}
 }
 @media(min-width:1025px){.shell[data-page=os] #title{font-size:24px}}
+
+/* Studio: the copied pages fill everything under the two rows of links. */
+body.studio{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+body.studio .top{flex:none}
+.top.tools-row{padding-block:4px}
+body.studio iframe{flex:1;min-height:0;width:100%;border:0;background:#0a0a0e}

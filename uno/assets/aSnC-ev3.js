@@ -1,0 +1,1 @@
+const n="tb:launch-message";let s=!1;function a(e){s=e}function i(){return s}function u(e){window.dispatchEvent(new CustomEvent(n,{detail:e}))}function d(e){const t=o=>e(o.detail);return window.addEventListener(n,t),()=>window.removeEventListener(n,t)}export{i,u as l,d as o,a as s};
