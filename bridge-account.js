@@ -116,6 +116,7 @@
   B.forgot = async function () {
     var m = $('loginEmail').value.trim(); if (!m) { $('loginEmail').focus(); return loginError('Enter your email above first.'); }
     try { if ((await Platform.api('forgot', { email: m })).sent) return loginError('If ' + m + ' has an account, a link for a new password is on its way. Look in your spam folder too.'); } catch (e) { return loginError(e.message); }
+    if ($('csGoogle') && /@(gmail|googlemail)\.com$/i.test(m)) return loginError('Use the Google button above. It opens your account without a password.');
     closeLogin(); B.ask({ title: 'Reset your password', intro: 'Our team checks your request and sends you a link to set a new password.', kind: 'live', ok: 'Ask for a link', data: { topic: 'Password reset' } }); $('pop_email').value = m; };
   B.logout = async function () {
     await push(); await Platform.signOut(); clearInterval(poll);
