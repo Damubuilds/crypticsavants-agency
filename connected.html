@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Connecting</title>
+<script>var Q = new URLSearchParams(location.search); history.replaceState(null, '', location.pathname); // the code in the address works once and should not stay in the history</script>
+<style>:root{color-scheme:light dark}body{display:grid;place-items:center;min-height:100vh;margin:0;padding:24px;font:17px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;text-align:center;background:Canvas;color:CanvasText}h1{margin:0 0 6px;font-size:22px}a{color:inherit}</style>
+</head>
+<body><main><h1 id="head" role="status">Connecting</h1><p id="text">One moment.</p></main>
+<script src="config.js"></script><script src="core.js"></script>
+<script>
+(async function () {
+  var done = {};
+  try { done.name = (await Platform.api('osConnected', { state: Q.get('state'), code: Q.get('code'), iss: Q.get('iss') || undefined, error: Q.get('error_description') || Q.get('error') || undefined })).connector.name; } catch (e) { done.error = e.message; }
+  document.getElementById('head').textContent = done.error ? 'Not connected' : done.name + ' is connected';
+  document.getElementById('text').innerHTML = (done.error ? Platform.esc(done.error) + '<br>' : 'You can close this window. ') + '<a href="os.html#connectors">Back to your connectors</a>';
+  if (window.BroadcastChannel) new BroadcastChannel('cs_connect').postMessage(done);
+  if (!done.error) setTimeout(function () { window.close(); }, 1200);
+})();
+</script>
+</body>
+</html>

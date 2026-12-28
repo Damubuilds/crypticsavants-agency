@@ -22,6 +22,8 @@
   var page = document.currentScript.dataset.wall;
   if (!page || get('cryptic_token') || (page !== 'login' && get('cs_wall') === 'off')) return;
   if (page === 'app') return root.classList.add('cs-wall');
+  // The client of an agency goes to the login page of that agency.
+  try { var own = JSON.parse(get('cs_brand')); if (own && own.space && /\/os(\.html)?$/.test(location.pathname)) return location.replace('join.html?c=' + encodeURIComponent(own.space)); } catch (e) { /* not a client */ }
   try { sessionStorage.setItem('cs_next', location.pathname.split('/').pop() + location.search); } catch (e) { /* they land on the main page instead */ }
   location.replace('./');
 })();

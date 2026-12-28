@@ -119,6 +119,9 @@
       if (p.pricePer == null) throw new Error(p.name + ' needs a quote first.');
       r = { name: p.name, price: cents(p.pricePer * n), desc: 'Up to ' + n + ' × ' + p.unit, count: n, timeline: '', items: [{ name: p.name, deliverables: ['CSV and JSON file'] }] };
 
+    } else if (line.kind === 'os' && line.pack) {
+      const p = byId((cat.os || {}).playbooks, line.pack, 'This pack'); if (!(p.price > 0)) throw new Error('This pack is free. Set it up in the OS.');
+      r = { name: 'OS pack: ' + p.name, price: cents(p.price), desc: p.about || '', timeline: '', items: [{ name: 'OS pack: ' + p.name, deliverables: [...(p.agents || []).map(a => 'Agent: ' + a.name), ...(p.sops || []).map(x => 'SOP: ' + x.title), ...(p.routines || []).map(x => 'Routine: ' + x.name)] }] };
     } else if (line.kind === 'os') {
       const p = byId((cat.os || {}).plans, line.id, 'This plan'), n = MONTHS.includes(line.months) ? line.months : 1;
       if (!p.price) throw new Error(p.name + ' is free. You already have it.');

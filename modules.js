@@ -33,7 +33,7 @@
   const draw = { agents, 'agents-build': builder, data, studio: () => {}, os: () => OSPage({ $, api, esc, money, dialog, toBag, say }) }[page];
   draw(); // built-in catalog first, live prices as soon as they arrive
   await Promise.all([Platform.load().then(() => 1).catch(() => say('Live prices could not be loaded. You can keep building.')), Platform.me()]);
-  if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace('./');
+  if (Platform.settings && Platform.settings.wall !== false && !read('cryptic_token', '')) return location.replace(page === 'os' && read('cs_brand', null) ? 'join.html?c=' + encodeURIComponent(read('cs_brand').space) : './');
   document.addEventListener('click', e => {
     const b = e.target.closest('[data-eye]'); if (!b) return; e.stopImmediatePropagation();
     const { eye, name } = b.dataset, o = (CS_CATALOG.agents[eye] || []).map(Pricing.opt).find(x => x.name === name) || {}, pick = b.previousElementSibling, on = pick.getAttribute('aria-pressed') === 'true';

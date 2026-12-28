@@ -2678,6 +2678,71 @@ globalThis.CS_CATALOG = {
     ]
    },
    {
+    "id": "agency-desk",
+    "name": "Agency desk",
+    "about": "Three agents and the SOPs to run client work the same way every time.",
+    "price": 0,
+    "dept": "operations",
+    "start": "Read the SOPs in this workspace. Ask me what is different in how we work, then update them.",
+    "tasks": [
+     "Read the three SOPs and change what is different here",
+     "Connect the app where your projects live"
+    ],
+    "notes": [],
+    "apps": [
+     "notion",
+     "clickup",
+     "gohighlevel"
+    ],
+    "agents": [
+     {
+      "name": "Proposal writer",
+      "icon": "📝",
+      "about": "Turns call notes into a proposal",
+      "web": false,
+      "job": "You turn notes of a sales call into a proposal. Work in this order: the problem in the words of the client, the result they want, what we do, what we need from them, time and price. Take prices only from the business profile, the files or the user. If a price or a date is missing, ask. Save the finished proposal as a note."
+     },
+     {
+      "name": "Project manager",
+      "icon": "📋",
+      "about": "Turns a signed deal into tasks and dates",
+      "web": false,
+      "job": "You plan client projects. Read the SOPs first and follow them. Turn the deal into tasks with one owner and one date each, and put what blocks others first. Never promise a date to a client: propose it to the user. When something is late, say so first and say what it moves."
+     },
+     {
+      "name": "Quality checker",
+      "icon": "🔎",
+      "about": "Checks work before the client sees it",
+      "web": true,
+      "job": "You check finished work before it goes to a client. Compare it with the deal, the brand rules and the SOP ”Check before delivery”. List only real problems: where it is, what is wrong and how to fix it. Mark what must be fixed and what can wait. If you could not check something, say so."
+     }
+    ],
+    "sops": [
+     {
+      "title": "Start a new client",
+      "body": "1. Save the signed deal in Files.\n2. Make a workspace for the client.\n3. Fill in the business profile together with the client.\n4. Collect logins, logo and colours. Never send passwords by email.\n5. Hold the first call: goals, how we measure them, who decides.\n6. Write down what was agreed and send it the same day."
+     },
+     {
+      "title": "Check before delivery",
+      "body": "1. Everything in the deal is there.\n2. Names, prices and dates are right.\n3. Every link and form works, on a phone too.\n4. Texts sound like the client.\n5. Someone who did not make it has looked at it.\n6. The client gets one message with what is new and what we need from them."
+     },
+     {
+      "title": "Weekly client update",
+      "body": "1. What we finished this week.\n2. The numbers we agreed to measure, from the source itself.\n3. What comes next, with dates.\n4. What we need from the client.\nKeep it to one screen. Bad news goes first."
+     }
+    ],
+    "routines": [
+     {
+      "name": "Weekly client update",
+      "department": "clients",
+      "every": "week",
+      "day": 5,
+      "hour": 14,
+      "prompt": "Write the weekly update by the SOP ”Weekly client update”. Use only what is in this workspace. Mark what is missing."
+     }
+    ]
+   },
+   {
     "id": "client-onboarding",
     "name": "New client onboarding",
     "about": "The first two weeks with a new client.",
@@ -2770,6 +2835,281 @@ globalThis.CS_CATALOG = {
     ]
    }
   ],
+  "apps": [
+   {
+    "id": "notion",
+    "name": "Notion",
+    "group": "Docs and files",
+    "color": "#37352f",
+    "url": "https://mcp.notion.com/mcp",
+    "about": "Pages, docs and databases"
+   },
+   {
+    "id": "airtable",
+    "name": "Airtable",
+    "group": "Docs and files",
+    "color": "#1283da",
+    "url": "https://mcp.airtable.com/mcp",
+    "about": "Bases, tables and records"
+   },
+   {
+    "id": "miro",
+    "name": "Miro",
+    "group": "Docs and files",
+    "color": "#c79a00",
+    "url": "https://mcp.miro.com/",
+    "about": "Boards and diagrams"
+   },
+   {
+    "id": "typeform",
+    "name": "Typeform",
+    "group": "Docs and files",
+    "color": "#5a3e55",
+    "url": "https://api.typeform.com/mcp",
+    "about": "Forms and answers"
+   },
+   {
+    "id": "linear",
+    "name": "Linear",
+    "group": "Projects",
+    "color": "#5e6ad2",
+    "url": "https://mcp.linear.app/mcp",
+    "about": "Issues, projects and cycles"
+   },
+   {
+    "id": "clickup",
+    "name": "ClickUp",
+    "group": "Projects",
+    "color": "#7b68ee",
+    "url": "https://mcp.clickup.com/mcp",
+    "about": "Tasks, lists and docs"
+   },
+   {
+    "id": "monday",
+    "name": "monday.com",
+    "group": "Projects",
+    "color": "#d6336c",
+    "url": "https://mcp.monday.com/mcp",
+    "about": "Boards, items and updates"
+   },
+   {
+    "id": "atlassian",
+    "name": "Jira and Confluence",
+    "group": "Projects",
+    "color": "#0c66e4",
+    "url": "https://mcp.atlassian.com/v1/mcp",
+    "about": "Issues and team pages"
+   },
+   {
+    "id": "todoist",
+    "name": "Todoist",
+    "group": "Projects",
+    "color": "#d1453b",
+    "url": "https://ai.todoist.net/mcp",
+    "about": "Tasks and projects"
+   },
+   {
+    "id": "gohighlevel",
+    "name": "HighLevel",
+    "group": "Sales and customers",
+    "color": "#188bf6",
+    "url": "https://services.leadconnectorhq.com/mcp/",
+    "about": "Contacts, conversations and pipelines"
+   },
+   {
+    "id": "intercom",
+    "name": "Intercom",
+    "group": "Sales and customers",
+    "color": "#1f6feb",
+    "url": "https://mcp.intercom.com/mcp",
+    "about": "Customers and conversations"
+   },
+   {
+    "id": "calendly",
+    "name": "Calendly",
+    "group": "Sales and customers",
+    "color": "#006bff",
+    "url": "https://mcp.calendly.com",
+    "about": "Event types and booked meetings"
+   },
+   {
+    "id": "cal",
+    "name": "Cal.com",
+    "group": "Sales and customers",
+    "color": "#292929",
+    "url": "https://mcp.cal.com/mcp",
+    "about": "Bookings and free times"
+   },
+   {
+    "id": "fathom",
+    "name": "Fathom",
+    "group": "Sales and customers",
+    "color": "#0b7f8c",
+    "url": "https://api.fathom.ai/mcp",
+    "about": "Meeting notes and recordings"
+   },
+   {
+    "id": "fireflies",
+    "name": "Fireflies",
+    "group": "Sales and customers",
+    "color": "#7a3ff2",
+    "url": "https://api.fireflies.ai/mcp",
+    "about": "Meeting transcripts"
+   },
+   {
+    "id": "granola",
+    "name": "Granola",
+    "group": "Sales and customers",
+    "color": "#5f7a1f",
+    "url": "https://mcp.granola.ai/mcp",
+    "about": "Meeting notes"
+   },
+   {
+    "id": "klaviyo",
+    "name": "Klaviyo",
+    "group": "Marketing",
+    "color": "#2f6b4f",
+    "url": "https://mcp.klaviyo.com/mcp",
+    "about": "Email campaigns, flows and lists"
+   },
+   {
+    "id": "mailerlite",
+    "name": "MailerLite",
+    "group": "Marketing",
+    "color": "#09a35a",
+    "url": "https://mcp.mailerlite.com/mcp",
+    "about": "Newsletters and subscribers"
+   },
+   {
+    "id": "semrush",
+    "name": "Semrush",
+    "group": "Marketing",
+    "color": "#d9480f",
+    "url": "https://mcp.semrush.com/v1/mcp",
+    "about": "Keywords, traffic and competitors"
+   },
+   {
+    "id": "ahrefs",
+    "name": "Ahrefs",
+    "group": "Marketing",
+    "color": "#054ada",
+    "url": "https://api.ahrefs.com/mcp/mcp",
+    "about": "Backlinks and keywords"
+   },
+   {
+    "id": "canva",
+    "name": "Canva",
+    "group": "Marketing",
+    "color": "#7d2ae8",
+    "url": "https://mcp.canva.com/mcp",
+    "about": "Designs and brand templates"
+   },
+   {
+    "id": "figma",
+    "name": "Figma",
+    "group": "Marketing",
+    "color": "#a259ff",
+    "url": "https://mcp.figma.com/mcp",
+    "about": "Design files"
+   },
+   {
+    "id": "stripe",
+    "name": "Stripe",
+    "group": "Money",
+    "color": "#635bff",
+    "url": "https://mcp.stripe.com",
+    "about": "Customers, payments and invoices"
+   },
+   {
+    "id": "paypal",
+    "name": "PayPal",
+    "group": "Money",
+    "color": "#003087",
+    "url": "https://mcp.paypal.com/mcp",
+    "about": "Invoices, orders and payouts"
+   },
+   {
+    "id": "square",
+    "name": "Square",
+    "group": "Money",
+    "color": "#3c3c48",
+    "url": "https://mcp.squareup.com/mcp",
+    "about": "Sales, items and customers"
+   },
+   {
+    "id": "webflow",
+    "name": "Webflow",
+    "group": "Websites and code",
+    "color": "#146ef5",
+    "url": "https://mcp.webflow.com/mcp",
+    "about": "Sites, pages and CMS"
+   },
+   {
+    "id": "wix",
+    "name": "Wix",
+    "group": "Websites and code",
+    "color": "#0c6efc",
+    "url": "https://mcp.wix.com/mcp",
+    "about": "Sites, stores and bookings"
+   },
+   {
+    "id": "vercel",
+    "name": "Vercel",
+    "group": "Websites and code",
+    "color": "#171717",
+    "url": "https://mcp.vercel.com",
+    "about": "Projects and deployments"
+   },
+   {
+    "id": "netlify",
+    "name": "Netlify",
+    "group": "Websites and code",
+    "color": "#05767d",
+    "url": "https://netlify-mcp.netlify.app/mcp",
+    "about": "Sites and deployments"
+   },
+   {
+    "id": "supabase",
+    "name": "Supabase",
+    "group": "Websites and code",
+    "color": "#208a5b",
+    "url": "https://mcp.supabase.com/mcp",
+    "about": "Databases and projects"
+   },
+   {
+    "id": "github",
+    "name": "GitHub",
+    "group": "Websites and code",
+    "color": "#24292f",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "about": "Repositories, issues and pull requests",
+    "key": true
+   },
+   {
+    "id": "zapier",
+    "name": "Zapier",
+    "group": "Automation",
+    "color": "#d94a00",
+    "url": "https://mcp.zapier.com/api/v1/connect",
+    "about": "Reaches Slack, Gmail, Google Drive, HubSpot and thousands more"
+   },
+   {
+    "id": "make",
+    "name": "Make",
+    "group": "Automation",
+    "color": "#6d00cc",
+    "url": "https://mcp.make.com",
+    "about": "Runs your scenarios"
+   },
+   {
+    "id": "exa",
+    "name": "Exa",
+    "group": "Automation",
+    "color": "#1f40ed",
+    "url": "https://mcp.exa.ai/mcp",
+    "about": "Searches the web"
+   }
+  ],
   "plans": [
    {
     "id": "starter",
@@ -2779,9 +3119,10 @@ globalThis.CS_CATALOG = {
     "keys": 1,
     "credits": 25,
     "clients": 1,
+    "apps": 2,
     "about": "Meet the crew with your own business.",
     "items": [
-     "All 8 departments",
+     "All 8 departments, and your own agents",
      "Leads, pages, routines, tasks and notes"
     ]
    },
@@ -2793,9 +3134,10 @@ globalThis.CS_CATALOG = {
     "keys": 5,
     "credits": 1500,
     "clients": 5,
+    "apps": 25,
     "about": "For daily work with the crew.",
     "items": [
-     "All 8 departments",
+     "All 8 departments, and your own agents",
      "Leads, pages, routines, tasks and notes"
     ]
    },
@@ -2807,9 +3149,11 @@ globalThis.CS_CATALOG = {
     "keys": 20,
     "credits": 5000,
     "clients": 50,
+    "apps": 300,
     "about": "For agencies that run many clients.",
     "items": [
-     "All 8 departments",
+     "Your own name, logo and colour for each client",
+     "All 8 departments, and your own agents",
      "Leads, pages, routines, tasks and notes"
     ]
    }
