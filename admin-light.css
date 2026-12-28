@@ -67,5 +67,60 @@ html[data-theme=light] .preview{border:1px solid var(--border2);background:var(-
 html[data-theme=light] .cs-details{color:var(--light)}
 html[data-theme=light] .cs-details h4{color:var(--white)}
 html[data-theme=light] .cs-details dl div{border-bottom:1px solid var(--border2)}
+html[data-theme=light] nav .seek{border:1px solid var(--border2);color:var(--gray)}
+html[data-theme=light] nav .seek kbd{color:var(--gray)}
+html[data-theme=light] nav button .pill{background:var(--soft)}
+html[data-theme=light] nav button[aria-current]{background:none}
+html[data-theme=light] .tabs{border:1px solid var(--border2)}
+html[data-theme=light] .tabs button{border:0;background:none;color:var(--light)}
+html[data-theme=light] .tabs button:hover{background:var(--gun)}
+html[data-theme=light] .tabs button[aria-pressed=true]{background:var(--soft);color:var(--white)}
+html[data-theme=light] .flow button{border:0;background:none;color:var(--gray)}
+html[data-theme=light] .flow b{border:2px solid var(--border2);background:var(--bg);color:var(--gray)}
+html[data-theme=light] .flow .on b{border-color:var(--red);color:var(--white)}
+html[data-theme=light] .flow button:hover b{border-color:var(--hot)}
+html[data-theme=light] .flow span{color:var(--light)}
+html[data-theme=light] .flow small{color:var(--gray)}
+html[data-theme=light] .flow button:not(:last-child)::after{background:var(--border2)}
+html[data-theme=light] .flow button.on:not(:last-child)::after{background:repeating-linear-gradient(90deg,var(--red) 0 10px,transparent 10px 20px);color:#fff}
+html[data-theme=light] .axis{color:var(--gray)}
+html[data-theme=light] .cols{background:linear-gradient(var(--border),var(--border)) 0 0/100% 1px no-repeat,linear-gradient(var(--border),var(--border)) 0 50%/100% 1px no-repeat,linear-gradient(var(--border2),var(--border2)) 0 100%/100% 1px no-repeat}
+html[data-theme=light] .cols i{background:var(--bar)}
+html[data-theme=light] .cols span:hover{background:var(--soft)}
+html[data-theme=light] .days{color:var(--gray)}
+html[data-theme=light] .nums summary{color:var(--light)}
+html[data-theme=light] .bars small{color:var(--gray)}
+html[data-theme=light] .bars i{background:var(--bar)}
+html[data-theme=light] #tip{background:var(--white);color:var(--bg)}
+html[data-theme=light] .board section{border:1px solid var(--border);background:var(--card)}
+html[data-theme=light] .board section.over{border-color:var(--red);background:var(--soft)}
+html[data-theme=light] .board h3 span{color:var(--gray)}
+html[data-theme=light] .board h3 em{color:var(--gray)}
+html[data-theme=light] .board article{border:1px solid var(--border2);background:var(--card2)}
+html[data-theme=light] .board article>button{border:0;background:none}
+html[data-theme=light] .board article small{color:var(--gray)}
+html[data-theme=light] .board .meta{color:var(--gray)}
+html[data-theme=light] .board .meta strong{color:var(--white)}
+html[data-theme=light] .board .meta .warn{color:var(--warn)}
+html[data-theme=light] .cal{border:1px solid var(--border)}
+html[data-theme=light] .cal .week span{color:var(--gray);background:var(--card)}
+html[data-theme=light] .day{border-top:1px solid var(--border);background:var(--card)}
+html[data-theme=light] .day:not(:nth-child(7n+1)){border-left:1px solid var(--border)}
+html[data-theme=light] .day .n{border:0;background:none}
+html[data-theme=light] .day .n small{color:var(--gray)}
+html[data-theme=light] .day .n:hover span{background:var(--gun)}
+html[data-theme=light] .day.now .n span{background:var(--red);color:#fff}
+html[data-theme=light] .day .call,html[data-theme=light] .day .due{border:0;border-left:3px solid var(--red);background:var(--soft)}
+html[data-theme=light] .day .due{border-color:var(--gray);background:var(--gun)}
+html[data-theme=light] .day .due.late{border-color:var(--warn)}
+html[data-theme=light] .day .due.late b{color:var(--warn)}
+html[data-theme=light] #seekList button{border:0;background:none}
+html[data-theme=light] #seekList small{color:var(--gray)}
+html[data-theme=light] #seekList [aria-selected=true],html[data-theme=light] #seekList button:hover{background:var(--soft)}
+html[data-theme=light] #sky path{fill:none;stroke:var(--red)}
 html[data-theme=light] select option{background:#fdfdff;color:#202026}
 html[data-theme=light] #gate{background:var(--card);border:1px solid var(--border2)}
+@media(max-width:760px){
+html[data-theme=light] .flow button:not(:last-child)::after{background:var(--border2)}
+html[data-theme=light] .day,html[data-theme=light] .day:not(:nth-child(7n+1)){border-left:0}
+}

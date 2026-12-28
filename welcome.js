@@ -155,7 +155,7 @@
 
   const draw = () => { drawTeam(); drawSolutions(); }; draw(); Theme.paint();
   // The built-in catalog is on screen already; the live one replaces it when it arrives.
-  Platform.load().then(s => { draw(); if (/^[^\s@]+@[^\s@]+$/.test(s.email || '')) $('mail').href = 'mailto:' + s.email; }).catch(() => {});
+  Platform.load().then(s => { draw(); const w = (CS_CATALOG.site || {}).landing || {}; for (const [k, at] of [['title', '.intro h1'], ['lead', '.intro .lead'], ['lastTitle', '.last h2'], ['lastText', '.last p']]) if (w[k]) document.querySelector(at).textContent = w[k]; if (/^[^\s@]+@[^\s@]+$/.test(s.email || '')) $('mail').href = 'mailto:' + s.email; }).catch(() => {});
 })();
 
 // The Business OS: one example for each department. They show how it works and are marked as examples.

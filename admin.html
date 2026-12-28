@@ -142,13 +142,92 @@ dialog.wide{width:min(1060px,94vw)}
 .cs-details ul{margin-left:18px}
 .cs-details dl div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--border2)}
 .cs-details dd{font-weight:600}
+/* Search, reports, board, calendar */
+nav .seek{margin-bottom:6px;border:1px solid var(--border2);color:var(--gray)}
+nav .seek kbd{margin-left:auto;font:12px/1 inherit;color:var(--gray)}
+nav button{position:relative}
+nav button .pill{position:absolute;inset:0;z-index:-1;border-radius:10px;background:var(--soft)}
+nav button[aria-current]{background:none;isolation:isolate}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--border2);border-radius:12px}
+.tabs button{display:flex;align-items:center;min-height:32px;padding:0 12px;border:0;border-radius:9px;background:none;color:var(--light);font-weight:600}
+.tabs button:hover{background:var(--gun)}
+.tabs button[aria-pressed=true]{background:var(--soft);color:var(--white)}
+.tiles small{display:block;margin-top:2px;font-size:12px}
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:18px 0 22px}
+.flow button{position:relative;display:grid;justify-items:center;gap:10px;padding:0 4px;border:0;background:none;color:var(--gray);text-align:center}
+.flow b{position:relative;z-index:1;display:grid;place-items:center;min-width:64px;height:64px;padding:0 12px;border:2px solid var(--border2);border-radius:32px;background:var(--bg);color:var(--gray);font-size:22px;font-variant-numeric:tabular-nums;transition:border-color .2s,scale .2s}
+.flow .on b{border-color:var(--red);color:var(--white)}
+.flow button:hover b{scale:1.06;border-color:var(--hot)}
+.flow span{font-weight:600;color:var(--light)}
+.flow small{display:block;min-height:18px;font-weight:400;color:var(--gray)}
+.flow button:not(:last-child)::after{content:'';position:absolute;top:31px;left:50%;width:100%;height:2px;background:var(--border2)}
+.flow button.on:not(:last-child)::after{background:repeating-linear-gradient(90deg,var(--red) 0 10px,transparent 10px 20px);animation:run 1.1s linear infinite}
+@keyframes run{to{background-position:20px 0}}
+.sales{display:grid;grid-template-columns:220px minmax(0,1fr);gap:0 24px;align-items:center}
+.sales .tiles{grid-template-columns:1fr}
+.plot{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px}
+.axis{display:flex;flex-direction:column;justify-content:space-between;margin:-8px 0;font-size:12px;color:var(--gray);text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:flex;gap:2px;height:180px;background:linear-gradient(var(--border),var(--border)) 0 0/100% 1px no-repeat,linear-gradient(var(--border),var(--border)) 0 50%/100% 1px no-repeat,linear-gradient(var(--border2),var(--border2)) 0 100%/100% 1px no-repeat}
+.cols span{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.cols i{width:100%;max-width:24px;border-radius:4px 4px 0 0;background:var(--bar);transform-origin:bottom;animation:grow .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*9ms)}
+.cols span:hover{background:var(--soft)}
+.days{grid-column:2;display:flex;justify-content:space-between;font-size:12px;color:var(--gray)}
+@keyframes grow{from{transform:scaleY(0)}}
+.nums{margin-top:10px;font-size:13px}.nums summary{cursor:pointer;color:var(--light)}.nums .rows{max-height:320px;overflow:auto}.nums td{font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:12px}
+.bars>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:13px}
+.bars span{overflow-wrap:anywhere}.bars b{font-variant-numeric:tabular-nums}.bars small{font-weight:400;color:var(--gray)}
+.bars i{grid-column:1/-1;height:6px;width:max(3px,var(--w));border-radius:0 4px 4px 0;background:var(--bar);transform-origin:left;animation:wide .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wide{from{transform:scaleX(0)}}
+#tip{position:fixed;z-index:30;padding:5px 9px;border-radius:8px;background:var(--white);color:var(--bg);font-size:12.5px;font-weight:600;white-space:nowrap;pointer-events:none}
+.board{display:grid;grid-template-columns:repeat(5,minmax(192px,1fr));gap:12px;overflow-x:auto;padding-bottom:10px}
+.board section{min-height:220px;padding:10px;border:1px solid var(--border);border-radius:14px;background:var(--card);transition:border-color .15s}
+.board section.over{border-color:var(--red);background:var(--soft)}
+.board h3{display:flex;gap:8px;align-items:baseline;margin:2px 4px 10px;font-size:13px}
+.board h3 span{color:var(--gray)}.board h3 em{margin-left:auto;font-style:normal;font-weight:400;color:var(--gray)}
+.board article{margin-bottom:8px;padding:10px;border:1px solid var(--border2);border-radius:11px;background:var(--card2);cursor:grab}
+.board article.held{opacity:.45}
+.board article>button{display:block;width:100%;border:0;background:none;text-align:left}
+.board article b{overflow-wrap:anywhere}.board article>button:hover b{text-decoration:underline}
+.board article small{display:block;color:var(--gray)}
+.board .meta{display:flex;flex-wrap:wrap;gap:2px 10px;margin:6px 0 8px;font-size:12px;color:var(--gray)}.board .meta strong{color:var(--white);font-variant-numeric:tabular-nums}.board .meta .warn{color:var(--warn)}
+.board select{min-height:30px;padding:3px 8px;font-size:12.5px}
+.monthName{margin-top:0;font-size:17px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.cal .week{display:contents}.cal .week span{padding:8px 10px;font-size:12px;color:var(--gray);background:var(--card)}
+.day{display:grid;gap:4px;align-content:start;min-height:104px;padding:6px;border-top:1px solid var(--border);background:var(--card)}
+.day:not(:nth-child(7n+1)){border-left:1px solid var(--border)}
+.day.out{opacity:.72}
+.day .n{justify-self:start;display:flex;gap:8px;align-items:center;border:0;background:none}.day .n span{display:grid;place-items:center;min-width:26px;height:26px;border-radius:13px;font-size:13px}.day .n small{display:none;color:var(--gray)}
+.day .n:hover span{background:var(--gun)}.day.now .n span{background:var(--red);color:#fff;font-weight:700}
+.day .call,.day .due{padding:4px 7px;border:0;border-left:3px solid var(--red);border-radius:0 6px 6px 0;background:var(--soft);font-size:12px;text-align:left;overflow-wrap:anywhere}
+.day .due{border-color:var(--gray);background:var(--gun)}.day .due.late{border-color:var(--warn)}.day .due.late b{color:var(--warn)}
+.line{display:grid;grid-template-columns:minmax(0,1fr) 120px 80px;gap:8px;margin-bottom:8px}
+#seek{width:min(620px,94vw);margin-top:12vh;padding:10px}
+#seekIn{min-height:46px;font-size:16px}
+#seekList{display:grid;gap:2px;max-height:52vh;margin-top:8px;overflow-y:auto}
+#seekList button{display:flex;gap:12px;align-items:center;min-height:42px;padding:6px 12px;border:0;border-radius:9px;background:none;text-align:left}
+#seekList small{margin-left:auto;color:var(--gray)}
+#seekList [aria-selected=true],#seekList button:hover{background:var(--soft)}
+#sky{position:fixed;inset:0;z-index:-1;width:100%;height:100%}
+#sky path{fill:none;stroke:var(--red);stroke-width:2;stroke-linecap:round;stroke-dasharray:90 260;opacity:.5;animation:sky 9s linear infinite}
+#sky path:nth-child(2){animation-duration:13s;opacity:.3}#sky path:nth-child(3){animation-duration:11s;opacity:.4}
+#gate[hidden]+#sky{display:none}
+@keyframes sky{to{stroke-dashoffset:-1400}}
+main{view-transition-name:page}#bar:not([hidden]){view-transition-name:bar}dialog[open]{view-transition-name:dialog}nav .pill{view-transition-name:pill}
+::view-transition-group(*){animation-duration:.24s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+dialog{transition:opacity .2s,translate .2s}
+@starting-style{dialog[open]{opacity:0;translate:0 14px}}
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
 select option{background:#14141a;color:#e0e0e8}
 #gate{max-width:360px;margin:14vh auto;padding:24px;background:var(--card);border:1px solid var(--border2);border-radius:12px;display:grid;gap:14px}
 [hidden]{display:none!important}
 @media(max-width:860px){.split{grid-template-columns:1fr}}
-@media(max-width:760px){#app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav strong,nav h6{display:none}nav button,nav a{width:auto;white-space:nowrap}nav .cs-theme{margin:0}body.live #app{grid-template-columns:1fr}main{padding:16px 14px 110px}#bar{left:0;padding:12px 14px}}
+@media(max-width:760px){#app{grid-template-columns:1fr}nav{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:8px}nav strong,nav h6{display:none}nav button,nav a{width:auto;white-space:nowrap}nav .cs-theme{margin:0}body.live #app{grid-template-columns:1fr}main{padding:16px 14px 110px}#bar{left:0;padding:12px 14px}#app{align-content:start}nav .seek{margin:0}nav .seek kbd{display:none}.line{grid-template-columns:1fr 80px}.line :first-child{grid-column:1/-1}.flow{grid-template-columns:1fr;gap:16px}.flow button{grid-template-columns:auto 1fr;justify-items:start;align-items:center;text-align:left}.flow button:not(:last-child)::after{top:64px;left:35px;width:2px;height:16px;animation:none;background:var(--border2)}.sales{grid-template-columns:1fr}.board{grid-template-columns:repeat(5,82vw);scroll-snap-type:x mandatory}.board section{scroll-snap-align:start}.cal{display:block}.cal .week,.day.none:not(.now),.day.out{display:none}.day,.day:not(:nth-child(7n+1)){min-height:0;border-left:0}.day .n small{display:block}.item{flex-wrap:wrap}.item>div{flex-basis:60%}}
 </style>
-<link rel="stylesheet" href="admin-light.css"><style data-own>.acc .mark{color:#fff!important}.ic{width:20px;height:20px;flex:none}:root[data-theme=light]{--bg:#f4f4f9;--card:#fff;--card2:#fff;--gun:#f1f1f7;--soft:rgba(255,0,51,.08);--hot:#d1002e}:root[data-theme=light] nav button[aria-current]{color:var(--white)!important;background:var(--soft)}</style><script src="theme.js"></script>
+<link rel="stylesheet" href="admin-light.css"><style data-own>.acc .mark{color:#fff!important}.ic{width:20px;height:20px;flex:none}:root[data-theme=light]{--bg:#f4f4f9;--card:#fff;--card2:#fff;--gun:#f1f1f7;--soft:rgba(255,0,51,.08);--hot:#d1002e;--bar:#d1002e}:root{--bar:#f0304f}:root[data-theme=light]{--bar:#d1002e}:root[data-theme=light] #tip{background:#1c1c22;color:#fff}:root[data-theme=light] :is(.day.now .n span){color:#fff}:root[data-theme=light] nav button[aria-current]{color:var(--white)!important;background:none}</style><script src="theme.js"></script>
 </head>
 <body>
 <form id="gate" hidden>
@@ -159,11 +238,12 @@ select option{background:#14141a;color:#e0e0e8}
   <p class="hint" id="gateSay" role="alert"></p>
   <a class="hint" href="./">Back to the site</a>
 </form>
+<svg id="sky" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-50 200C300 60 420 420 700 300S1050 60 1260 220"/><path d="M-50 430C240 560 480 240 720 430S1040 640 1260 420"/><path d="M-50 660C260 520 460 760 740 620S1060 520 1260 680"/></svg>
 <div id="app" hidden><nav id="nav" aria-label="Admin"></nav><main id="main" tabindex="-1"></main><aside id="live" aria-label="Live view"></aside></div>
 <button type="button" class="btn main" id="peek" data-do="peek">Live view</button>
 <div id="bar" hidden><span>You have changes that are not live yet.</span><button class="btn" data-do="discard">Discard</button><button class="btn main" data-do="publish">Publish catalog</button></div>
 <div id="say" role="status"></div>
 <dialog id="box"></dialog>
-<script src="icons.js"></script><script src="config.js"></script><script src="catalog.js"></script><script src="pricing.js"></script><script src="details.js"></script><script src="core.js"></script><script src="admin.js"></script>
+<script src="icons.js"></script><script src="config.js"></script><script src="catalog.js"></script><script src="pricing.js"></script><script src="details.js"></script><script src="core.js"></script><script src="admin.js"></script><script src="admin-work.js"></script>
 </body>
 </html>

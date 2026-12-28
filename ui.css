@@ -347,3 +347,11 @@ html.cs-preview[data-show=window] body>:not(#modal,#campaignDetailModal,.cs-pop,
 html.cs-preview[data-show=card] body :is(.sidebar,.sticky-top-nav,.cat-filter-nav,.hero-slider,.results-bar,footer,.pagination,#gridView>:not(:has(#serviceGrid),#serviceGrid)){display:none!important}
 html.cs-preview[data-show=card] body #serviceGrid{grid-template-columns:minmax(0,350px)!important;justify-content:center;padding:28px 14px!important}
 html.cs-preview body .service-card[hidden]{display:none}
+/* Pages glide into each other and cards rise as they scroll in. Browsers without this, and people who asked for less motion, see the page still. */
+@media(prefers-reduced-motion:no-preference){
+@view-transition{navigation:auto}
+@supports(animation-timeline:view()){
+@keyframes cs-rise{from{opacity:0;translate:0 34px}}
+html:root:not(.cs-preview) body :is(#serviceGrid .service-card,.cards>.card){animation:cs-rise linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
+}
+}
