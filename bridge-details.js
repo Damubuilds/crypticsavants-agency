@@ -90,7 +90,7 @@
     var w = e.data, tab = all('.modal-tab').findIndex(function (t) { return t.classList.contains('active'); });
     Object.assign(cat, w.catalog); B.applyCatalog(); B.closePop(); closeModal(); if ($('campaignDetailModal')) $('campaignDetailModal').remove();
     var at = presetCampaigns.findIndex(function (c) { return c.id === w.id; }); root.dataset.show = w.show;
-    if (w.show === 'page') { if (!all('.browse-view.active')[0] || w.fresh) { B.leave(); goHome(); window.scrollTo(0, 0); } return; }
+    if (w.show === 'page') { if (!$('gridView').offsetParent || w.fresh) { B.leave(); goHome(); window.scrollTo(0, 0); } return; }
     if (w.show === 'project') { if (!$('projectDetailsView').classList.contains('active')) showProjectDetails(); return; }
     if (w.show === 'card') {
       B.leave(); goHome(); if (w.preview === 'service') { switchListingView('solutions'); filterByPageTab(w.id); } else switchListingView('campaigns');

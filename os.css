@@ -3,7 +3,7 @@ html:root body.osx{
 &.shell{grid-template-columns:276px minmax(0,1fr);background:var(--u-raise)}
 .side{display:flex;flex-direction:column;overflow:hidden}
 #side{flex:none}#side>.cs-nav{display:none}
-.logo{min-height:60px;padding:13px 62px 11px 18px}.logo img{display:block;max-width:180px;max-height:36px;object-fit:contain}
+.logo{min-height:60px;padding:13px 62px 11px 18px}&.white .logo{display:flex;align-items:center;padding:0 62px 0 18px}.logo img{display:block;max-width:180px;max-height:36px;object-fit:contain}
 .logo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side .team{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--u-line) transparent}
 .team h3{margin:14px 10px 4px;font-size:12px;font-weight:600;color:var(--u-mute)}
@@ -68,6 +68,8 @@ html:root body.osx{
 .drop{display:grid;justify-items:center;gap:3px;padding:26px;margin-bottom:8px;border:1.5px dashed color-mix(in srgb,var(--u-mute) 60%,transparent);border-radius:16px;text-align:center;color:var(--u-text)}.drop small{color:var(--u-mute)}.drop .ic{width:28px;height:28px;color:var(--u-mute)}
 .client dl{display:grid;gap:5px;margin:8px 0;font-size:14px}.client dl div{display:flex;justify-content:space-between}.client dt{color:var(--u-mute)}.client dd{font-weight:600;font-variant-numeric:tabular-nums}.client .hot dd{color:var(--u-on)}
 .price{color:var(--u-text)}
+&.white .ask[data-state=waiting]{border-color:var(--red)}
+&.white :is(.btn.main,.ico,.under .go,.member em,#bag:not(:empty),.pulse){background:var(--red)!important;border-color:transparent;color:var(--own)!important}
 fieldset{border:0}legend{padding:0 0 6px}.tools1{max-height:300px;overflow-y:auto}.tools1 .check{align-items:flex-start}.tools1 small{display:block;color:var(--u-mute);font-weight:400}
 #find{max-width:260px;min-height:40px;padding:0 12px;border:1px solid var(--u-line);border-radius:11px;background:var(--u-raise);color:var(--u-text)}
 }

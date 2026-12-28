@@ -114,7 +114,6 @@ html[data-theme=light] .part code,html[data-theme=light] dialog pre{border:1px s
 @media(max-width:1024px){
 html[data-theme=light] .side .team{border:1px solid var(--line)}
 }
-html[data-theme=light] .shell[data-page=os] .team .member:not([aria-pressed=true]){background:none}
 html[data-theme=light] .member em{background:var(--red);color:#fff}
 html[data-theme=light] .who span{color:var(--silver)}
 html[data-theme=light] .watch{border-left:1px solid var(--line);background:rgba(90,90,110,0.03)}
@@ -151,11 +150,6 @@ html[data-theme=light] .shot{background:color-mix(in srgb,var(--a) 78%,#f2f2f8);
 html[data-theme=light] .shot i{background:rgba(90,90,110,0.2)}
 @media(max-width:1320px){
 html[data-theme=light] .watch{border-left:none;border-top:1px solid var(--line)}
-}
-@media(max-width:1024px){
-html[data-theme=light] .shell[data-page=os] .side .team{background:#fafaff}
-html[data-theme=light] .shell[data-page=os] .team .member[aria-pressed=true]{box-shadow:inset 0 3px 0 var(--red)}
-html[data-theme=light] .shell[data-page=os] .team.open{box-shadow:0 -20px 60px rgba(20,20,40,0.132)}
 }
 html[data-theme=light] body.studio iframe{border:0;background:#f8f8fe}
 html[data-theme=light] .hero :is(h1,p){color:#fff}html[data-theme=light] [data-page=os] .solution{background:#fff}

@@ -13,6 +13,8 @@ h2{margin:0;font-size:clamp(28px,3.8vw,52px);font-weight:800;line-height:1.05;le
 .hero{padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(40px,5vw,72px);background:radial-gradient(90% 70% at 72% 55%,rgba(255,0,51,.13),transparent 70%)}
 .intro{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:24px clamp(24px,5vw,80px);align-items:end}
 .intro .lead{margin-top:0}
+.hero .intro h1{font-size:clamp(34px,4.9vw,68px)}
+.hero.band :is(h1,p){color:var(--white)!important}
 .run{margin-top:clamp(20px,3vw,40px)}
 .tabs,.presets{display:flex;flex-wrap:wrap;gap:8px}
 .tabs button,.presets button{min-height:44px;padding:0 16px;border:1px solid rgba(150,150,160,.3);border-radius:999px;background:none;color:var(--light);font-size:15px;font-weight:600;cursor:pointer}
@@ -48,7 +50,7 @@ h2{margin:0;font-size:clamp(28px,3.8vw,52px);font-weight:800;line-height:1.05;le
 .words{display:flex;flex-direction:column;justify-content:center;gap:clamp(24px,5vh,56px);padding-right:0}
 .words>*{margin-inline:0}
 #phases{list-style:none;display:grid;gap:clamp(12px,2.4vh,24px)}
-#phases li{padding-left:20px;border-left:3px solid var(--border);color:var(--silver);opacity:.7;transition:opacity .3s,border-color .3s}
+#phases li{padding-left:20px;border-left:3px solid var(--border);color:var(--silver);opacity:.85;transition:opacity .3s,border-color .3s}
 #phases li.on{border-color:var(--red);opacity:1}
 #phases b{display:block;color:var(--white);font-size:19px}
 .scene{position:relative;min-width:0}
@@ -125,11 +127,12 @@ h2{margin:0;font-size:clamp(28px,3.8vw,52px);font-weight:800;line-height:1.05;le
 .names button[aria-pressed=true]{text-decoration:underline;text-decoration-color:var(--red);text-decoration-thickness:.09em;text-underline-offset:.14em}
 
 .last{background:linear-gradient(120deg,#ff0033,#8a0020);color:#fff}
-.last h2{color:#fff;font-size:clamp(36px,6.4vw,92px);max-width:14ch;margin-left:0}
+.last h2{color:hsl(0 0% 100%);font-size:clamp(36px,6.4vw,92px);max-width:14ch;margin-left:0}
+/* hsl: this band is red in both themes, and the light theme maker (tools/light.js) turns hex colours around */
 .last>*{max-width:none}
-.last p{margin-top:18px;color:#fff;font-size:19px}
+.last p{margin-top:18px;color:hsl(0 0% 100%);font-size:19px}
 .btn.solid{background:#fff;border-color:#fff;color:#8a0020}
-.btn.ghost{background:rgba(0,0,0,.18);border-color:rgba(255,255,255,.7);color:#fff}
+.btn.ghost{background:hsl(0 0% 0%/.18);border-color:hsl(0 0% 100%/.7);color:hsl(0 0% 100%)}
 footer{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;padding-block:24px!important;color:var(--silver);font-size:14px}
 footer>*{margin:0!important;min-height:44px;display:flex;align-items:center}
 footer span{margin-right:auto!important}

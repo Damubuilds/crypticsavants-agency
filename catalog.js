@@ -2720,7 +2720,7 @@ globalThis.CS_CATALOG = {
     "sops": [
      {
       "title": "Start a new client",
-      "body": "1. Save the signed deal in Files.\n2. Make a workspace for the client.\n3. Fill in the business profile together with the client.\n4. Collect logins, logo and colours. Never send passwords by email.\n5. Hold the first call: goals, how we measure them, who decides.\n6. Write down what was agreed and send it the same day."
+      "body": "1. Save the signed deal in Files.\n2. Make a workspace for the client.\n3. Fill in the business profile together with the client.\n4. Collect logins, logo and colors. Never send passwords by email.\n5. Hold the first call: goals, how we measure them, who decides.\n6. Write down what was agreed and send it the same day."
      },
      {
       "title": "Check before delivery",

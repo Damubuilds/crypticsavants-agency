@@ -11,9 +11,11 @@ html:root body{
 ::-webkit-scrollbar{width:9px;height:9px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--u-mute) 45%,transparent);border-radius:9px;border:2px solid transparent;background-clip:padding-box}
-.step.locked{opacity:.72}
+.step.locked{opacity:1}
+.step.locked .step-title{color:var(--u-mute)}
 .banner-text{opacity:.9}
-.cs-total-pill :is(.cs-total-label,.cs-total-value){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
+.cs-total-pill{background:rgba(0,0,0,.24)!important;border-color:rgba(255,255,255,.3)!important}
+.cs-total-pill :is(.cs-total-label,.cs-total-value,.cs-total-count *){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
 
 /* ---- side menu ---- */
 .sidebar{padding:0;background:var(--u-panel);border-right:1px solid var(--u-line);scrollbar-width:thin}
@@ -203,6 +205,10 @@ html:root body{
 /* ---- bars at the bottom of the builders ---- */
 .bottom-banner{border-top:1px solid var(--u-line);background:var(--u-bar)}
 .bottom-banner::before,.banner-sep{display:none}
+.banner-icon .icon{color:var(--u-mute)}.banner-icon:hover .icon{color:var(--u-text)}:is(.banner-center-plus,.banner-center-plus .icon){color:#fff!important}.banner-center-plus .ic{width:24px;height:24px}
+#cbStepsContainer :has(>.cb-doc-info){position:relative}
+#c360TickerMessage{background:var(--u-panel);z-index:2}
+:is(.c360-price-row.total,.c360-sol-stat.highlight) *,.c360-ssh-deliverables,.msg-cat-btn.active .mcb-text{color:var(--u-on)!important}
 .banner-icon{width:42px!important;height:42px!important;border:0;border-radius:12px;background:none;color:var(--u-mute)}
 .banner-icon:hover{background:var(--u-hover);box-shadow:none;transform:none}
 .banner-icon .tip{font-size:12px;padding:6px 10px}
@@ -322,6 +328,20 @@ html:root body[data-page]{
 }}
 
 /* The live preview inside the admin shows one thing at a time. */
+@media(min-width:1025px){html:root body :is(.builder-view,.campaign-builder-view).active{padding-right:52px}}
+@media(max-width:640px){html:root body .c360-sticky-nav .nav-center{display:none!important}}
+:root[data-theme=light] .c360-canvas-panel{background:#fff!important}:root[data-theme=light] .c360-canvas-area{background:#f7f7fc!important}
+html:root body:has(.campaign-360-page.active) .floating-cart{display:none!important}
+html:root body .c360-sticky-nav :is(.nav-back,.nav-tab){white-space:nowrap;flex:none}
+@media(max-width:1500px){html:root body .c360-sticky-nav .nav-tabs{display:none}}
+:root[data-theme=light] :is(.cb-ext-card-price,.cb-section-count,.cb-doc-type,.c360-price-row.total *,.c360-sol-stat.highlight *,.c360-ssh-deliverables){color:#a30021!important}
+:root:not([data-theme=light]){--midgrey:#92929c;--gray:#92929c}
+:root:not([data-theme=light]) :is(.draggable-list,.cm-active-campaign) p{color:#a0a0aa!important}
+html:root .c360-cta.primary{background:#1f5fd0!important}
+html:root[data-theme=light] :is(.take-action-btn,.cs-tabs .go){background:linear-gradient(135deg,#e0002c,#a80022)!important}
+:root:not([data-theme=light]) :is(.c360-item-cat span,.footer-copy,.step-selected,.cb-ext-card-desc,.filter-btn.secondary,.banner-text,.builder-slide-text,.cm-filter-btn:not(.active)){color:#a0a0aa!important}
+:root:not([data-theme=light]) :is(.cb-section-count,.cb-doc-type,.cb-ext-card-price,.rec-badge,.files-tab.active){color:#ff5c7a!important}
+:root[data-theme=light] .campaign-360-page h1{background:none!important;-webkit-text-fill-color:var(--u-text)!important}
 html.cs-preview body :is(.cs-tabs,.floating-side-panel,.floating-cart,.cs-mob-btn,.live-chat-widget,#aiPopup){display:none!important}
 html.cs-preview[data-show=window] body>:not(#modal,#campaignDetailModal,.cs-pop,svg){display:none!important}
 html.cs-preview[data-show=card] body :is(.sidebar,.sticky-top-nav,.cat-filter-nav,.hero-slider,.results-bar,footer,.pagination,#gridView>:not(:has(#serviceGrid),#serviceGrid)){display:none!important}
