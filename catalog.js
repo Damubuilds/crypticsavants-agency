@@ -3112,6 +3112,93 @@ globalThis.CS_CATALOG = {
     "about": "Contacts, conversations and pipelines"
    },
    {
+    "id": "metaads",
+    "name": "Meta Ads",
+    "group": "Sales and customers",
+    "color": "#0866ff",
+    "url": "https://mcp.facebook.com/ads",
+    "about": "Campaigns, ad sets, ads and results"
+   },
+   {
+    "id": "slack",
+    "name": "Slack",
+    "group": "Meetings and messages",
+    "color": "#611f69",
+    "url": "https://mcp.slack.com/mcp",
+    "about": "Channels, messages and search",
+    "login": {
+     "scope": "search:read.public channels:read channels:history chat:write users:read",
+     "at": "https://api.slack.com/apps",
+     "help": "Set up Slack under ”Run it from chat” first. The same Slack app works here. Its client ID and client secret are under Basic Information."
+    }
+   },
+   {
+    "id": "zoom",
+    "name": "Zoom",
+    "group": "Meetings and messages",
+    "color": "#0b5cff",
+    "url": "https://mcp.zoom.us/mcp/zoom/streamable",
+    "about": "Meetings, recordings and summaries",
+    "login": {
+     "at": "https://marketplace.zoom.us/develop/create",
+     "help": "Make a General app in the Zoom App Marketplace, add the address below as OAuth redirect URL, and add the meeting and recording scopes you want to use."
+    }
+   },
+   {
+    "id": "gmail",
+    "name": "Gmail",
+    "group": "Meetings and messages",
+    "color": "#c5221f",
+    "url": "https://gmailmcp.googleapis.com/mcp/v1",
+    "about": "Read mail and write drafts",
+    "login": {
+     "issuer": "https://accounts.google.com",
+     "scope": "https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose",
+     "more": {
+      "access_type": "offline",
+      "prompt": "consent"
+     },
+     "at": "https://console.cloud.google.com/auth/clients",
+     "help": "In your Google Cloud project, switch on the Gmail API and gmailmcp.googleapis.com, make an OAuth client of the type ”Web application” and add the address below as redirect URI. Until Google has checked your app, only the test users you list there can log in."
+    }
+   },
+   {
+    "id": "gcalendar",
+    "name": "Google Calendar",
+    "group": "Meetings and messages",
+    "color": "#1a73e8",
+    "url": "https://calendarmcp.googleapis.com/mcp/v1",
+    "about": "Events and free times",
+    "login": {
+     "issuer": "https://accounts.google.com",
+     "scope": "https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events",
+     "more": {
+      "access_type": "offline",
+      "prompt": "consent"
+     },
+     "at": "https://console.cloud.google.com/auth/clients",
+     "help": "In your Google Cloud project, switch on the Google Calendar API and calendarmcp.googleapis.com, make an OAuth client of the type ”Web application” and add the address below as redirect URI. Until Google has checked your app, only the test users you list there can log in."
+    }
+   },
+   {
+    "id": "gdrive",
+    "name": "Google Drive",
+    "group": "Docs and files",
+    "color": "#188038",
+    "url": "https://drivemcp.googleapis.com/mcp/v1",
+    "about": "Docs, Sheets and files",
+    "login": {
+     "issuer": "https://accounts.google.com",
+     "scope": "https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file",
+     "more": {
+      "access_type": "offline",
+      "prompt": "consent"
+     },
+     "at": "https://console.cloud.google.com/auth/clients",
+     "help": "In your Google Cloud project, switch on the Google Drive API and drivemcp.googleapis.com, make an OAuth client of the type ”Web application” and add the address below as redirect URI. Until Google has checked your app, only the test users you list there can log in."
+    }
+   },
+   {
     "id": "intercom",
     "name": "Intercom",
     "group": "Sales and customers",
