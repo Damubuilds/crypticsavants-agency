@@ -3390,6 +3390,94 @@ globalThis.CS_CATALOG = {
     "color": "#1f40ed",
     "url": "https://mcp.exa.ai/mcp",
     "about": "Searches the web"
+   },
+   {
+    "id": "digitalocean",
+    "name": "DigitalOcean Servers",
+    "group": "Servers",
+    "color": "#0069ff",
+    "url": "https://droplets.mcp.digitalocean.com/mcp",
+    "about": "Starts, lists and stops your servers"
+   },
+   {
+    "id": "doapps",
+    "name": "DigitalOcean Apps",
+    "group": "Servers",
+    "color": "#0069ff",
+    "url": "https://apps.mcp.digitalocean.com/mcp",
+    "about": "Puts your apps online"
+   },
+   {
+    "id": "hostinger",
+    "name": "Hostinger",
+    "group": "Servers",
+    "color": "#673de6",
+    "url": "https://mcp.hostinger.com",
+    "about": "Hosting, servers and domains"
+   },
+   {
+    "id": "heygen",
+    "name": "HeyGen",
+    "group": "Create with AI",
+    "color": "#5b2bd9",
+    "url": "https://mcp.heygen.com/mcp/v1/",
+    "about": "Videos with a speaking avatar"
+   },
+   {
+    "id": "higgsfield",
+    "name": "Higgsfield",
+    "group": "Create with AI",
+    "color": "#3f6212",
+    "url": "https://mcp.higgsfield.ai/mcp",
+    "about": "Images and video clips"
+   },
+   {
+    "id": "gamma",
+    "name": "Gamma",
+    "group": "Create with AI",
+    "color": "#b8325a",
+    "url": "https://mcp.gamma.app/mcp",
+    "about": "Presentations, documents and pages"
+   },
+   {
+    "id": "replicate",
+    "name": "Replicate",
+    "group": "Create with AI",
+    "color": "#3c3c48",
+    "url": "https://mcp.replicate.com/mcp",
+    "about": "Thousands of image, video and sound models"
+   },
+   {
+    "id": "cloudinary",
+    "name": "Cloudinary",
+    "group": "Create with AI",
+    "color": "#3448c5",
+    "url": "https://asset-management.mcp.cloudinary.com/mcp",
+    "about": "Your library of images and videos"
+   },
+   {
+    "id": "wordpress",
+    "name": "WordPress.com",
+    "group": "Websites and code",
+    "color": "#21759b",
+    "url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
+    "about": "Posts, pages and site settings"
+   },
+   {
+    "id": "lovable",
+    "name": "Lovable",
+    "group": "Websites and code",
+    "color": "#c2410c",
+    "url": "https://mcp.lovable.dev",
+    "about": "Builds React apps and websites"
+   },
+   {
+    "id": "instantly",
+    "name": "Instantly",
+    "group": "Marketing",
+    "color": "#2563eb",
+    "url": "https://mcp.instantly.ai/mcp",
+    "about": "Cold email campaigns and replies"
    }
   ],
   "plans": [
