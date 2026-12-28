@@ -99,14 +99,15 @@
         + step('Moving line', w.ticker.length + ' texts', rows('cat.site.ticker', [['icon', 'Icon'], ['text', 'Text'], ['kind', 'Look', 'select', { options: [['', 'Normal'], ['cta', 'Red'], ['slogan', 'Slogan']] }]], { icon: '⚡', text: '', kind: '' }, 'Text'))
         + step('Groups in the side menu', w.groups.map(g => g.name).join(', '), '<p class="note">Each solution belongs to one group. Choose it in the solution.</p>' + rows('cat.site.groups', [['name', 'Name'], ['about', 'Small text']], { id: '', name: '', about: '' }, 'Group'))
         + step('Category menu', w.menu.length + ' menus', w.menu.map((m, i) => `<div class="sub"><div class="top"><b>${esc(m.name || 'New menu')}</b>${tools('cat.site.menu', i, w.menu.length)}</div><div class="grid">${field('Name', `cat.site.menu.${i}.name`)}</div>${rows(`cat.site.menu.${i}.items`, [['icon', 'Icon'], ['name', 'Entry']], { id: '', icon: '•', name: '' }, 'Entry')}<p class="hint">${m.items.map(t => esc(t.name) + ': ' + (t.id ? S.cat.services.filter(x => Details.under(x, t.id)).length : 0) + ' solutions').join(' • ')}</p></div>`).join('') + btn('+ Menu', 'add|cat.site.menu|' + JSON.stringify({ name: '', items: [] })))
+        + step('Words on the cards', Object.values(Details.words(S.cat).card).join(', '), '<p class="note">Empty shows the normal word.</p>' + wordFields('card'))
         + step('Quick tabs', S.cat.pageFilterTabs.length + ' tabs', rows('cat.pageFilterTabs', [['name', 'Name'], ['id', 'Shows', 'select', { options: [['all', 'Everything'], ...all] }]], { id: 'all', name: '' }, 'Tab'))
         + step('Landing page', w.landing.title, `<p class="note">The texts of the page new visitors see first. The live view shows the marketplace, so open the landing page after you publish.</p><div class="grid">${field('Headline', 'cat.site.landing.title', 'text', { wide: 1 })}${field('Text under it', 'cat.site.landing.lead', 'long')}${field('Headline at the end', 'cat.site.landing.lastTitle', 'text', { wide: 1 })}${field('Text at the end', 'cat.site.landing.lastText', 'long')}</div><p class="tools"><a class="btn" href="welcome.html" target="_blank" rel="noopener">Open the landing page</a></p>`)
         + step('Works with these tools', Object.keys(S.cat.platformMap).length + ' tools', '<p class="note">What people see when they click a tool in the side menu. One listing ID per line.</p><div class="grid">' + Object.keys(S.cat.platformMap).map(k => field(k[0].toUpperCase() + k.slice(1), 'cat.platformMap.' + k, 'lines')).join('') + '</div>');
     },
     brief() {
-      stepNo = 0; const KIND = [['text', 'Short text'], ['long', 'Long text'], ['choice', 'One answer'], ['many', 'Several answers'], ['date', 'Date'], ['link', 'Link']];
+      stepNo = 0;
       return head('Project questions') + '<p class="note">The page buyers fill in before they pay. Their answers stand in the order. The parts Business, Goals, Brand files and Anything else are always there.</p>'
-        + S.cat.brief.map((b, i) => { const p = 'cat.brief.' + i; return step(esc(b.title || 'New part'), b.fields.length + ' questions', `<div class="grid">${field('Title', p + '.title')}${field('Comes after', p + '.after', 'select', { options: Object.entries(Details.OWN) })}</div><h2>Questions</h2>${b.fields.map((q, n) => { const f = `${p}.fields.${n}`; return `<div class="sub"><div class="top"><b>${esc(q.label || 'New question')}</b>${tools(p + '.fields', n, b.fields.length)}</div><div class="grid">${field('Question', f + '.label', 'text', { wide: 1 })}${field('Kind', f + '.type', 'select', { options: KIND, redraw: 1 })}${field('Help under it', f + '.help')}${/choice|many/.test(q.type) ? field('Answers, one per line', f + '.options', 'lines') : ''}</div></div>`; }).join('')}${btn('+ Question', `add|${p}.fields|` + JSON.stringify({ key: '', label: '', type: 'text', help: '', options: [] }))} ${tools('cat.brief', i, S.cat.brief.length)}`, ['project', 0]); }).join('') + btn('+ Part', 'add|cat.brief|' + JSON.stringify({ title: '', after: 'goals', fields: [] }));
+        + S.cat.brief.map((b, i) => { const p = 'cat.brief.' + i; return step(esc(b.title || 'New part'), b.fields.length + ' questions', `<div class="grid">${field('Title', p + '.title')}${field('Comes after', p + '.after', 'select', { options: Object.entries(Details.OWN) })}</div><h2>Questions</h2>${questions(p + '.fields')} ${tools('cat.brief', i, S.cat.brief.length)}`, ['project', 0]); }).join('') + btn('+ Part', 'add|cat.brief|' + JSON.stringify({ title: '', after: 'goals', fields: [] }));
     },
     solutions: () => listing('Solutions', 'services', x => [x.name, `${x.id} • ${varsInfo(x.id)}`, money(x.price)]),
     campaigns: () => listing('Campaigns', 'campaigns', x => [x.name, `${x.services.length} solutions • ${varsInfo(x.id)}`, money(x.total)]),
@@ -118,6 +119,7 @@
         + step('Industries', gaps('', 'industries', S.cat.industries), names('cat.industries', ['', 'industries'], 'Industry'))
         + step('Campaign builder', 'Focus, timeline, budget', ['focus', 'timeline', 'budget'].map(k => `<h2>${k[0].toUpperCase() + k.slice(1)}</h2>` + rows('cat.cb.' + k, [['name', 'Name'], ['image', 'Picture address']], { value: '', name: '', price: 0, image: '' }, 'Option', ['', k])).join('') + '<h2>Departments</h2>' + names('cat.cb.departments', ['', 'departments'], 'Department') + '<h2>Sectors</h2>' + names('cat.cb.sectors', ['', 'sectors'], 'Sector'))
         + step('Sections in every marketplace window', (S.cat.sections || []).length + ' sections', '<p class="note">Shown below the listing’s own sections in the window of every solution and campaign.</p>' + sections('cat.sections'))
+        + step('Names of the builder steps', 'Both builders', '<p class="note">Empty shows the normal name.</p><h2>Solution builder</h2>' + wordFields('solution') + '<h2>Campaign builder</h2>' + wordFields('campaign'))
         + step('Bundle discount', S.cat.discount + '%', `<div class="grid">${field('Percent off a 360 or campaign build', 'cat.discount', 'num')}</div>`);
     },
     agents() {
@@ -203,14 +205,19 @@
     airtable: ['Airtable', 'Keeps the catalog in a table', '#1283da', 'A', 'Personal access token', 'https://airtable.com/create/tokens', ['Create a token with data.records:read. To send the catalog, also data.records:write, schema.bases:read and schema.bases:write.', 'Add your base to it.', 'Paste the token here.']],
     resend: ['Resend', 'Sends emails from your own domain', '#3c3c48', 'R', 'API key', 'https://resend.com/api-keys', ['Verify your domain at Resend.', 'Create an API key and paste it here.', 'Fill in "Send email from" under Settings.']]
   };
+  // What people notice while an account is missing.
+  const WITHOUT = { gmail: 'No order, call or reply email goes out.', claude: 'The Business OS cannot answer anyone.', stripe: 'Nobody can pay by card.' };
   pages.accounts = () => {
     const on = Object.keys(ACCOUNTS).filter(k => S.secrets[k]);
+    const group = (title, keys) => `<h2>${title}</h2><div class="cards">${keys.map(card).join('')}</div>`, need = Object.keys(WITHOUT), left = need.filter(k => !S.secrets[k]);
     return head('Accounts', on.length ? btn('Check all now', 'recheck') : '') + `<p class="note">Your own accounts, connected to this platform. A key is tested with the provider before it is stored, and nobody can read it back.</p>`
-      + `<div class="cards"><section class="acc"><div class="mark" style="--c:#c00026">@</div><div><h3>Contact email</h3><p>Visitors see it, and orders arrive there</p></div><p class="who">${esc(S.set.email)}</p><div class="tools">${btn('Change', 'contact')}</div></section>`
-      + Object.entries(ACCOUNTS).map(([k, [t, why, color, letter]]) => {
-        const c = S.checks[k], state = !S.secrets[k] ? ['', 'Not connected'] : !c ? ['', 'Connected'] : c.ok ? ['ok', 'Working'] : ['bad', 'Needs attention'];
+      + (left.length ? `<div class="list">${left.map(k => `<div class="item"><div><b>${ACCOUNTS[k][0]} is not connected</b><small>${WITHOUT[k]}</small></div>${btn('Connect', 'connect|' + k, 'main')}</div>`).join('')}</div>` : '')
+      + group('Needed to run', need) + group('Add when you want it', Object.keys(ACCOUNTS).filter(k => !WITHOUT[k])) + '<h2>Shown to visitors</h2>'
+      + `<div class="cards"><section class="acc"><div class="mark" style="--c:#c00026">@</div><div><h3>Contact email</h3><p>Visitors see it, and orders arrive there</p></div><p class="who">${esc(S.set.email)}</p><div class="tools">${btn('Change', 'contact')}</div></section></div>${S.checkedAt ? `<p class="hint">Last checked ${day(S.checkedAt)}</p>` : ''}`;
+    function card(k) {
+        const [t, why, color, letter] = ACCOUNTS[k], c = S.checks[k], state = !S.secrets[k] ? ['', 'Not connected'] : !c ? ['', 'Connected'] : c.ok ? ['ok', 'Working'] : ['bad', 'Needs attention'];
         return `<section class="acc ${state[0]}"><div class="mark" style="--c:${color}">${letter}</div><div><h3>${t}</h3><p>${esc(why)}</p></div><span class="state ${state[0]}">${state[1]}</span>${S.secrets[k] ? `<p class="who">${esc(S.accounts[k] || 'Key saved')}${c && c.note ? `<small>${esc(c.note)}</small>` : ''}</p>` : ''}<div class="tools">${btn(S.secrets[k] ? 'Manage' : 'Connect', 'connect|' + k, S.secrets[k] ? '' : 'main').replace('<button', `<button aria-label="${S.secrets[k] ? 'Manage' : 'Connect'} ${t}"`)}${k === 'gmail' && S.secrets.gmail ? btn('Send a test', 'mailtest') : ''}${k === 'n8n' && S.secrets.n8n ? btn('Send a test', 'n8ntest') : ''}</div></section>`;
-      }).join('') + `</div>${S.checkedAt ? `<p class="hint">Last checked ${day(S.checkedAt)}</p>` : ''}`;
+    }
   };
   const STATUS = { pending_payment: 'Waiting for payment', paid: 'Paid', in_progress: 'In progress', delivered: 'Delivered', cancelled: 'Cancelled' }, STEPS = ['queued', 'in progress', 'in review', 'approved', 'delivered'];
   const head = (t, right = '') => `<div class="head"><h1>${esc(t)}</h1>${right}</div>`;
@@ -242,8 +249,19 @@
       + step('More sections in the window', ((x.sections || []).length || 'No') + ' own sections', sections(p + '.sections') + '<br><br>' + field('Leave out the sections every window has', p + '.noShared', 'check'), ['window', 0])
       + (camp ? step('Builder: focus, sector, timeline and budget', 'Shared', `<p class="note">Every campaign uses the same choices here.</p>${btn('Open the shared choices', 'go|shared')}`, ['builder', 1])
         : own('types', 'types', 'Select type', 1) + step('Builder 2: Choose industry', S.cat.industries.length + ' shared', '<p class="note">Open one to give it a window just for this listing.</p>' + chips(x.id, 'industries', 'cat.industries'), ['builder', 2]) + own('pages', 'pages', 'Select pages', 3) + own('featureOptions', 'features', 'Add features', 4))
-      + step(camp ? 'Builder 3.1: Customize' : 'Builder 5: Customize details', varsInfo(x.id), ownVariables(x), ['builder', camp ? 'Vars' : 5]);
+      + step(camp ? 'Builder 3.1: Customize' : 'Builder 5: Customize details', varsInfo(x.id), ownVariables(x), ['builder', camp ? 'Vars' : 5])
+      + step('Project page: questions for the buyer', x.brief ? x.brief.length + ' own questions' : camp ? 'From its solutions' : Details.own(x).length + ' standard questions', ownQuestions(x, p, camp), ['project', 0]);
   }
+  const KIND = [['text', 'Short text'], ['long', 'Long text'], ['choice', 'One answer'], ['many', 'Several answers'], ['date', 'Date'], ['link', 'Link']];
+  const questions = path => get(path).map((q, n, l) => { const f = `${path}.${n}`; return `<div class="sub"><div class="top"><b>${esc(q.label || 'New question')}</b>${tools(path, n, l.length)}</div><div class="grid">${field('Question', f + '.label', 'text', { wide: 1 })}${field('Kind', f + '.type', 'select', { options: KIND, redraw: 1 })}${field('Help under it', f + '.help')}${/choice|many/.test(q.type) ? field('Answers, one per line', f + '.options', 'lines') : ''}</div></div>`; }).join('') + btn('+ Question', `add|${path}|` + JSON.stringify({ key: '', label: '', type: 'text', help: '', options: [] }));
+  // What buyers of this listing are asked on the project page, on top of the questions everyone gets.
+  function ownQuestions(x, p, camp) {
+    if (x.brief) return questions(p + '.brief') + ` ${btn(camp ? 'Ask the questions of each solution instead' : 'Use the standard questions', 'askoff|' + p)}`;
+    if (camp) return `<p class="note">Buyers are asked the questions of each solution in this campaign: ${x.services.map(i => (S.cat.services.find(s => s.id === i) || {}).name).filter(Boolean).map(esc).join(', ')}.</p>${btn('Write one set for this campaign', 'askon|' + p)}`;
+    return `<p class="note">These standard questions fit the name of the listing. Change them to write your own.</p><ul class="how">${Details.own(x).map(q => `<li>${esc(q.label)}</li>`).join('')}</ul>${btn('Change them', 'askon|' + p)}`;
+  }
+  // The words of the cards and the names of the builder steps. An empty field shows the normal word.
+  const wordFields = kind => `<div class="grid">${Object.entries(Details.WORDS[kind]).map(([id, t]) => field(t, `cat.words.${kind}.${id}`, 'text', { placeholder: t })).join('')}</div>`;
   // Extra blocks at the end of a marketplace window.
   const sections = path => (get(path) || []).map((s, n, l) => `<div class="sub"><div class="top"><b>${esc(s.title || 'New section')}</b>${tools(path, n, l.length)}</div><div class="grid">${field('Title', `${path}.${n}.title`)}${field('Text', `${path}.${n}.text`, 'long')}${field('List, one per line', `${path}.${n}.items`, 'lines')}</div></div>`).join('') + btn('+ Section', `add|${path}|` + JSON.stringify({ title: '', text: '', items: [] }));
   function dataEditor(i) {
@@ -256,7 +274,7 @@
   }
 
   // ---- the real site next to the fields; it follows the draft while you type ----
-  const PLACES = { card: 'Card', window: 'Details window', builder: 'Builder' };
+  const PLACES = { card: 'Card', window: 'Details window', builder: 'Builder', project: 'Project page' };
   let ready = false;
   window.CSPreview = () => { ready = true; live(true); };
   function live(fresh) {
@@ -282,7 +300,7 @@
     main.innerHTML = pages[S.page](); bar(); live();
   }
   const bar = () => { $('bar').hidden = !dirty(); };
-  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; S.cat.os.playbooks = (S.cat.os.playbooks || []).map(b => ({ price: 0, tasks: [], notes: [], routines: [], sops: [], agents: [], apps: [], ...b })); S.cat.site = S.cat.site || copy(Details.site({})); S.cat.site.landing = S.cat.site.landing || copy(Details.site({}).landing); S.cat.brief = S.cat.brief || copy(Details.brief({})); [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.accounts = r.accounts; S.syncLog = r.syncLog; }
+  function took(r) { S.cat = copy(r.catalog); S.cat.details = S.cat.details || {}; S.cat.sections = S.cat.sections || []; S.cat.os.playbooks = (S.cat.os.playbooks || []).map(b => ({ price: 0, tasks: [], notes: [], routines: [], sops: [], agents: [], apps: [], ...b })); S.cat.site = S.cat.site || copy(Details.site({})); S.cat.site.landing = S.cat.site.landing || copy(Details.site({}).landing); S.cat.brief = S.cat.brief || copy(Details.brief({})); S.cat.words = { card: {}, solution: {}, campaign: {}, ...S.cat.words }; [S.cat.defaultVariables, ...Object.values(S.cat.variables)].forEach(objects); S.live = JSON.stringify(S.cat); S.version = r.version; S.canUndo = r.canUndo; S.set = r.settings; S.secrets = r.secrets; S.accounts = r.accounts; S.syncLog = r.syncLog; }
   async function go(page) {
     S.page = page; S.at = null; S.filter = S.status = ''; S.show = ['card', 0]; open.clear(); open.add('1'); if (location.hash.slice(1) !== page) history[location.hash ? 'pushState' : 'replaceState'](null, '', '#' + page); await smooth(() => { draw(); scrollTo(0, 0); document.querySelector('nav [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
     if (LOAD[page]) { await LOAD[page](); if (S.page === page) { draw(); count(); } }
@@ -292,7 +310,8 @@
     const c = S.cat;
     const used = new Set(c.site.menu.flatMap(m => m.items.map(i => i.id)).filter(Boolean)), fresh = (from, seen) => { const b = slug(from) || 'x'; let id = b, n = 2; while (seen.has(id)) id = b + '-' + n++; seen.add(id); return id; };
     c.site.menu.forEach(m => m.items.forEach(i => { i.id = i.id || fresh(i.name, used); })); const groups = new Set(c.site.groups.map(g => g.id)); c.site.groups.forEach(g => { g.id = g.id || fresh(g.name, groups); });
-    const asked = new Set(c.brief.flatMap(s => s.fields.map(f => f.key)).filter(Boolean)); c.brief.forEach(s => s.fields.forEach(f => { f.key = f.key || 'q' + fresh(f.label, asked).replace(/-/g, '_').slice(0, 34); }));
+    const asked = new Set(c.brief.flatMap(s => s.fields.map(f => f.key)).filter(Boolean)); const keyed = (l, seen) => l.forEach(f => { f.key = f.key || 'q' + fresh(f.label, seen).replace(/-/g, '_').slice(0, 34); }); c.brief.forEach(s => keyed(s.fields, asked));
+    [...c.services, ...c.campaigns].forEach(x => { if (x.brief) keyed(x.brief, new Set(x.brief.map(f => f.key).filter(Boolean))); });
     c.industries = c.industries.filter(Boolean); c.cb.departments = c.cb.departments.filter(Boolean); c.cb.sectors = c.cb.sectors.filter(Boolean); c.agents.tones = c.agents.tones.filter(Boolean); c.services.forEach(s => { s.examples = s.examples.filter(Boolean); });
     for (const k in c.details) if (!Details.filled(c.details[k])) delete c.details[k];
     const name = (list, key, from, sep = '-') => { const seen = {}; list.forEach(x => { let id = x[key] || slug(x[from]).replace(/-/g, sep) || 'x', n = 2; const base = id; while (seen[id]) id = base + sep + n++; seen[id] = 1; x[key] = id; }); };
@@ -342,6 +361,7 @@
     },
     show(place) { S.show = [place, 0]; live(true); },
     peek() { document.body.classList.toggle('peek'); },
+    askon(p) { const x = get(p); x.brief = copy(x.services ? [] : Details.own(x)); draw(); }, askoff(p) { delete get(p).brief; draw(); },
     menuoff(p) { delete get(p).menu; draw(); },
         go, back() { S.at = null; draw(); }, open(i) { S.at = +i; open.clear(); open.add('1'); draw(); scrollTo(0, 0); },
     add(path, ...json) { if (!get(path)) put(path, []); get(path).push(JSON.parse(json.join('|'))); draw(); },
@@ -385,11 +405,13 @@
       const [title, , , , label, url, steps] = ACCOUNTS[k], on = S.secrets[k], off = on ? btn('Disconnect', 'unlink|' + k) : '';
       if (k !== 'gmail') return show(`<h1>${title}</h1><p class="note">${on ? 'Connected' + (S.accounts[k] ? ': ' + esc(S.accounts[k]) : '') + '. Paste a new one to replace it.' : 'The key is tested first and then stored on the server.'}</p><ol class="how">${steps.map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="tools"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open ${k === 'n8n' ? 'the n8n guide' : title}</a></p><label class="f"><span>${label}</span><input name="value" type="password" autocomplete="off" required></label>${off ? `<p class="tools">${off}</p>` : ''}`, async d => { linked(k, await api('setSecret', { name: k, value: d.value })); }, on ? 'Replace' : 'Connect');
       if (on) return show(`<h1>Gmail</h1><p class="note">Emails go out from ${esc(S.accounts.gmail)}.</p><p class="tools">${btn('Send a test to ' + esc(S.set.email), 'mailtest')} ${btn('Use another account', 'google')} ${off}</p>`);
-      if (!S.set.googleClientId) return show('<h1>Gmail</h1><p class="note">Fill in the Google client ID under Settings, Google login first.</p>');
-      if (!S.secrets.google) return show(`<h1>Gmail</h1><p class="note">Needed once: open your web client at Google, add a client secret and paste it here. After that you connect with a normal Google login.</p><label class="f"><span>Client secret</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="https://console.cloud.google.com/auth/clients/${esc(S.set.googleClientId)}" target="_blank" rel="noopener">Open Google to copy it</a></p>`, async d => { S.secrets.google = (await api('setSecret', { name: 'google', value: d.value })).set; setTimeout(() => acts.connect('gmail')); }, 'Next');
-      show(`<h1>Gmail</h1><p class="note">Log in with the Google account that should send your emails and allow sending. CrypticSavants cannot read your mail. Google may say the app is not verified: choose Advanced, then go on.</p><p class="tools">${btn('Continue with Google', 'google', 'main')} ${btn('Change client secret', 'newsecret')}</p>`);
+      const at = !S.set.googleClientId ? 0 : !S.secrets.google ? 1 : 2, path = `<h1>Gmail</h1><ol class="path">${['Google login is set up', 'Client secret is saved', 'You allow sending'].map((t, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"${i === at ? ' aria-current="step"' : ''}>${i < at ? Icon('check') : `<i>${i + 1}</i>`}${t}</li>`).join('')}</ol>`;
+      if (!at) return show(path + `<p class="note">Fill in the Google client ID under Settings, Google login. Then come back here.</p><p class="tools">${btn('Open Settings', 'tosettings', 'main')}</p>`);
+      if (at === 1) return show(path + `<p class="note">Open your web client at Google, choose Add secret, copy it and paste it here. You do this once.</p><label class="f"><span>Client secret</span><input name="value" type="password" autocomplete="off" required></label><p class="tools"><a class="btn small" href="https://console.cloud.google.com/auth/clients/${esc(S.set.googleClientId)}" target="_blank" rel="noopener">Open Google to copy it</a></p>`, async d => { S.secrets.google = (await api('setSecret', { name: 'google', value: d.value })).set; setTimeout(() => acts.connect('gmail')); }, 'Next');
+      show(path + `<p class="note">Log in with the Google account that should send your emails and allow sending. CrypticSavants cannot read your mail. Google may say the app is not verified: choose Advanced, then go on.</p><p class="tools">${btn('Continue with Google', 'google', 'main')} ${btn('Change client secret', 'newsecret')}</p>`);
       googleReady().catch(e => say(e.message, true)); // loaded early, so the click can open the window
     },
+    tosettings() { box.close(); go('settings'); },
     newsecret() { S.secrets.google = false; acts.connect('gmail'); },
     async google() {
       await googleReady();

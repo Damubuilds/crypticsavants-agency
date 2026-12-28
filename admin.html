@@ -14,14 +14,16 @@ body{background:var(--bg);color:var(--white);font:14px/1.5 -apple-system,BlinkMa
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #fff;outline-offset:2px}
 #app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-nav{background:var(--card);border-right:1px solid var(--border);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
-nav strong{font-size:14px;letter-spacing:1px;padding:2px 10px 12px}
+nav{background:linear-gradient(180deg,#0e0e12,#0a0a0e 40%,#08080c);border-right:1px solid var(--border);padding:16px 12px;position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:2px}
+nav strong{position:relative;margin:-2px 0 8px;padding:2px 10px 14px;border-bottom:1px solid var(--border);font-size:15px;letter-spacing:1.5px;text-align:center}
+nav strong::after{content:'';position:absolute;left:25%;right:25%;bottom:-1px;height:2px;background:#ff0033;box-shadow:0 0 12px rgba(255,0,51,.6)}
 nav strong small{display:block;font-size:12px;font-weight:400;letter-spacing:0;color:var(--gray)}
-nav h6{margin:14px 10px 4px;font-size:12px;font-weight:600;color:var(--gray)}
+nav h6{display:flex;align-items:center;gap:7px;margin:16px 6px 6px;font-size:11.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gray)}
+nav h6::before{content:'';width:3px;height:12px;border-radius:2px;background:#ff0033;box-shadow:0 0 8px rgba(255,0,51,.5)}
 nav button,nav a{display:flex;gap:11px;width:100%;min-height:38px;align-items:center;padding:0 10px;background:none;border:none;border-radius:10px;color:var(--light);font-weight:500;text-align:left;text-decoration:none;cursor:pointer}
 nav button>.ic,nav a>.ic{width:18px;height:18px}
 nav button:hover,nav a:hover{background:var(--gun);color:#fff}
-nav button[aria-current]{background:var(--soft);color:#fff;font-weight:600}
+nav button[aria-current]{background:linear-gradient(135deg,rgba(255,0,51,.24),rgba(255,0,51,.07) 60%,rgba(255,0,51,.16));box-shadow:inset 3px 0 0 #ff0033,inset 0 0 0 1px rgba(255,0,51,.42);color:#fff;font-weight:600}
 nav button[aria-current] .ic{color:var(--hot)}
 nav button span{margin-left:auto;padding:1px 7px;border-radius:9px;background:var(--red);color:#fff;font-size:12px}
 nav .cs-theme{width:40px;margin-top:10px;justify-content:center}
@@ -44,6 +46,12 @@ button{cursor:pointer}
 .acc .who{grid-column:1/-1;margin-top:6px;color:var(--white);overflow-wrap:anywhere}
 .acc .who small{display:block;margin-top:2px;color:var(--warn);font-size:13px}
 .acc .tools{grid-column:1/-1;display:flex;gap:8px;margin-top:8px}
+.path{display:grid;gap:8px;margin:12px 0 16px;padding:0;list-style:none}
+.path li{display:flex;align-items:center;gap:10px;color:var(--gray)}
+.path li.now{color:var(--white);font-weight:600}
+.path .ic,.path i{display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:50%;font-style:normal;font-size:12px;border:1px solid var(--border2)}
+.path .done .ic{padding:4px;color:var(--ok);border-color:var(--ok)}
+.path .now i{color:#fff;background:var(--red);border-color:var(--red)}
 .how{margin:6px 0 12px 18px;font-size:14px;color:var(--light);overflow-wrap:anywhere}
 .how li{margin:5px 0}
 .ticks{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:9px 0;border-bottom:1px solid var(--border)}

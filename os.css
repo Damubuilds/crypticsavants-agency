@@ -6,7 +6,8 @@ html:root body.osx{
 .logo{min-height:60px;padding:13px 62px 11px 18px}&.white .logo{display:flex;align-items:center;padding:0 62px 0 18px}.logo img{display:block;max-width:180px;max-height:36px;object-fit:contain}
 .logo b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .side .team{flex:1;display:flex;flex-direction:column;gap:2px;padding:12px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--u-line) transparent}
-.team h3{margin:14px 10px 4px;font-size:12px;font-weight:600;color:var(--u-mute)}
+.team h3{display:flex;align-items:center;gap:7px;margin:16px 6px 6px;font-size:11.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--u-mute)}
+.team h3::before{content:'';width:3px;height:12px;border-radius:2px;background:#ff0033;box-shadow:0 0 8px rgba(255,0,51,.5)}
 .team .who{margin:0 0 10px}.team .who span{font-size:12px;color:var(--u-mute)}.team .who select{min-height:40px;border-radius:11px;background:var(--u-raise);color:var(--u-text);border-color:var(--u-line)}
 .fresh{display:flex;align-items:center;gap:10px;flex:none;min-height:42px;margin-bottom:8px;padding:0 12px;border:1px solid var(--u-line);border-radius:12px;background:var(--u-raise);color:var(--u-text);font-weight:600;font-size:14px;cursor:pointer}
 .fresh:hover{border-color:var(--red)}
@@ -14,8 +15,8 @@ html:root body.osx{
 .team .member>span:nth-child(2){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .team .member .ic{width:18px;height:18px}
 .team .member:hover{background:var(--u-hover)!important;color:var(--u-text)}
-.team .member[aria-pressed=true]{background:var(--u-soft)!important;color:var(--u-text);font-weight:600}
-.team .member[aria-pressed=true]>.ic{color:var(--red)}
+.team .member[aria-pressed=true]{position:relative;background:var(--u-row)!important;box-shadow:inset 3px 0 0 #ff0033,inset 0 0 0 1px rgba(255,0,51,.42)!important;color:var(--u-text);font-weight:600}
+.team .member[aria-pressed=true]>.ic{color:#ff3358}
 .team .member em{position:static}
 .team .talk1 .ico{width:22px;height:22px;margin:0;border-radius:7px;font-size:12px}
 .team .site{margin-top:14px;border-top:1px solid var(--u-line);padding-top:8px}.team .site summary{padding:9px 10px;font-size:13px;color:var(--u-mute);cursor:pointer}

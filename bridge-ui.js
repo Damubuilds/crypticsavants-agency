@@ -9,6 +9,7 @@
   all('.bottom-banner .icon').forEach(function (e) { var n = { '💬': 'chat', '👤': 'user', '🎯': 'target', '⚡': 'bolt', '+': 'plus', '📅': 'clock', '🤝': 'users', '✉️': 'mail', '💼': 'link' }[e.textContent.trim()]; if (n) e.innerHTML = Icon(n); });
   all('.fsp-btn,.floating-cart .cart-btn').forEach(function (b) { var t = b.firstChild; if (t && t.nodeType === 3) { var n = EMO[t.textContent.trim()]; if (n) t.replaceWith(doc.createRange().createContextualFragment(Icon(n))); } b.setAttribute('aria-label', b.dataset.title || 'Shopping bag'); });
   all('.sticky-top-nav button:not([aria-label])').forEach(function (b) { if (b.title) b.setAttribute('aria-label', b.title); else if (/showLogin/.test(b.getAttribute('onclick'))) b.setAttribute('aria-label', b.title = 'Log in'); else if (/showMessages/.test(b.getAttribute('onclick'))) b.setAttribute('aria-label', b.title = 'Messages'); else if (/showAccount/.test(b.getAttribute('onclick'))) b.setAttribute('aria-label', b.title = 'Account'); });
+  doc.querySelector('.s360-icon').innerHTML = Icon('flow');
   $('csMobBtn').innerHTML = Icon('menu'); $('csMobBtn').setAttribute('aria-label', 'Menu');
   all('.nav-search-input').forEach(function (i) { i.placeholder = 'Search solutions'; i.setAttribute('aria-label', 'Search solutions'); });
   // Words in capitals inside the category row are written the normal way.
@@ -40,6 +41,8 @@
   window.togglePullTab = function () { if (isOpen) return closePullTab(); back = doc.activeElement; show(true); wrap.querySelector('button').focus({ preventScroll: true }); };
   window.closePullTab = function () { if (!isOpen) return; show(false); if (back && back.isConnected) back.focus({ preventScroll: true }); };
   window.addEventListener('scroll', function () { if (isOpen) wrap.classList.add('open'); });
+  // On a phone, a tap beside the open menu closes it and does nothing else.
+  doc.addEventListener('click', function (e) { var s = $('sidebar'); if (!e.isTrusted || !s.classList.contains('mobile-open') || s.contains(e.target) || e.target.closest('#csMobBtn')) return; e.preventDefault(); e.stopPropagation(); s.classList.remove('mobile-open'); }, true);
   doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') { if (isOpen) closePullTab(); $('sidebar').classList.remove('mobile-open'); } });
 
   // ---- the bar at the bottom of a phone ----
@@ -75,6 +78,14 @@
       m.insertAdjacentHTML('beforeend', CSArt(x || { name: c.querySelector('.card-title').textContent }));
     });
   }
+  // The words of the cards and the names of the builder steps, as the admin wrote them.
+  function put(e, t) { if (e && e.textContent.trim() !== t) e.textContent = t; }
+  function cardWords() {
+    var w = Details.words(CS_CATALOG).card;
+    all('#serviceGrid .service-card[data-id]').forEach(function (c) { ['price', 'time', 'growth'].forEach(function (k, i) { put(c.querySelectorAll('.meta-label')[i], w[k]); }); var b = c.querySelectorAll('.card-actions button'); put(b[0], w.details); put(b[1], w.build); });
+  }
+  function stepWords(kind) { return function () { var w = Details.words(CS_CATALOG)[kind]; Object.keys(w).forEach(function (id) { put(doc.querySelector('#' + id + '>.step-header .step-label'), w[id]); }); }; }
+  after('renderSteps', stepWords('solution')); after('renderCBSteps', stepWords('campaign')); after('renderServices', cardWords); cardWords();
   after('renderServices', art); after('renderCampaignCards', art); art();
   // The picture leans towards the pointer.
   $('serviceGrid').addEventListener('pointermove', function (e) {

@@ -17,6 +17,9 @@
   window.addEventListener('storage', function (e) { if (e.key === 'cs_theme') set(e.newValue === 'light' ? 'light' : 'dark'); });
   document.addEventListener('DOMContentLoaded', function () { set(now()); });
 
+  // The opening screen, its confetti and the AI question belong to the first page of a visit, not to every page.
+  try { if (sessionStorage.getItem('cs_seen')) { root.classList.add('cs-seen'); setTimeout(function () { var c = document.getElementById('confettiContainer'); if (c) c.textContent = ''; root.classList.remove('cs-seen'); }, 4700); } sessionStorage.setItem('cs_seen', '1'); } catch (e) { /* storage is blocked */ }
+
   // The admin can switch the login wall off; the last known answer is kept so nobody sees it flash.
   // shortcut: this hides the pages, the server checks orders; move the catalog behind the login too if its prices must stay secret.
   var page = document.currentScript.dataset.wall;

@@ -17,9 +17,9 @@
   function draw() {
     form.querySelectorAll('.pd-x').forEach(function (e) { e.remove(); });
     var last = {};
-    Details.brief(cat).forEach(function (s, i) {
+    Details.briefFor(cat, state.cart.map(function (i) { return i.line; }).concat(B.showing || [])).forEach(function (s, i) {
       var at = Details.OWN[s.after] ? s.after : 'goals', e = doc.createElement('div');
-      e.className = 'pd-section pd-x'; e.id = 'pdx-' + i; e.innerHTML = '<h4>' + esc(s.title) + '</h4><div class="pd-fields">' + s.fields.map(input).join('') + '</div>';
+      e.className = 'pd-section pd-x'; e.id = 'pdx-' + i; e.innerHTML = '<h4>' + esc(s.title) + '</h4>' + (s.about ? '<p class="pd-about">Only for this part of your order</p>' : '') + '<div class="pd-fields">' + s.fields.map(input).join('') + '</div>';
       (last[at] || $('pd-' + at)).after(e); last[at] = e;
     });
     fill(); count();
@@ -53,7 +53,7 @@
   form.addEventListener('input', save); form.addEventListener('change', save);
   new MutationObserver(count).observe($('pdFilesList'), { childList: true });
   $('pdNav').addEventListener('click', function (e) { var b = e.target.closest('[data-go]'); if (!b) return; var s = $(b.dataset.go), f = s.querySelector('input:not([type=file]),select,textarea'); s.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); if (f) f.focus({ preventScroll: true }); });
-  B.after('showProjectDetails', function () { fill(); count(); if (state.cartOpen) toggleCart(); });
+  B.after('showProjectDetails', function () { draw(); if (state.cartOpen) toggleCart(); });
   window.submitProjectDetails = function () { save(); if (B.sync) B.sync(); proceedToCheckout(); };
   var next = B.onCatalog; B.onCatalog = function () { if (next) next(); draw(); };
   draw();

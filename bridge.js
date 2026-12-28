@@ -471,7 +471,7 @@
   };
   after('showProjectDetails', function () {
     $('checkoutView').classList.remove('active');
-    $('pdOrder').innerHTML = '<span>' + state.cart.map(function (i) { return esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : ''); }).join(', ') + '</span><strong>' + money(cartTotal()) + '</strong>';
+    $('pdOrder').innerHTML = '<h3>Your order</h3><ul>' + state.cart.map(function (i) { return '<li><div><b>' + esc(i.name) + (i.qty > 1 ? ' ×' + i.qty : '') + '</b><small>' + esc(i.desc === i.name ? '' : i.desc || '') + '</small></div><span>' + money(i.price * i.qty) + '</span></li>'; }).join('') + '</ul><p><button type="button" class="cs-link" onclick="toggleCart()">Change the order</button><strong>' + money(cartTotal()) + '</strong></p>';
     var p = Object.assign({}, B.profile ? B.profile() : {}, Platform.read('projectDetails', {}));
     [['pdCompany', p.company], ['pdWebsite', p.website], ['pdAudience', p.audience], ['pdNotes', p.notes]].forEach(function (x) { if (x[1] && !$(x[0]).value) $(x[0]).value = x[1]; });
     if (p.industry && !$('pdIndustry').value) $('pdIndustry').value = p.industry;

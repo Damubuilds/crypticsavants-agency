@@ -1,7 +1,8 @@
 /* Menus, side menu, Take Action and floating cards. Loaded last. Colors are set once per theme here, so this file has no light twin. */
-:root{--u-bar:rgba(11,11,16,.94);--u-panel:#121219;--u-raise:#1b1b25;--u-line:rgba(255,255,255,.09);--u-text:#f3f3f8;--u-mute:#a7a7b5;--u-hover:rgba(255,255,255,.07);--u-soft:rgba(255,0,51,.15);--u-on:#ffa3b5;--u-shadow:0 18px 50px rgba(0,0,0,.55)}
-:root[data-theme=light]{--u-bar:rgba(255,255,255,.96);--u-panel:#fff;--u-raise:#f3f3f8;--u-line:rgba(22,22,45,.12);--u-text:#15151d;--u-mute:#565664;--u-hover:rgba(22,22,45,.06);--u-soft:rgba(255,0,51,.08);--u-on:#b30026;--u-shadow:0 18px 50px rgba(30,30,60,.18)}
+:root{--u-bar:rgba(11,11,16,.94);--u-panel:#121219;--u-raise:#1b1b25;--u-line:rgba(255,255,255,.09);--u-text:#f3f3f8;--u-mute:#a7a7b5;--u-hover:rgba(255,255,255,.07);--u-soft:rgba(255,0,51,.15);--u-on:#ffa3b5;--u-shadow:0 18px 50px rgba(0,0,0,.55);--u-metal:linear-gradient(90deg,#8a8a98,#d8d8e2,#ff0033,#d8d8e2,#8a8a98);--u-row:linear-gradient(135deg,rgba(255,0,51,.24),rgba(255,0,51,.07) 60%,rgba(255,0,51,.16))}
+:root[data-theme=light]{--u-bar:rgba(255,255,255,.96);--u-panel:#fff;--u-raise:#f3f3f8;--u-line:rgba(22,22,45,.12);--u-text:#15151d;--u-mute:#565664;--u-hover:rgba(22,22,45,.06);--u-soft:rgba(255,0,51,.08);--u-on:#b30026;--u-shadow:0 18px 50px rgba(30,30,60,.18);--u-metal:linear-gradient(90deg,#4c4c5a,#15151d,#d1002a,#15151d,#4c4c5a);--u-row:linear-gradient(135deg,rgba(255,0,51,.15),rgba(255,0,51,.04) 60%,rgba(255,0,51,.1))}
 .ic{width:20px;height:20px;flex:none;display:block}
+.cs-seen :is(#preloader,#confettiContainer,#aiPopup){display:none!important}
 
 html:root body{
 /* V6 lays two full-width fades over the page. They made everything look washed out. */
@@ -17,43 +18,38 @@ html:root body{
 .cs-total-pill{background:rgba(0,0,0,.24)!important;border-color:rgba(255,255,255,.3)!important}
 .cs-total-pill :is(.cs-total-label,.cs-total-value,.cs-total-count *){color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
 
-/* ---- side menu ---- */
-.sidebar{padding:0;background:var(--u-panel);border-right:1px solid var(--u-line);scrollbar-width:thin}
-.sidebar-logo{margin:0;padding:18px 62px 16px 18px;text-align:left;border-bottom:1px solid var(--u-line)}
-.sidebar-logo::after{display:none}
-.sidebar-logo h2{font-size:15px;letter-spacing:1px;background:none;-webkit-text-fill-color:var(--u-text);color:var(--u-text);animation:none}
-.sidebar-logo span{font-size:11px;letter-spacing:0;text-transform:none;color:var(--u-mute)}
-.cs-side-theme{position:absolute;top:15px;right:14px;padding:0}
-.cs-side-theme .cs-theme{width:38px;height:38px;border:1px solid var(--u-line);border-radius:11px;background:var(--u-raise)}
-.sidebar-360-wrap{margin:0;padding:12px;border-bottom:1px solid var(--u-line)}
-.sidebar-360-btn{gap:11px;min-height:42px;margin:2px 0;padding:0 11px;border:0;border-radius:11px;background:none;color:var(--u-mute);font-size:14px;font-weight:600;letter-spacing:0;text-transform:none;transition:background .15s,color .15s}
-.sidebar-360-btn:hover{background:var(--u-hover);color:var(--u-text);box-shadow:none;transform:none}
-.sidebar-360-btn .s360-text{flex:1;text-transform:none;letter-spacing:0;white-space:nowrap;text-align:left;color:inherit;font-size:inherit}
-.sidebar-360-btn .s360-badge{font-size:11px}
-.sidebar-content{padding:14px 12px 24px}
-.filter-section{margin-bottom:20px}
-.filter-section h3{margin:0 0 6px;padding:0 11px;font-size:12px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--u-text)}
-.filter-section h3::before{display:none}
-.filter-option,.filter-option.timeline-option,.sort-option{min-height:38px;padding:6px 11px;border:0;border-radius:10px;background:none!important;box-shadow:none;border:0!important}
-.filter-option label,.sort-option{font-size:13.5px;color:var(--u-mute);line-height:1.3}
+/* ---- side menu: V6's metal, chrome and red come from index.html (light twin in light.css). Only sizes, rows and the selection are set here. ---- */
+.sidebar{padding:0}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{border:0;background:linear-gradient(180deg,#4a4a5a,#ff0033,#a80022,#ff0033,#4a4a5a)}
+.sidebar-logo{margin:0;padding:18px 48px 17px 14px;cursor:pointer}
+.sidebar-logo h2{font-size:16px;letter-spacing:1.5px;white-space:nowrap;background-image:var(--u-metal)}
+.sidebar-logo span{font-size:10.5px;letter-spacing:1.5px;color:var(--u-mute)}
+.cs-side-theme{position:absolute;top:17px;right:10px;padding:0}
+.cs-side-theme .cs-theme{width:34px;height:34px;border-radius:10px}
+.sidebar-360-wrap{margin:0;padding:14px 12px}
+.sidebar-360-btn{gap:11px;min-height:46px;margin:8px 0;padding:0 11px;font-size:12.5px;letter-spacing:.3px}
+.sidebar-360-btn .ic{color:#ff3358}
+.sidebar-360-btn:hover .ic{color:inherit}
+.sidebar-360-btn .s360-text{white-space:nowrap}
+.sidebar-360-btn .s360-badge{font-size:11px;color:#fff}
+.sidebar-content{padding:16px 12px 24px}
+.filter-section h3{margin-bottom:9px;font-size:11.5px}
+.filter-section h3::before{height:12px}
+.filter-option,.sort-option{min-height:38px;padding:6px 11px;border-radius:10px}
+.filter-option label,.sort-option{font-size:13px;line-height:1.3}
 .sort-option{display:flex;align-items:center}
-.filter-option .sub-label{margin-top:1px;font-size:11.5px;font-weight:400;color:var(--u-mute)}
-.filter-option .sub-label::before{display:none}
-.filter-option:hover,.sort-option:hover{background:var(--u-hover)!important}
-.filter-option:hover label,.sort-option:hover{color:var(--u-text)}
-.filter-option.active,.sort-option.active{background:var(--u-soft)!important}
-.filter-option.active::before{display:none}
-.filter-option.active label,.sort-option.active{color:var(--u-text);font-weight:600}
-.filter-count{padding:2px 8px;font-size:11.5px;color:var(--u-mute);background:var(--u-hover)}
-.filter-option.active .filter-count{color:var(--u-on);background:var(--u-soft)}
-.price-inputs input{min-height:40px;font-size:14px;color:var(--u-text);background:var(--u-raise);border:1px solid var(--u-line);border-radius:10px}
-.filter-actions .filter-btn{min-height:38px;font-size:13px;border-radius:10px;text-transform:none;letter-spacing:0}
+.filter-option .sub-label{font-size:11px;color:var(--u-on)}
+.filter-count{padding:2px 8px;font-size:11px;color:var(--u-on)}
+.filter-option.active label{color:var(--u-text);font-weight:600}
+.price-inputs input{min-height:40px;font-size:14px;color:var(--u-text)}
+.filter-actions .filter-btn{min-height:38px;font-size:12.5px}
 
 /* ---- top bar ---- */
 .sticky-top-nav{top:0;z-index:1200;height:60px;gap:14px;padding:0 18px!important;flex-wrap:nowrap!important;background:var(--u-bar);backdrop-filter:blur(14px);border-bottom:1px solid var(--u-line)}
 .sticky-top-nav :is(.nav-left,.nav-right){flex-wrap:nowrap!important;gap:8px}
 .sticky-top-nav :is(.nav-divider,.nav-divider-wide,.nav-action-sep,.nav-search-sep){display:none!important}
-.sticky-top-nav .nav-logo{font-size:15px!important;background:none;-webkit-text-fill-color:var(--u-text);color:var(--u-text);white-space:nowrap}
+.sticky-top-nav .nav-logo{font-size:15px!important;background:var(--u-metal);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cs-metal 8s infinite;white-space:nowrap}
 .sticky-top-nav .nav-tagline{letter-spacing:0;text-transform:none;font-size:12.5px;color:var(--u-mute);white-space:nowrap}
 .sticky-top-nav .nav-action-group{gap:4px;padding:0;background:none;border:0}
 .sticky-top-nav :is(.nav-action-btn,.nav-btn-lg,.nav-back,.cs-nav-theme){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:40px;height:40px;padding:0 10px!important;border:0;border-radius:11px;background:none;box-shadow:none;color:var(--u-mute);font-size:13.5px!important;font-weight:600;letter-spacing:0;text-transform:none}
@@ -71,7 +67,7 @@ html:root body{
 .sticky-top-nav .nav-tabs{padding:3px;border:0;border-radius:12px;background:var(--u-raise)}
 .sticky-top-nav .nav-tab{padding:7px 13px;font-size:13px;color:var(--u-mute);border-radius:9px}
 .sticky-top-nav .nav-tab::after,.sticky-top-nav .nav-tab.active::before,.sticky-top-nav .nav-tab.active::after{display:none}
-.sticky-top-nav .nav-tab.active{background:var(--u-panel);color:var(--u-text)}
+.sticky-top-nav .nav-tab.active{background:var(--u-row);box-shadow:inset 0 0 0 1px rgba(255,0,51,.42);color:var(--u-text)}
 .nav-action-btn[title]:hover::after{display:none}
 
 /* ---- categories: one row that stays under the bar ---- */
@@ -82,7 +78,8 @@ html:root body{
 .cat-filter-title,.cfn-sep{display:none!important}
 .cfn-btn{gap:7px;min-height:36px;padding:0 12px!important;border:0;border-radius:10px;background:none;color:var(--u-mute);font-size:13px!important;font-weight:600;text-transform:none}
 .cfn-btn:hover,.cfn-dropdown:is(:hover,:focus-within) .cfn-btn{background:var(--u-hover);color:var(--u-text)}
-.cfn-btn.active{background:var(--u-soft);color:var(--u-on)}
+.cfn-btn.active{background:var(--u-row);box-shadow:inset 0 0 0 1px rgba(255,0,51,.42);color:var(--u-text)}
+.cfn-btn.active .cfn-icon{color:#ff3358}
 .cfn-btn .cfn-icon{font-size:15px!important}
 .cfn-btn .cfn-icon .ic{width:17px;height:17px}
 .cfn-btn .cfn-arrow{font-size:10px;opacity:.7}
@@ -161,6 +158,15 @@ html:root body{
 .pd-header .pd-back{position:static;min-height:38px;margin-bottom:14px;padding:0 14px;font-size:13.5px;color:var(--u-text)}
 .pd-header h2{font-size:26px;line-height:1.2;background:none;-webkit-text-fill-color:var(--u-text);color:var(--u-text)}
 .pd-header p{font-size:14.5px;color:var(--u-mute)}
+#pdOrder{display:block;padding:18px 20px;border:1px solid var(--u-line);border-radius:16px;background:var(--u-panel);color:var(--u-text)}
+#pdOrder h3{margin:0 0 6px;font-size:15px}
+#pdOrder ul{margin:0;padding:0;list-style:none}
+#pdOrder li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--u-line);font-size:14px}
+#pdOrder small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--u-mute)}
+#pdOrder li>span{font-variant-numeric:tabular-nums;white-space:nowrap}
+#pdOrder p{display:flex;justify-content:space-between;align-items:center;margin:12px 0 0;font-size:14px}
+#pdOrder strong{font-size:18px;color:var(--u-text)}
+.pd-about{margin:-8px 0 14px;font-size:13px;color:var(--u-on)}
 .pd-nav{padding:16px;border:1px solid var(--u-line);border-radius:16px;background:var(--u-panel)}
 .pd-nav p{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--u-text)}
 .pd-nav progress{appearance:none;display:block;width:100%;height:6px;margin-bottom:10px;border:0;border-radius:6px;overflow:hidden;background:var(--u-hover)}
@@ -216,16 +222,20 @@ html:root body{
 .cs-mob-btn{width:40px;height:40px;top:10px;left:10px;border:0;border-radius:11px;background:var(--u-raise);color:var(--u-text)}
 .cs-mob-btn:has(~ .container .sidebar.mobile-open){display:none!important}
 }
+@keyframes cs-metal{0%{background-position:200% 0}100%{background-position:-200% 0}}
 @keyframes cs-float{50%{transform:translateY(-11px) rotate(2.500deg)}}
 @keyframes cs-bob{50%{transform:translateY(-9px)}}
 @keyframes cs-shade{50%{transform:scaleX(.76);opacity:.65}}
 
 /* Rows of the side menu, the same on every page */
 .cs-nav{display:grid;gap:2px}
-.cs-nav a{display:flex;align-items:center;gap:11px;min-height:42px;padding:0 11px;border-radius:11px;color:var(--u-mute);font-size:14px;font-weight:600;text-decoration:none;transition:background .15s,color .15s}
-.cs-nav a:hover{background:var(--u-hover);color:var(--u-text)}
-.cs-nav a[aria-current]{background:var(--u-soft);color:var(--u-text)}
-.cs-nav a[aria-current] .ic{color:#f0002f}
+.cs-nav a{position:relative;display:flex;align-items:center;gap:11px;min-height:42px;padding:0 11px;border:1px solid transparent;border-radius:10px;color:var(--u-mute);font-size:14px;font-weight:600;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.cs-nav a .ic{transition:color .2s,transform .2s}
+.cs-nav a:hover{background:var(--u-hover);border-color:rgba(150,150,160,.22);color:var(--u-text)}
+.cs-nav a:hover .ic{color:#ff3358;transform:scale(1.1)}
+.cs-nav a[aria-current]{background:var(--u-row);border-color:rgba(255,0,51,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:var(--u-text)}
+.cs-nav a[aria-current]::before{content:'';position:absolute;left:-1px;top:20%;width:3px;height:60%;border-radius:0 3px 3px 0;background:#ff0033;box-shadow:0 0 10px rgba(255,0,51,.7)}
+.cs-nav a[aria-current] .ic{color:#ff3358}
 .cs-nav small{margin-left:auto;font-weight:700;font-size:11px;color:var(--u-on)}
 
 @media (min-width:1025px){html:root body #gridView{padding-right:62px}html:root body #gridView :is(.sticky-top-nav,.cat-filter-nav){margin-right:-62px}}
@@ -233,7 +243,7 @@ html:root body{
 @media (min-width:1025px) and (max-width:1240px){html:root body .cfn-btn .cfn-icon{display:none}}
 @media (max-width:1024px){html:root body{
 .sidebar{width:min(300px,86vw)!important;left:0!important;translate:-105% 0;transition:translate .25s!important;animation:none!important}
-.sidebar.mobile-open{translate:0;box-shadow:var(--u-shadow)!important}
+html .container .sidebar.mobile-open{translate:0;box-shadow:0 0 0 100vmax rgba(5,5,10,.45)!important}
 .sticky-top-nav{padding:0 12px 0 60px!important}
 .top-pull-wrapper{left:0!important}
 .cat-filter-nav,.cat-filter-nav.sticky-mode{padding:8px 12px!important}
@@ -291,15 +301,15 @@ html:root body{
 
 /* Side menu and top bar, the same on every page of the platform (colors come from ui.css) */
 html:root body[data-page]{
-.side{padding:0;background:var(--u-panel);border-right:1px solid var(--u-line);scrollbar-color:auto}
-.logo{margin:0;padding:18px 62px 16px 18px;text-align:left;border-bottom:1px solid var(--u-line)}
-.logo::after{display:none}
-.logo b{font-size:15px;letter-spacing:1px;color:var(--u-text)}
-.logo small{letter-spacing:0;text-transform:none;color:var(--u-mute)}
+.side{padding:0}
+.logo{margin:0;padding:18px 48px 17px 14px}
+.logo::after{box-shadow:0 0 12px rgba(255,0,51,.6)}
+.logo b{font-size:16px;letter-spacing:1.5px;white-space:nowrap;background:var(--u-metal);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:cs-metal 8s infinite}
+.logo small{font-size:10.5px;letter-spacing:1.5px;color:var(--u-mute)}
 #side{position:relative}
 #side>.cs-nav{padding:12px;border-bottom:1px solid var(--u-line)}
 #side .n360{margin-left:auto}
-.side .theme{position:absolute;top:14px;right:14px;margin:0;width:38px;height:38px;border-radius:11px;border-color:var(--u-line);background:var(--u-raise)}
+.side .theme{position:absolute;top:17px;right:10px;margin:0;width:34px;height:34px;border-radius:10px}
 .side .team{padding:16px 12px 24px}
 .bar{min-height:60px;padding:0 18px;gap:10px;background:var(--u-bar);backdrop-filter:blur(14px);border-bottom:1px solid var(--u-line)}
 .bar .here{font-size:16px;color:var(--u-text);white-space:nowrap}
@@ -310,7 +320,7 @@ html:root body[data-page]{
 .tools-row{display:flex;gap:4px;padding:8px 18px;overflow-x:auto;scrollbar-width:none;background:var(--u-bar);border-bottom:1px solid var(--u-line)}
 .tools-row a{display:flex;align-items:center;min-height:38px;padding:0 14px;border-radius:10px;color:var(--u-mute);font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap}
 .tools-row a:hover{background:var(--u-hover);color:var(--u-text)}
-.tools-row a.on{background:var(--u-soft);color:var(--u-on)}
+.tools-row a.on{background:var(--u-row);box-shadow:inset 0 0 0 1px rgba(255,0,51,.42);color:var(--u-text)}
 &.shell.plain-page main{display:block;width:100%;max-width:1240px;padding:clamp(20px,3vw,40px) clamp(16px,3vw,32px) 80px}
 &.studio .bar button.menu{display:inline-flex}
 &.studio .side{position:fixed;inset:0 auto 0 0;z-index:40;width:270px;translate:-105% 0;visibility:hidden;transition:translate .22s,visibility .22s}
